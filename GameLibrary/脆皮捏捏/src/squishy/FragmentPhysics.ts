@@ -37,8 +37,9 @@ export class FragmentPhysics {
     scene.add(this.crumbs);
   }
 
-  /** 添加一片外壳碎片 */
+  /** 添加一片外壳碎片（脱离后恢复投影） */
   spawn(mesh: THREE.Mesh, vel: THREE.Vector3, angVel: THREE.Vector3, onDone?: (mesh: THREE.Mesh) => void): void {
+    mesh.castShadow = true;
     this.items.push({ mesh, vel, angVel, life: 0, bounces: 0, onDone });
   }
 

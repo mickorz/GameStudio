@@ -1,14 +1,19 @@
 {
   "id": "strawberry",
   "name": "草莓",
-  "shape": "egg",
+  "shape": "strawberry",
   "color": "#e53935",
   "coreColor": "#ffd7d0",
-  "scale": [1, 1.15, 1],
+  "scale": [
+    1,
+    1,
+    1
+  ],
   "shell": {
     "fragmentCount": 160,
     "breakThreshold": 0.5,
-    "brittleness": 0.95
+    "brittleness": 0.95,
+    "thickness": 0.018
   },
   "core": {
     "softness": 0.9,

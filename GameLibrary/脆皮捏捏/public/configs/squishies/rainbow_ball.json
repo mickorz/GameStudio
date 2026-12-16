@@ -4,12 +4,17 @@
   "shape": "sphere",
   "color": "#ffffff",
   "coreColor": "#e8eaf6",
-  "scale": [1, 1, 1],
+  "scale": [
+    1,
+    1,
+    1
+  ],
   "shell": {
     "fragmentCount": 140,
     "breakThreshold": 0.38,
     "brittleness": 1,
-    "rainbow": true
+    "rainbow": true,
+    "thickness": 0.02
   },
   "core": {
     "softness": 0.75,

@@ -53,6 +53,13 @@ npm run build    # 类型检查 + 生产构建
 
 在 `public/configs/squishies/` 新增 JSON，并更新 `index.json` 顺序即可。
 
+## V0.2 程序化资产（Batch 1~3 完成）
+
+- 程序化建模：lathe 轮廓 warp（五种物体）+ 苹果果柄叶片 + 草莓籽冠
+- 程序化材质：CanvasTexture 表皮斑点渐变 + 蜡质 clearcoat + 断面蜡色
+- 实体脆皮：Voronoi 贴片网格增厚（外表面/内表面/断面材质组），碎片可见真实断面
+- 全部程序化生成，零外部资产依赖
+
 ## 当前状态
 
 MVP 全部六个阶段已实现并在桌面与移动端竖屏（390x844 触摸模拟）验证：

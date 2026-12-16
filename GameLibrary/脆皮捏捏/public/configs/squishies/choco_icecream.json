@@ -1,14 +1,19 @@
 {
   "id": "choco_icecream",
   "name": "巧克力脆皮雪糕",
-  "shape": "egg",
+  "shape": "icecream",
   "color": "#4e342e",
   "coreColor": "#fff8e1",
-  "scale": [0.85, 1.35, 0.85],
+  "scale": [
+    1,
+    1,
+    1
+  ],
   "shell": {
     "fragmentCount": 80,
     "breakThreshold": 0.4,
-    "brittleness": 0.6
+    "brittleness": 0.6,
+    "thickness": 0.03
   },
   "core": {
     "softness": 0.85,

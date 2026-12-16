@@ -24,6 +24,9 @@ export class Scene {
     sun.position.set(3, 6, 4);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
+    // 消除球体表面阴影 acne（斜向块状伪影）
+    sun.shadow.normalBias = 0.03;
+    sun.shadow.bias = -0.0003;
     sun.shadow.camera.left = -5;
     sun.shadow.camera.right = 5;
     sun.shadow.camera.top = 5;

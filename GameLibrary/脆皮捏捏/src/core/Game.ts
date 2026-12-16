@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { Timer } from 'three';
-import { Scene } from './Scene';
-import { InputManager } from './InputManager';
-import { GameSession } from '../gameplay/GameSession';
-import { ASMRAudioSystem } from '../audio/ASMRAudioSystem';
+import { Scene } from './Scene.ts';
+import { InputManager } from './InputManager.ts';
+import { GameSession } from '../gameplay/GameSession.ts';
+import { ASMRAudioSystem } from '../audio/ASMRAudioSystem.ts';
 
 /**
  * 游戏主循环

@@ -1,7 +1,7 @@
-import { SquishyConfig } from '../squishy/SquishyConfig';
-import { SquishyObject } from '../squishy/SquishyObject';
-import { FragmentPhysics } from '../squishy/FragmentPhysics';
-import { ASMRAudioSystem } from '../audio/ASMRAudioSystem';
+import { SquishyConfig } from '../squishy/SquishyConfig.ts';
+import { SquishyObject } from '../squishy/SquishyObject.ts';
+import { FragmentPhysics } from '../squishy/FragmentPhysics.ts';
+import { ASMRAudioSystem } from '../audio/ASMRAudioSystem.ts';
 import type * as THREE from 'three';
 
 /**

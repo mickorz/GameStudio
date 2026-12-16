@@ -2,13 +2,13 @@
 export interface SquishyConfig {
   id: string;
   name: string;
-  /** 外形：单位球经 scale 变形，egg 为蛋形缩放 */
-  shape: 'sphere' | 'egg';
+  /** 造型：由 GeometryFactory 按名称分发到对应 warp 函数 */
+  shape: 'apple' | 'egg' | 'icecream' | 'strawberry' | 'sphere';
   /** 外壳颜色（rainbow 时忽略） */
   color: string;
   /** 内芯颜色 */
   coreColor: string;
-  /** 外形缩放，非均匀时近似对应形状 */
+  /** 额外缩放（形状由 warp 决定，默认 [1,1,1]） */
   scale: [number, number, number];
   shell: {
     fragmentCount: number;
@@ -16,6 +16,8 @@ export interface SquishyConfig {
     breakThreshold: number;
     /** 脆度 0~1：越脆单次碎裂片数越多 */
     brittleness: number;
+    /** 壳层厚度（局部单位），缺省 0.025 */
+    thickness?: number;
     /** 彩虹模式：每片随机色相 */
     rainbow?: boolean;
   };

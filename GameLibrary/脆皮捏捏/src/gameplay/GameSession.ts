@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { SquishyObject } from '../squishy/SquishyObject';
-import { ObjectSpawner } from './ObjectSpawner';
-import { FragmentPhysics } from '../squishy/FragmentPhysics';
-import { ASMRAudioSystem } from '../audio/ASMRAudioSystem';
+import { SquishyObject } from '../squishy/SquishyObject.ts';
+import { ObjectSpawner } from './ObjectSpawner.ts';
+import { FragmentPhysics } from '../squishy/FragmentPhysics.ts';
+import { ASMRAudioSystem } from '../audio/ASMRAudioSystem.ts';
 
 /**
  * 游戏局管理（P6）

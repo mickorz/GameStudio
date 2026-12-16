@@ -1,31 +1,32 @@
 import * as THREE from 'three';
-import { SoftDeformer } from './SoftDeformer';
-import { ShellFracture } from './ShellFracture';
-import { FragmentPhysics } from './FragmentPhysics';
-import { FillingSystem } from './FillingSystem';
-import { SquishyConfig } from './SquishyConfig';
-import { ASMRAudioSystem } from '../audio/ASMRAudioSystem';
+import { SoftDeformer } from './SoftDeformer.ts';
+import { ShellFracture } from './ShellFracture.ts';
+import { FragmentPhysics } from './FragmentPhysics.ts';
+import { FillingSystem } from './FillingSystem.ts';
+import { SquishyConfig } from './SquishyConfig.ts';
+import { ASMRAudioSystem } from '../audio/ASMRAudioSystem.ts';
+import { GeometryFactory } from '../procedural/GeometryFactory.ts';
+import { MaterialFactory } from '../procedural/MaterialFactory.ts';
 
 /**
- * 捏捏物体（P1~P4 组合体）
+ * 捏捏物体（V0.2 程序化资产版）
  *
  * 组装与生命周期流程：
  *
  * new SquishyObject(config ctx)
- *   ├─> root Group（scale 造形）挂入场景
- *   ├─> SoftDeformer   内芯软体（单位球 几何顶点）
- *   ├─> ShellFracture  Voronoi 脆皮外壳（半径略大于内芯）
- *   ├─> FillingSystem  可选爆浆
- *   └─> 共享 FragmentPhysics 承接脱落碎片与碎屑
+ *   ├─> GeometryFactory  按 shape 生成 warp 函数 + 内芯几何 + 装饰（果柄 叶片 籽）
+ *   ├─> MaterialFactory  蜡壳 / 断面 / 果肉材质（程序化纹理）
+ *   ├─> SoftDeformer     内芯软体（rest 顶点为 warp 后位置）
+ *   ├─> ShellFracture    Voronoi 实体脆壳（外壳与内芯共用 warp 保证贴合）
+ *   └─> FillingSystem    可选爆浆
  * onPress(worldPoint dt)     按住每帧
  *   ├─> 世界坐标转局部 交 SoftDeformer
- *   ├─> 深度超过 breakThreshold 且冷却结束 → 碎一批（首碎 crack 之后 crunch）
- *   ├─> 碎裂比例达标且深压 → 爆浆一次
- *   └─> 轻按未碎 → tap 音
+ *   ├─> 深度超过 breakThreshold 且冷却结束 → 碎一批
+ *   └─> 壳破后深压 → 爆浆
  * onRelease() / update(dt)
  *   ├─> 弹簧回弹 写回内芯几何
  *   ├─> 外壳贴片跟随位移场（软体与外壳同步）
- *   └─> 碎片物理与爆浆粒子推进
+ *   └─> 脱落 90% 后装饰（果柄等）脱落飞走
  * destroyed()                脱落比例 >= 0.9 判定捏碎
  */
 export class SquishyObject {
@@ -39,13 +40,13 @@ export class SquishyObject {
   private readonly fragmentPhysics: FragmentPhysics;
   private readonly audio: ASMRAudioSystem;
   private readonly onVibrate: (ms: number) => void;
+  private decorations: THREE.Mesh[] = [];
   private pressLocal = new THREE.Vector3();
   private pressing = false;
   private crackCooldown = 0;
   private shellBroken = false;
   private burstUsed = 0;
   private burstCooldown = 0;
-  private tapped = false;
   private disposed = false;
 
   constructor(
@@ -64,24 +65,43 @@ export class SquishyObject {
     this.root.scale.set(...config.scale);
     scene.add(this.root);
 
-    // 内芯：软体单位球（半径略小于外壳）
-    const coreGeo = new THREE.SphereGeometry(0.985, 48, 48);
-    this.coreRest = Float32Array.from((coreGeo.getAttribute('position') as THREE.BufferAttribute).array);
-    const coreMat = new THREE.MeshStandardMaterial({ color: config.coreColor, roughness: 0.55 });
-    this.core = new THREE.Mesh(coreGeo, coreMat);
+    // 程序化形状：内芯与外壳共用同一 warp，保证贴合
+    const seed = this.idSeed(config.id);
+    const geoFactory = new GeometryFactory();
+    const matFactory = new MaterialFactory();
+    const asset = geoFactory.create(config.shape, seed);
+    this.decorations = asset.decorations as THREE.Mesh[];
+    for (const d of this.decorations) {
+      d.castShadow = true;
+      this.root.add(d);
+    }
+
+    // 内芯：软体（变形后几何，顶点即 rest）
+    this.coreRest = Float32Array.from((asset.coreGeometry.getAttribute('position') as THREE.BufferAttribute).array);
+    const coreMat = matFactory.softCore(config.coreColor, seed);
+    this.core = new THREE.Mesh(asset.coreGeometry, coreMat);
     this.core.castShadow = true;
     this.root.add(this.core);
 
     this.deformer = new SoftDeformer(config.core);
 
-    // 外壳：Voronoi 球面贴片
-    const shellMat = new THREE.MeshStandardMaterial({
-      color: config.color, roughness: 0.35,
-      side: THREE.DoubleSide
+    // 外壳：Voronoi 实体脆壳（增厚 + 断面材质组）
+    const thickness = config.shell.thickness ?? 0.025;
+    const skinTextured = config.shape === 'apple' || config.shape === 'strawberry';
+    const shellMat = matFactory.waxShell(config.color, skinTextured && !config.shell.rainbow, seed);
+    const sectionMat = matFactory.waxCrossSection(config.color);
+    this.shell = new ShellFracture((p) => this.root.localToWorld(p));
+    this.shell.build({
+      warp: asset.warp,
+      fragmentCount: config.shell.fragmentCount,
+      thickness,
+      seed,
+      shellMaterial: shellMat,
+      sectionMaterial: sectionMat,
+      radius: 1.02,
+      rainbow: config.shell.rainbow
     });
-    this.shell = new ShellFracture(1.02, shellMat, (p) => this.root.localToWorld(p));
-    this.shell.build(config.shell.fragmentCount, config.shell.rainbow ?? false);
-    this.shell.onBreak = (_localPos, isFirst) => {
+    this.shell.onBreak = (localPos, isFirst) => {
       // 碎裂音效与震动反馈
       if (isFirst) {
         this.audio.crack();
@@ -90,7 +110,7 @@ export class SquishyObject {
         this.audio.crunch(2 + Math.floor(Math.random() * 3));
         this.onVibrate(25);
       }
-      this.fragmentPhysics.spawnCrumbs(this.root.localToWorld(_localPos), 6, new THREE.Color(this.config.shell.rainbow ? '#e91e63' : this.config.color));
+      this.fragmentPhysics.spawnCrumbs(this.root.localToWorld(localPos), 6, new THREE.Color(this.config.shell.rainbow ? '#e91e63' : this.config.color));
       this.audio.debris();
     };
     if (onProgress) {
@@ -104,12 +124,21 @@ export class SquishyObject {
       : null;
   }
 
+  /** 配置 id 转稳定随机种子（同一物体每局形状一致） */
+  private idSeed(id: string): number {
+    let h = 2166136261;
+    for (let i = 0; i < id.length; i++) {
+      h ^= id.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
   /** 指针按在物体上（世界坐标），每帧调用 */
   onPress(worldPoint: THREE.Vector3, dt: number): void {
     if (this.disposed) return;
     if (!this.pressing) {
       this.pressing = true;
-      this.tapped = false;
       this.audio.tap(0.6);
     }
     this.pressLocal.copy(this.root.worldToLocal(worldPoint.clone()));
@@ -145,15 +174,9 @@ export class SquishyObject {
     if (this.disposed) return;
     // 软体弹簧回弹
     if (this.deformer.update(dt) || this.deformer.depthRatio > 0) {
-      if (this.deformer.applyTo(this.core.geometry, this.coreRest)) {
-        // 已写回
-      } else {
+      if (!this.deformer.applyTo(this.core.geometry, this.coreRest)) {
         this.restoreCore();
       }
-    }
-    // 按住期间的轻 tap 音（只播一次）
-    if (this.pressing && !this.tapped && this.deformer.depthRatio > 0.05) {
-      this.tapped = true;
     }
 
     // 外壳贴片跟随软体位移场（同步的关键）
@@ -171,8 +194,31 @@ export class SquishyObject {
       this.onVibrate(80);
     }
 
+    // 壳碎得差不多时，装饰（果柄 叶片 籽冠）脱落飞走
+    if (this.decorations.length > 0 && this.shell.detachedRatio() >= 0.9) {
+      this.detachDecorations();
+    }
+
     // 碎片物理由 GameSession 统一推进（共享实例，避免双重积分）
     this.filling?.update(dt);
+  }
+
+  /** 装饰脱离 root，转世界坐标后交给碎片物理抛飞 */
+  private detachDecorations(): void {
+    const pos = new THREE.Vector3();
+    const quat = new THREE.Quaternion();
+    for (const d of this.decorations) {
+      d.getWorldPosition(pos);
+      d.getWorldQuaternion(quat);
+      d.removeFromParent();
+      this.root.parent?.add(d);
+      d.position.copy(pos);
+      d.quaternion.copy(quat);
+      const vel = new THREE.Vector3((Math.random() - 0.5) * 1.6, 1.6 + Math.random() * 0.8, (Math.random() - 0.5) * 1.6);
+      const angVel = new THREE.Vector3((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+      this.fragmentPhysics.spawn(d, vel, angVel, (m) => m.removeFromParent());
+    }
+    this.decorations = [];
   }
 
   /** 回弹结束恢复原始几何 */
@@ -198,7 +244,14 @@ export class SquishyObject {
     this.disposed = true;
     this.shell.dispose();
     this.core.geometry.dispose();
-    (this.core.material as THREE.Material).dispose();
+    const coreMats = Array.isArray(this.core.material) ? this.core.material : [this.core.material];
+    for (const m of coreMats) m.dispose();
+    for (const d of this.decorations) {
+      d.geometry.dispose();
+      const mats = Array.isArray(d.material) ? d.material : [d.material];
+      for (const m of mats) m.dispose();
+    }
+    this.decorations = [];
     // 液滴与物体生命周期解耦：延迟 5 秒再清理，避免捏碎瞬间爆浆被一并清掉
     const filling = this.filling;
     if (filling) setTimeout(() => filling.dispose(scene), 5000);

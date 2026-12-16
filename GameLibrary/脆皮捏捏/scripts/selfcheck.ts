@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { SoftDeformer } from '../src/squishy/SoftDeformer.ts';
 import { ShellFracture } from '../src/squishy/ShellFracture.ts';
+import { appleWarp } from '../src/procedural/shapes/AppleGeometry.ts';
 import type { SquishyConfig } from '../src/squishy/SquishyConfig.ts';
 
 let passed = 0;
@@ -90,31 +91,47 @@ function check(name: string, cond: boolean): void {
   check('applyTo 与 sampleDisplacement 位移场一致', consistent);
 }
 
-// 3. Voronoi 分组：贴片覆盖与脱落比例
+// 3. Voronoi 分组：贴片覆盖与脱落比例（新接口：warp + 增厚）
 {
   const scene = new THREE.Scene();
-  const mat = new THREE.MeshStandardMaterial();
-  const shell = new ShellFracture(1.02, mat, (p) => p);
-  shell.build(120, false);
+  const shell = new ShellFracture((p) => p);
+  shell.build({
+    warp: (p) => p,
+    fragmentCount: 120,
+    thickness: 0.025,
+    seed: 7,
+    shellMaterial: new THREE.MeshStandardMaterial(),
+    sectionMaterial: new THREE.MeshStandardMaterial(),
+    radius: 1.02
+  });
   const fragments = (shell as unknown as { fragments: { mesh: THREE.Mesh }[] }).fragments;
   check('碎片数量接近种子数', fragments.length > 90 && fragments.length <= 120);
-  // 顶点都在球面上（半径容差）
+  // 增厚后顶点位于壳层内（外表面 1.02，内表面约 0.995）
   const pos = fragments[0].mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
-  let onSphere = true;
+  let inShell = true;
   for (let i = 0; i < pos.count; i++) {
     const r = new THREE.Vector3().fromBufferAttribute(pos, i).length();
-    if (Math.abs(r - 1.02) > 1e-3) { onSphere = false; break; }
+    if (r > 1.021 || r < 0.99) { inShell = false; break; }
   }
-  check('贴片顶点位于外壳球面', onSphere);
+  check('增厚后顶点位于壳层范围内', inShell);
+  // 完整壳状态只渲染外表面组（断面组在脱离时恢复）
+  const groups = fragments[0].mesh.geometry.groups;
+  check('碎片外表面材质组存在', groups.length === 1 && groups[0].materialIndex === 0);
   check('初始脱落比例为 0', shell.detachedRatio() === 0);
 }
 
 // 4. 捏碎判定链路：连续 breakAt 至少一块碎片脱离
 {
-  const scene = new THREE.Scene();
-  const mat = new THREE.MeshStandardMaterial();
-  const shell = new ShellFracture(1.02, mat, (p) => p);
-  shell.build(60, false);
+  const shell = new ShellFracture((p) => p);
+  shell.build({
+    warp: (p) => p,
+    fragmentCount: 60,
+    thickness: 0.02,
+    seed: 7,
+    shellMaterial: new THREE.MeshStandardMaterial(),
+    sectionMaterial: new THREE.MeshStandardMaterial(),
+    radius: 1.02
+  });
   const detached: THREE.Mesh[] = [];
   shell.breakAt(new THREE.Vector3(0, 0, 1.02), 5, (mesh) => detached.push(mesh));
   check('一次 breakAt 脱离 5 片', detached.length === 5);
@@ -124,6 +141,21 @@ function check(name: string, cond: boolean): void {
     shell.breakAt(new THREE.Vector3(0, 0, 1.02), 10, (mesh) => detached.push(mesh));
   }
   check('连续破坏后比例达 100%', shell.detachedRatio() >= 0.9);
+}
+
+// 4.5 warp 函数：苹果顶底凹陷与五瓣轮廓
+{
+  const v = new THREE.Vector3();
+  const top = new THREE.Vector3(0, 1, 0);
+  const side = new THREE.Vector3(1, 0, 0);
+  const warpedTop = appleWarp(top);
+  const warpedSide = appleWarp(side);
+  // 顶部收口后果柄周围半径显著小于赤道（果洼观感由轮廓收窄与果柄共同构成）
+  check('苹果顶部收口', warpedTop.y > 0.85 && warpedTop.y < 0.98);
+  // 五瓣轮廓在赤道附近微弱（2% 以内），底部增强明显（分瓣集中在蓼洼）
+  check('苹果赤道轮廓起伏在 3% 内', Math.abs(warpedSide.x - 1) < 0.03);
+  // 纯函数：同输入同输出
+  check('warp 是纯函数', appleWarp(v.set(0.3, 0.4, 0.5)).distanceTo(appleWarp(v.set(0.3, 0.4, 0.5))) < 1e-12);
 }
 
 // 5. 配置类型样例可被解析

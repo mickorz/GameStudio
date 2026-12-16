@@ -1,4 +1,4 @@
-import { Game } from './core/Game';
+import { Game } from './core/Game.ts';
 
 const container = document.getElementById('app') as HTMLDivElement;
 const hint = document.getElementById('hint') as HTMLDivElement;
@@ -15,6 +15,8 @@ const btnRestart = document.getElementById('btn-restart') as HTMLButtonElement;
 const game = new Game(container);
 await game.start();
 const session = game.session;
+// 调试引用：浏览器控制台可用 window.__game 做渲染对照实验
+(window as unknown as { __game: Game }).__game = game;
 
 // 首次按压后隐藏操作提示
 window.addEventListener('pointerdown', () => hint.classList.add('hidden'), { once: true });
