@@ -1,0 +1,21 @@
+{
+  "name": "crispy-squishy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "脆皮捏捏 3D 解压休闲小游戏 Demo",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "check": "node scripts/selfcheck.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

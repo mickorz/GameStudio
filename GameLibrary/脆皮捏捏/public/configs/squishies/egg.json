@@ -1,0 +1,23 @@
+{
+  "id": "egg",
+  "name": "流心鸡蛋",
+  "shape": "egg",
+  "color": "#fafafa",
+  "coreColor": "#ffffff",
+  "scale": [0.85, 1.12, 0.85],
+  "shell": {
+    "fragmentCount": 100,
+    "breakThreshold": 0.4,
+    "brittleness": 0.7
+  },
+  "core": {
+    "softness": 0.95,
+    "reboundSpeed": 0.15,
+    "maxDeformation": 0.62
+  },
+  "filling": {
+    "enabled": true,
+    "color": "#ffb300",
+    "burstCount": 14
+  }
+}

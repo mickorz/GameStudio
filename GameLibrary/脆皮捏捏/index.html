@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:," />
+  <title>脆皮捏捏 3D</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a1a1f;
+      /* 禁止移动端长按选中与双击缩放 */
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #app { width: 100%; height: 100%; }
+    canvas { display: block; }
+
+    /* HUD 层 */
+    #ui {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    #hud {
+      padding: 16px 16px 0;
+      padding-top: calc(16px + env(safe-area-inset-top));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #hud .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+    #hud .timer { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    #hud .name { font-size: 15px; font-weight: 500; }
+    #hud .score { font-size: 15px; }
+    #progress-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffb74d, #ff7043);
+      transition: width 0.2s;
+    }
+    #hint {
+      margin-top: auto;
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.6;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      transition: opacity 0.3s;
+    }
+    #hint.hidden { opacity: 0; }
+
+    /* 覆盖面板：开始与结算 */
+    .panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      background: rgba(15, 15, 20, 0.72);
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+    .panel.show { display: flex; }
+    .panel h1 { font-size: 32px; font-weight: 700; letter-spacing: 2px; }
+    .panel h2 { font-size: 18px; font-weight: 400; opacity: 0.85; }
+    .panel .big { font-size: 56px; font-weight: 700; color: #ffb74d; }
+    .panel button {
+      pointer-events: auto;
+      border: none;
+      border-radius: 28px;
+      padding: 14px 44px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1f;
+      background: #ffb74d;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .panel button:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="ui">
+    <div id="hud">
+      <div class="row">
+        <span class="timer" id="timer">30.0</span>
+        <span class="name" id="obj-name"></span>
+        <span class="score" id="score">捏碎 0</span>
+      </div>
+      <div id="progress-bar"><div id="progress-fill"></div></div>
+    </div>
+    <div id="hint">按住外壳按压，听到咔嚓就快碎了</div>
+    <div class="panel show" id="panel-start">
+      <h1>脆皮捏捏 3D</h1>
+      <h2>30 秒内捏碎尽可能多的解压玩具</h2>
+      <button id="btn-start">开始</button>
+    </div>
+    <div class="panel" id="panel-result">
+      <h2>时间到</h2>
+      <div class="big" id="result-score">0</div>
+      <h2>个玩具被你捏碎了</h2>
+      <button id="btn-restart">再来一局</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

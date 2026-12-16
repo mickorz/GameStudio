@@ -1,0 +1,24 @@
+{
+  "id": "rainbow_ball",
+  "name": "彩虹脆皮球",
+  "shape": "sphere",
+  "color": "#ffffff",
+  "coreColor": "#e8eaf6",
+  "scale": [1, 1, 1],
+  "shell": {
+    "fragmentCount": 140,
+    "breakThreshold": 0.38,
+    "brittleness": 1,
+    "rainbow": true
+  },
+  "core": {
+    "softness": 0.75,
+    "reboundSpeed": 0.4,
+    "maxDeformation": 0.5
+  },
+  "filling": {
+    "enabled": false,
+    "color": "",
+    "burstCount": 0
+  }
+}

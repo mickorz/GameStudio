@@ -1,0 +1,23 @@
+{
+  "id": "green_apple",
+  "name": "青苹果",
+  "shape": "sphere",
+  "color": "#7cb342",
+  "coreColor": "#f5f0dc",
+  "scale": [1, 1, 1],
+  "shell": {
+    "fragmentCount": 110,
+    "breakThreshold": 0.45,
+    "brittleness": 0.85
+  },
+  "core": {
+    "softness": 0.8,
+    "reboundSpeed": 0.3,
+    "maxDeformation": 0.5
+  },
+  "filling": {
+    "enabled": false,
+    "color": "",
+    "burstCount": 0
+  }
+}

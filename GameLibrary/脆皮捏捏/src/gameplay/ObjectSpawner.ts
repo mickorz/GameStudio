@@ -1,0 +1,56 @@
+import { SquishyConfig } from '../squishy/SquishyConfig';
+import { SquishyObject } from '../squishy/SquishyObject';
+import { FragmentPhysics } from '../squishy/FragmentPhysics';
+import { ASMRAudioSystem } from '../audio/ASMRAudioSystem';
+import type * as THREE from 'three';
+
+/**
+ * 物体生成器（P5）
+ *
+ * 配置加载流程：
+ *
+ * load()
+ *   ├─> fetch configs/squishies/index.json 获取顺序清单
+ *   └─> 并行 fetch 各物体 JSON
+ * create(id scene ctx)
+ *   └─> 按配置组装 SquishyObject（几何 形变 碎裂 爆浆 音效 全部由配置驱动）
+ *
+ * 新增物体只需在 configs/squishies/ 加 JSON 并更新 index.json。
+ */
+export class ObjectSpawner {
+  private readonly configs = new Map<string, SquishyConfig>();
+  private readonly order: string[] = [];
+
+  async load(): Promise<void> {
+    const base = 'configs/squishies';
+    const ids: string[] = await (await fetch(`${base}/index.json`)).json();
+    const list = await Promise.all(ids.map((id) => fetch(`${base}/${id}.json`).then((r) => r.json() as Promise<SquishyConfig>)));
+    for (const cfg of list) {
+      this.configs.set(cfg.id, cfg);
+      this.order.push(cfg.id);
+    }
+  }
+
+  get count(): number {
+    return this.order.length;
+  }
+
+  /** 按序号取配置 id（超出则循环） */
+  idAt(index: number): string {
+    return this.order[index % this.order.length];
+  }
+
+  /** 按配置组装捏捏物体 */
+  create(
+    id: string,
+    scene: THREE.Scene,
+    fragmentPhysics: FragmentPhysics,
+    audio: ASMRAudioSystem,
+    onVibrate: (ms: number) => void,
+    onProgress?: (ratio: number) => void
+  ): SquishyObject {
+    const cfg = this.configs.get(id);
+    if (!cfg) throw new Error(`未找到捏捏物体配置: ${id}`);
+    return new SquishyObject(cfg, scene, fragmentPhysics, audio, onVibrate, onProgress);
+  }
+}
