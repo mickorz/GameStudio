@@ -1,0 +1,37 @@
+{
+ "source": "https://www.bilibili.com/toy/crispy-squishy-3d/index.html",
+ "entryUrl": "https://www.bebox.net/toy/crispy-squishy-3d/index.html",
+ "platform": "bilibili-toy",
+ "engine": {
+  "id": "three",
+  "name": "Three.js",
+  "evidence": [
+   "code:THREE.* / WebGLRenderer"
+  ]
+ },
+ "engineProbe": {
+  "id": "three",
+  "evidence": [
+   "code:THREE.* / WebGLRenderer"
+  ]
+ },
+ "strategy": "static-download",
+ "files": 7,
+ "bytes": 969388,
+ "localizedExternal": 1,
+ "strippedRedirects": 1,
+ "externalRefs": [],
+ "skipped": [
+  "https://www.bebox.net/toy/crispy-squishy-3d/www.bilibili.com/toy/crispy-squishy-3d/index.html (HTTP 404)",
+  "https://www.bebox.net/toy/crispy-squishy-3d/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js (HTTP 404)",
+  "https://s1.hdslb.com/bfs/seed/toy/app/sdk/s1.hdslb.com/bfs/seed/jinkela/short/jsb/jsb-adapter.min.js (HTTP 404)",
+  "https://s1.hdslb.com/bfs/seed/toy/app/sdk/s1.hdslb.com/bfs/seed/jinkela/short/jsb/jsb-adapter-all.min.js (HTTP 404)",
+  "https://s1.hdslb.com/index.html (HTTP 404)",
+  "https://s1.hdslb.com/bfs/seed/toy/app/sdk/neul-next/detailshop/index.html?page=detailshop_detail&noTitleBar=1&smallShopMid=${n}&toy_publisherMid=${r}&msource=toy`:``}function (HTTP 404)",
+  "https://s1.hdslb.com/bfs/seed/toy/app/sdk/detailPc/toy.html?itemsId=${n}&toy_publisherMid=${r}&msource=toy`:``}function (HTTP 404)",
+  "https://s1.hdslb.com/bfs/seed/toy/app/sdk/s1.hdslb.com/bfs/static/jinkela/long/unify-http-request/forticket.min.js (HTTP 404)"
+ ],
+ "notes": "bilibili Toy《crispy-squishy-3d》游戏本体源码（门户页 www.bilibili.com/toy/crispy-squishy-3d 是登录壳/iframe 壳，未抓取）；游戏本体来自候选域 https://www.bebox.net/toy/crispy-squishy-3d/index.html；静态构建 SPA 资源递归落盘，外部引用（toy-sdk.js 等）已本地化并改写引用；bilibili 登录态只用于过 Toy 页登录墙，离线运行不需要",
+ "verified": "ego 实测：/index.html 不跳转；卡片显示 ✓ 已解锁；点自由建模直接进入建模面板",
+ "localPatch": "移除关注/三连解锁：assets/index-Dx6rkxB3.js 的 Et()/vs() 强制返回 unlocked_local（craftUnlocked/modelerUnlocked 恒 true），离线打开「从头制作」「自由建模」均显示 ✓ 已解锁，可直接进入。重新抓取会覆盖此补丁"
+}

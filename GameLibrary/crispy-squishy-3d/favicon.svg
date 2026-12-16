@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd5e5"/>
+      <stop offset="55%" stop-color="#ff9ec4"/>
+      <stop offset="100%" stop-color="#ff76ad"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#fff4db" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#fff7ee"/>
+  <circle cx="32" cy="36" r="18" fill="url(#g1)" stroke="#ffe9b8" stroke-width="3.5"/>
+  <circle cx="19" cy="21" r="6" fill="url(#g1)" stroke="#ffe9b8" stroke-width="2.5"/>
+  <circle cx="32" cy="15" r="6.5" fill="url(#g1)" stroke="#ffe9b8" stroke-width="2.5"/>
+  <circle cx="45" cy="21" r="6" fill="url(#g1)" stroke="#ffe9b8" stroke-width="2.5"/>
+  <path d="M23 31 L30 37 L27 45" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  <ellipse cx="26" cy="29" rx="5" ry="3" fill="url(#g2)" transform="rotate(-25 26 29)"/>
+</svg>
