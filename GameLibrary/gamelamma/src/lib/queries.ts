@@ -88,7 +88,7 @@ export function listScreens(gameId: string): ScreenRow[] {
   try {
     return db
       .prepare("SELECT * FROM screens WHERE game_id=? ORDER BY screen_id")
-      .all() as ScreenRow[];
+      .all(gameId) as ScreenRow[];
   } finally {
     db.close();
   }
@@ -97,7 +97,7 @@ export function listScreens(gameId: string): ScreenRow[] {
 export function listFlows(gameId: string): FlowRow[] {
   const db = getDb();
   try {
-    return db.prepare("SELECT * FROM flows WHERE game_id=? ORDER BY flow_id").all() as FlowRow[];
+    return db.prepare("SELECT * FROM flows WHERE game_id=? ORDER BY flow_id").all(gameId) as FlowRow[];
   } finally {
     db.close();
   }
@@ -108,7 +108,7 @@ export function listExplorations(gameId: string): ExplorationRow[] {
   try {
     return db
       .prepare("SELECT * FROM explorations WHERE game_id=? ORDER BY entry_id")
-      .all() as ExplorationRow[];
+      .all(gameId) as ExplorationRow[];
   } finally {
     db.close();
   }
@@ -120,6 +120,19 @@ export function getDesignDoc(gameId: string): DesignDocRow | undefined {
     return db.prepare("SELECT * FROM design_docs WHERE game_id=?").get(gameId) as
       | DesignDocRow
       | undefined;
+  } finally {
+    db.close();
+  }
+}
+
+/** 按屏统计元素数（详情页多处复用） */
+export function screenElementCounts(gameId: string): Map<string, number> {
+  const db = getDb();
+  try {
+    const rows = db
+      .prepare("SELECT screen_id, COUNT(*) c FROM elements WHERE game_id=? GROUP BY screen_id")
+      .all(gameId) as { screen_id: string; c: number }[];
+    return new Map(rows.map((r) => [r.screen_id, r.c]));
   } finally {
     db.close();
   }

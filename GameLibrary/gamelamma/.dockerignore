@@ -5,5 +5,4 @@ data
 .gitignore
 Dockerfile
 docker-compose.yml
-docker-entrypoint.sh
 .dockerignore
