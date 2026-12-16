@@ -21,8 +21,13 @@ game-research/<game-id>/
 │   └── design.md          设计规范与模式总结
 └── evidence/
     ├── actions.jsonl      操作事件记录（JSONL）
+    ├── shots/             辅助证据截图（转换验证、状态确认；不进 screens 索引）
     └── snapshots/         DOM 观测记录（DOM 游戏适用，Canvas 游戏可省略）
 ```
+
+**图片归属规则**：`screens/img/` 只放正式 Screen/State 截图（必须全部被
+screens.json 引用，validate 会检查孤立图片）；验证过程的辅助截图放
+`evidence/shots/` 并以 ACT id 命名。
 
 ## manifest.json
 
@@ -32,6 +37,7 @@ game-research/<game-id>/
   "source": "E:/path/to/build 或 https://...",
   "capturedAt": "2026-12-16",
   "tool": "ego-browser",
+  "interactionMode": "hybrid",
   "environment": { "viewport": { "width": 390, "height": 844 }, "dpr": 1 },
   "screens": ["SCR-001", "SCR-002"],
   "flows": ["FLOW-001"],
@@ -43,6 +49,8 @@ game-research/<game-id>/
 
 `environment` 记录采集时的 viewport 与 DPR（截图规范见 capture-profile.md）。
 `tool` 固定为 `ego-browser`。
+`interactionMode`：dom / canvas / hybrid——决定校验时是否要求 evidence/snapshots/
+（dom 与 hybrid 至少一个 .txt 观测记录，canvas 可省略）。
 
 ## exploration.json
 
@@ -83,7 +91,8 @@ exploration-rules.md）。
   "overlayOf": null,
   "flows": ["FLOW-001"],
   "states": [
-    { "state": "disabled", "screenshot": "img/SCR-003-gameplay-disabled.png",
+    { "stateId": "STATE-003-01", "state": "disabled", "label": "道具耗尽",
+      "sequence": 1, "screenshot": "img/SCR-003-gameplay-disabled.png",
       "note": "道具耗尽状态" }
   ],
   "elements": [
@@ -113,8 +122,11 @@ exploration-rules.md）。
   `shop` / `settings` / `onboarding` / `overlay` / `other`。
 - `overlayOf`：浮层状态指向底层 Screen 的 id，否则 null。
 - `screenshot`：默认状态截图；状态变体放 `states` 数组，不新增 Screen。
+- `states[].stateId`：`STATE-<screen序号>-<两位序号>`，Screen 内唯一。
 - `states[].state` 枚举：`default` / `disabled` / `warning` / `empty` /
   `special` / `success` / `failure`。
+- `states[].label`：人读状态名（多步序列必须写明第几步与内容）。
+- `states[].sequence`：多步序列的顺序号（如教学弹窗第 N 步）。
 - `transitions`：每条必须含 `trigger` 与 `target`；未验证的转换 `target`
   用 `"UNKNOWN"` 且必须 `"verified": false`；已验证的转换通过 `evidence`
   引用 actions.jsonl 的操作记录。
@@ -162,9 +174,13 @@ exploration-rules.md）。
 - `action` 枚举：`click` / `type` / `drag` / `hold` / `key` / `scroll` /
   `wait` / `screenshot` / `back`。
 - `coordinate` 为相对坐标（0~1）；canvas 游戏的键鼠操作也换算成相对坐标。
-- `status`：`success` / `failed` / `uncertain`。
+- `status`：`success` / `failed` / `uncertain` / `blocked`
+  （blocked = 操作被游戏状态阻止，如 disabled 按钮——探索结论仍有效）。
+- `backfilled`：true 表示该记录为事后补录（当时未记），必须保留此标记。
 - Screen 的 `transitions[].evidence` 引用本文件的 `id`，说明哪些交互是
-  实际操作验证过的。
+  实际操作验证过的。validate.mjs 做交叉校验：evidence 必须存在于本文件、
+  fromScreen 必须与 transition 所属 Screen 一致、resultScreen 必须与
+  target 一致。verified Flow 要求全部转换有有效证据。
 
 ## flows.md 与 screens.md
 

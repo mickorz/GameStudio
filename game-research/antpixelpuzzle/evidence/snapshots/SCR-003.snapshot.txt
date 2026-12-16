@@ -1,0 +1,6 @@
+SCR-003 Daily Challenge DOM 观测摘要（round-05/06b）
+HUD 同 SCR-002；数字盒子: 12,10,27,8,11,8,26...（每日关专属配置）
+introBox 引导遮罩序列: NEW MECHANIC 多步教学（flex 全屏 0,0,1486,699）
+  步1 连体盒 / 步2 锁与钥匙 / 步3 冰块 / 步4 蜘蛛网笼子 / 步5 难度曲线
+  每步: eyebrow NEW MECHANIC + 像素标题 + SVG 图示 + 知道了按钮
+  关闭方式: 依次点击 知道了（点击后 introTitle 内容切换为下一步）

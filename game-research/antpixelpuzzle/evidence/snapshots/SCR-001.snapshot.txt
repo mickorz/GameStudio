@@ -1,0 +1,11 @@
+SCR-001 Home / Level Select DOM 观测摘要（round-02, ego-browser page.evaluate）
+viewport 1486x699 dpr1
+canvasCount: 846（每个蚂蚁/像素块一个 canvas，DOM+canvas 混合结构）
+顶层结构: LINK#x2, STYLE, DIV#app, SCRIPT#x2, INS(广告), IFRAME
+可交互元素（rect 相对 viewport）:
+- BUTTON#musicBtn 背景音乐开关 [953,328,117,29]
+- BUTTON#dailyCard 每日一关 第48期芝麻汤圆 未挑战 开始 [296,377,880,91]
+- BUTTON NO.01 太阳蛋 入门（解锁，金色描边）[296,542,165,216]
+- BUTTON NO.02 LOCKED 西瓜角 普通 [474,542,165,216]
+- BUTTON NO.03~NO.840 LOCKED（839 张，全部 disabled=true）
+- 统计: LOCKED 839 / unlocked 1（DOM 实测关卡总数 840，index.html 宣传文案为 720 关，来源差异 unverified）

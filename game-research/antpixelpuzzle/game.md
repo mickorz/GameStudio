@@ -1,7 +1,7 @@
 # 蚂蚁搬画（antpixelpuzzle）
 
 - 来源：antpixelpuzzle.com 完整站点抓取（本地构建：GameLibrary/蚂蚁搬家/）
-- 类型：像素解谜（点色放蚁群搬运像素画，720 关）
+- 类型：像素解谜（点色放蚁群搬运像素画；DOM 实测 840 关，宣传文案 720 关）
 - 采集日期：2026-12-16
 - 工具：ego-browser CLI
 

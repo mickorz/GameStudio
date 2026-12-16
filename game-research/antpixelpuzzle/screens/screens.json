@@ -137,7 +137,7 @@
       {
         "id": "ELM-008",
         "type": "list",
-        "name": "关卡卡片列表 NO.01~NO.720（章节制，每章20关；NO.01解锁，其余839张LOCKED压暗遮罩）",
+        "name": "关卡卡片列表 NO.01~NO.840（章节制；NO.01解锁，其余839张LOCKED压暗遮罩；DOM 实测 840 关，宣传文案标 720 关，来源差异 unverified）",
         "position": "center",
         "bounds": {
           "x": 0.2,
@@ -149,7 +149,8 @@
           "type": "click",
           "target": "SCR-002"
         },
-        "source": "dom"
+        "source": "dom",
+        "note": "DOM 实测 839 LOCKED + 1 unlocked = 840；index.html meta 声称 720 关，来源差异未验证"
       }
     ],
     "colors": {
@@ -174,7 +175,7 @@
         "target": "SCR-003",
         "verified": true,
         "evidence": [
-          "ACT-002"
+          "ACT-003"
         ]
       },
       {
@@ -182,7 +183,8 @@
         "target": "SCR-001",
         "verified": true,
         "evidence": [
-          "ACT-006c"
+          "ACT-013",
+          "ACT-014"
         ],
         "note": "disabled 按钮，无进入"
       }
@@ -205,7 +207,10 @@
     ],
     "states": [
       {
+        "stateId": "STATE-002-01",
         "state": "special",
+        "label": "蚂蚁出洞搬运动画",
+        "sequence": 1,
         "screenshot": "img/SCR-002-gameplay-ants.png",
         "note": "点击盒子后蚂蚁出洞搬运像素的动画时刻（机制核心）"
       }
@@ -384,14 +389,14 @@
         "evidence": [
           "ACT-002"
         ],
-        "note": "同 Screen 内状态循环：蚂蚁出洞填色，盒子数字递减轮换"
+        "note": "同 Screen 状态循环：蚂蚁出洞填色，盒子数字递减轮换"
       },
       {
         "trigger": "backBtn",
         "target": "SCR-001",
         "verified": true,
         "evidence": [
-          "ACT-004"
+          "ACT-015"
         ]
       }
     ],
@@ -422,28 +427,52 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "bounds": {
+          "x": 0.322,
+          "y": 0.014,
+          "width": 0.03,
+          "height": 0.052
+        }
       },
       {
         "id": "ELM-031",
         "type": "button",
         "name": "提示 💡",
         "position": "top-right",
-        "source": "dom"
+        "source": "dom",
+        "bounds": {
+          "x": 0.54,
+          "y": 0.017,
+          "width": 0.05,
+          "height": 0.047
+        }
       },
       {
         "id": "ELM-032",
         "type": "toggle",
         "name": "倍速 ▶ 1×",
         "position": "top-right",
-        "source": "dom"
+        "source": "dom",
+        "bounds": {
+          "x": 0.596,
+          "y": 0.017,
+          "width": 0.044,
+          "height": 0.047
+        }
       },
       {
         "id": "ELM-033",
         "type": "toggle",
         "name": "音效 ♪",
         "position": "top-right",
-        "source": "dom"
+        "source": "dom",
+        "bounds": {
+          "x": 0.647,
+          "y": 0.014,
+          "width": 0.03,
+          "height": 0.052
+        }
       },
       {
         "id": "ELM-034",
@@ -454,7 +483,13 @@
           "type": "click",
           "target": "SCR-003"
         },
-        "source": "dom"
+        "source": "dom",
+        "bounds": {
+          "x": 0.376,
+          "y": 0.7,
+          "width": 0.25,
+          "height": 0.19
+        }
       }
     ],
     "colors": {
@@ -468,7 +503,7 @@
         "target": "SCR-001",
         "verified": true,
         "evidence": [
-          "ACT-004"
+          "ACT-012"
         ]
       },
       {
@@ -476,7 +511,7 @@
         "target": "SCR-004",
         "verified": true,
         "evidence": [
-          "ACT-003"
+          "ACT-004"
         ]
       }
     ],
@@ -486,7 +521,7 @@
     "id": "SCR-004",
     "name": "New Mechanic Intro Overlay",
     "type": "overlay",
-    "screenshot": "img/SCR-003-daily-intro-overlay.png",
+    "screenshot": "img/SCR-004-daily-intro-step1.png",
     "viewport": {
       "width": 1486,
       "height": 699,
@@ -498,14 +533,32 @@
     ],
     "states": [
       {
+        "stateId": "STATE-004-02",
         "state": "special",
-        "screenshot": "img/SCR-004-daily-intro-intro-step2.png",
-        "note": "教学第 2 步: NEW MECHANIC 锁与钥匙"
+        "label": "教学第2步 锁与钥匙",
+        "sequence": 2,
+        "screenshot": "img/SCR-004-daily-intro-step2.png"
       },
       {
+        "stateId": "STATE-004-03",
         "state": "special",
-        "screenshot": "img/SCR-004-daily-intro-intro-step3.png",
-        "note": "教学第 3 步（如存在）"
+        "label": "教学第3步 冰块",
+        "sequence": 3,
+        "screenshot": "img/SCR-004-daily-intro-step3.png"
+      },
+      {
+        "stateId": "STATE-004-04",
+        "state": "special",
+        "label": "教学第4步 蜘蛛网笼子",
+        "sequence": 4,
+        "screenshot": "img/SCR-004-daily-intro-step4.png"
+      },
+      {
+        "stateId": "STATE-004-05",
+        "state": "special",
+        "label": "教学第5步 难度曲线",
+        "sequence": 5,
+        "screenshot": "img/SCR-004-daily-intro-step5.png"
       }
     ],
     "elements": [
@@ -606,10 +659,10 @@
         "target": "SCR-003",
         "verified": true,
         "evidence": [
-          "ACT-005"
+          "ACT-011"
         ]
       }
     ],
-    "samplingNote": "强制确认型教学模态：无关闭×，唯一出口确认按钮；多步序列（连体盒→锁与钥匙→...），每步一截图"
+    "samplingNote": "每日关新机制多步教学序列共 5 步：1 连体盒(主截图) → 2 锁与钥匙 → 3 冰块 → 4 蜘蛛网笼子 → 5 难度曲线（每步 eyebrow+标题+SVG图示+知道了）"
   }
 ]

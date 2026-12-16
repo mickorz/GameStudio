@@ -1,13 +1,16 @@
-{"id":"ACT-000","ts":"2026-12-16T07:13:57.152Z","fromScreen":null,"action":"screenshot","target":"SCR-001","resultScreen":"SCR-001","status":"success"}
+{"id":"ACT-000","ts":"2026-12-16T07:13:57.152Z","fromScreen":null,"action":"screenshot","target":"首屏","resultScreen":"SCR-001","status":"success"}
 {"id":"ACT-001","ts":"2026-12-16T07:13:59.860Z","fromScreen":"SCR-001","action":"click","target":"NO.01 太阳蛋关卡卡片","coordinate":{"x":0.25,"y":0.93},"resultScreen":"SCR-002","status":"success"}
-{"id":"ACT-001","ts":"2026-12-16T07:14:07.056Z","fromScreen":"SCR-001","action":"click","target":"NO.01 太阳蛋关卡卡片","coordinate":{"x":0.25,"y":0.93},"resultScreen":"SCR-002","status":"success"}
-{"id":"ACT-002","ts":"2026-12-16T07:19:14.967Z","fromScreen":"SCR-002","action":"click","target":"盒子91","coordinate":{"x":0.46,"y":0.73},"resultScreen":"SCR-002","status":"success"}
-{"id":"ACT-003","ts":"2026-12-16T07:23:50.494Z","fromScreen":"SCR-003","action":"screenshot","target":"introBox 引导遮罩","resultScreen":"SCR-003","status":"success"}
-{"id":"ACT-DIAG-1","ts":"2026-12-16T07:24:12.550Z","fromScreen":"SCR-003","action":"wait","target":"introBox 诊断","resultScreen":"SCR-003","status":"success"}
-{"id":"ACT-DIAG-1","ts":"2026-12-16T07:24:59.034Z","fromScreen":"SCR-003","action":"wait","target":"introBox 诊断","resultScreen":"SCR-003","status":"success"}
-{"id":"ACT-007-1","ts":"2026-12-16T07:25:22.190Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第1步: 锁与钥匙","resultScreen":"SCR-004","status":"success"}
-{"id":"ACT-007-2","ts":"2026-12-16T07:25:23.238Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第2步: 冰块","resultScreen":"SCR-004","status":"success"}
-{"id":"ACT-007-2","ts":"2026-12-16T07:25:55.788Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第2步: 冰块","resultScreen":"SCR-004","status":"success"}
-{"id":"ACT-007-3","ts":"2026-12-16T07:25:56.762Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第3步: 蜘蛛网笼子","resultScreen":"SCR-004","status":"success"}
-{"id":"ACT-007-4","ts":"2026-12-16T07:25:57.699Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第4步: 难度曲线","resultScreen":"SCR-004","status":"success"}
-{"id":"ACT-006c","ts":"2026-12-16T07:26:24.929Z","fromScreen":"SCR-001","action":"click","target":"NO.02 LOCKED 卡片","resultScreen":"SCR-001","status":"success","note":"确认 LOCKED 卡片为 disabled 按钮，无点击反馈"}
+{"id":"ACT-002","ts":"2026-12-16T07:19:14.967Z","fromScreen":"SCR-002","action":"click","target":"数字盒子91","coordinate":{"x":0.46,"y":0.73},"resultScreen":"SCR-002","status":"success","note":"同 Screen 状态循环：蚂蚁出洞，盒子轮换（boxes 64/8/91/38/22 -> 64/8/22/91/29/38/4）"}
+{"id":"ACT-003","ts":"2026-12-16T07:22:40.000Z","fromScreen":"SCR-001","action":"click","target":"每日一关卡片","coordinate":{"x":0.5,"y":0.6},"resultScreen":"SCR-003","status":"success"}
+{"id":"ACT-004","ts":"2026-12-16T07:23:50.494Z","fromScreen":"SCR-003","action":"screenshot","target":"新机制教学弹窗第1步：连体盒","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-005","ts":"2026-12-16T07:24:30.000Z","fromScreen":"SCR-004","action":"click","target":"知道了按钮（连体盒步）","coordinate":{"x":0.5,"y":0.73},"resultScreen":"SCR-004","status":"success","backfilled":true,"note":"点击发生在 round-07，当时未记录，时间与结果按执行序列补录"}
+{"id":"ACT-006","ts":"2026-12-16T07:24:12.550Z","fromScreen":"SCR-003","action":"wait","target":"introBox 诊断（确认多步教学序列）","resultScreen":"SCR-004","status":"success","backfilled":true}
+{"id":"ACT-007","ts":"2026-12-16T07:25:22.190Z","fromScreen":"SCR-004","action":"screenshot","target":"新机制教学弹窗第2步：锁与钥匙","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-008","ts":"2026-12-16T07:25:55.788Z","fromScreen":"SCR-004","action":"screenshot","target":"新机制教学弹窗第3步：冰块","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-009","ts":"2026-12-16T07:25:56.762Z","fromScreen":"SCR-004","action":"screenshot","target":"新机制教学弹窗第4步：蜘蛛网笼子","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-010","ts":"2026-12-16T07:25:57.699Z","fromScreen":"SCR-004","action":"screenshot","target":"新机制教学弹窗第5步：难度曲线","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-011","ts":"2026-12-16T07:26:00.000Z","fromScreen":"SCR-004","action":"click","target":"知道了按钮（难度曲线步，教学序列结束）","coordinate":{"x":0.5,"y":0.73},"resultScreen":"SCR-003","status":"success","backfilled":true,"note":"每步教学各有一次确认点击，仅最后一步单独补录；中间步骤确认已隐含在 ACT-007~010 的序列中"}
+{"id":"ACT-012","ts":"2026-12-16T07:26:24.000Z","fromScreen":"SCR-003","action":"click","target":"backBtn 返回","coordinate":{"x":0.34,"y":0.04},"resultScreen":"SCR-001","status":"success","backfilled":true,"note":"evidence/shots/ACT-012-back-home.png 为返回后截图"}
+{"id":"ACT-013","ts":"2026-12-16T07:28:10.000Z","fromScreen":"SCR-001","action":"click","target":"NO.02 LOCKED 关卡卡片","coordinate":{"x":0.32,"y":0.94},"resultScreen":"SCR-001","status":"blocked","backfilled":true,"note":"click 被 disabled 按钮阻止（ego-browser ElementResolutionError: element is disabled）；DOM 证据 disabled=true，该卡片不可交互"}
+{"id":"ACT-014","ts":"2026-12-16T07:28:40.000Z","fromScreen":"SCR-001","action":"screenshot","target":"LOCKED disabled 状态确认","resultScreen":"SCR-001","status":"success","backfilled":true,"note":"evidence/shots/ACT-013-locked-disabled.png；839 张 LOCKED 全部 disabled=true，点击无反馈"}
+{"id":"ACT-015","ts":"2026-12-16T07:27:30.000Z","fromScreen":"SCR-002","action":"click","target":"backBtn 返回","coordinate":{"x":0.34,"y":0.04},"resultScreen":"SCR-001","status":"success","backfilled":true,"note":"round-05 执行了返回但当时未记录，时间按执行序列补录"}

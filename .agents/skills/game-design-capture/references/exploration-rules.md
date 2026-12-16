@@ -3,6 +3,14 @@
 定义 Agent 如何判断"该点哪里"、界面变化的取舍、以及"什么时候算采完了"。
 分 DOM 与 Canvas 两种探索模式；入口状态机与覆盖率指标见 exploration.json。
 
+## 零、API 合规
+
+> **所有浏览器 API 必须以当前 `ego-browser skill` 指南为准。** 不得直接套用
+> Playwright API 名称、参数和语义；未经指南确认的方法禁止调用。本文件的
+> API 名称已对照 ego-browser v2.2.1 指南核实（waitForLoadState/waitForSelector/
+> waitForTimeout/fill/selectOption/click/press/mouse.*/keyboard.* 均在指南中），
+> ego-browser 升级后必须重新核对。
+
 ## 一、双模式探索
 
 ### DOM 模式（有语义界面的页面）
