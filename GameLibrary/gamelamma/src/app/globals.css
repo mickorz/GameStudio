@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 全站基础：深色 ink 底 */
+body {
+  @apply bg-ink text-label-primary font-sans antialiased;
+}
+
+/* 内容安全宽度容器 */
+.container-page {
+  @apply mx-auto w-full max-w-6xl px-4 md:px-6;
+}

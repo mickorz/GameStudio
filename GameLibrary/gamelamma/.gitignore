@@ -1,0 +1,18 @@
+# 依赖与构建
+node_modules/
+.next/
+out/
+
+# 数据库（本地开发库不入库，容器内放持久化卷）
+data/*.db
+data/*.db-journal
+data/*.db-shm
+data/*.db-wal
+
+# 环境与日志
+.env*.local
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
