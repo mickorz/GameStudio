@@ -49,7 +49,10 @@ export class InputManager {
 
   private handleDown = (event: PointerEvent): void => {
     this.pressed = true;
-    this.canvas.setPointerCapture(event.pointerId);
+    // 捕获可能失败（合成事件/指针已失效），不阻塞按压回调
+    try {
+      this.canvas.setPointerCapture(event.pointerId);
+    } catch { /* 忽略 */ }
     this.callbacks.onDown?.(this.pick(event, this.pickTargets));
   };
 

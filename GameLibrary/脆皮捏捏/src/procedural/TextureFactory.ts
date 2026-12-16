@@ -56,7 +56,7 @@ export class TextureFactory {
     return tex;
   }
 
-  /** 灰度噪声（供 roughnessMap / bumpMap），线性输出 */
+  /** 灰度噪声（供 bumpMap），线性输出 */
   grayNoise(seed = 3, strength = 40): THREE.CanvasTexture {
     const rnd = new SeededRandom(seed);
     const { ctx, canvas } = this.makeCanvas();
@@ -71,6 +71,68 @@ export class TextureFactory {
     ctx.putImageData(img, 0, 0);
     const tex = new THREE.CanvasTexture(canvas);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  /**
+   * 蜡面凹凸（bumpMap）：径向渐变斑块叠加 + 细噪点（借鉴 crispy-squishy-3d 画法）。
+   * 相比逐像素噪声，径向渐变斑块更平滑自然，不会产生块状颗粒感。
+   */
+  waxBump(seed = 13): THREE.CanvasTexture {
+    const rnd = new SeededRandom(seed);
+    const { ctx, canvas } = this.makeCanvas();
+    // 中灰底：bump 中性值
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 256, 256);
+    // 亮暗交替的柔和凸斑/凹斑
+    for (let i = 0; i < 240; i++) {
+      const x = rnd.next() * 256;
+      const y = rnd.next() * 256;
+      const rad = 6 + rnd.next() * 24;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      const up = rnd.next() > 0.5;
+      grad.addColorStop(0, up ? 'rgba(200,200,200,0.16)' : 'rgba(70,70,70,0.14)');
+      grad.addColorStop(1, 'rgba(128,128,128,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // 细噪点
+    for (let i = 0; i < 900; i++) {
+      const x = rnd.next() * 256;
+      const y = rnd.next() * 256;
+      const v = 110 + Math.floor(rnd.next() * 48);
+      ctx.fillStyle = `rgba(${v},${v},${v},0.35)`;
+      ctx.fillRect(x, y, 1.5, 1.5);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    return tex;
+  }
+
+  /** 蜡面粗糙度（roughnessMap）：深灰底 + 柔和斑块（蜡的光泽不均感） */
+  waxRoughness(seed = 17): THREE.CanvasTexture {
+    const rnd = new SeededRandom(seed);
+    const { ctx, canvas } = this.makeCanvas();
+    ctx.fillStyle = '#383838';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 180; i++) {
+      const x = rnd.next() * 256;
+      const y = rnd.next() * 256;
+      const rad = 8 + rnd.next() * 22;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      grad.addColorStop(0, 'rgba(130,130,130,0.22)');
+      grad.addColorStop(1, 'rgba(56,56,56,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
     return tex;
   }
 

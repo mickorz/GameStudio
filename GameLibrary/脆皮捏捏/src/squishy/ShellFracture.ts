@@ -38,8 +38,17 @@ export class ShellFracture {
   readonly group = new THREE.Group();
   private readonly fragments: Fragment[] = [];
   private readonly localToWorld: (p: THREE.Vector3) => THREE.Vector3;
+  /** 跨贴片接缝（渐进裂纹系统） */
+  private seams: Seam[] = [];
+  private fragSeamCount = new Map<number, number>();
+  private crackLinePositions: Float32Array = new Float32Array(0);
+  private crackLineGeom: THREE.BufferGeometry | null = null;
+  private crackLineMesh: THREE.LineSegments | null = null;
+  private brokenSeamTotal = 0;
   onBreak?: (worldPos: THREE.Vector3, isFirst: boolean) => void;
   onDetachRatio?: (ratio: number) => void;
+  /** 接缝破裂回调（渐进裂纹的可听反馈） */
+  onSeamCrack?: (brokenTotal: number, worldX: number) => void;
 
   constructor(localToWorld: (p: THREE.Vector3) => THREE.Vector3) {
     this.localToWorld = localToWorld;
@@ -158,13 +167,16 @@ export class ShellFracture {
         center.x += arr[i * 3]; center.y += arr[i * 3 + 1]; center.z += arr[i * 3 + 2];
       }
       center.multiplyScalar(1 / outerVerts);
-      const frag: Fragment = { mesh, center, detached: false, restPositions: null, deformed: false, outerVerts };
+      const frag: Fragment = { mesh, center, detached: false, restPositions: null, deformed: false, outerVerts, brokenSeamCount: 0, cracked: false };
       this.fragments.push(frag);
       this.group.add(mesh);
       // 完整壳状态下只渲染外表面：相邻贴片的断面侧壁互相重叠（同边界同厚度），
       // 双面相反法线叠加会产生沿贴片边界的明暗冲突网格。碎片脱离时再恢复完整实体。
       this.setFragmentGroups(frag, false);
     });
+
+    // 构建跨贴片接缝与裂纹线渲染（渐进裂纹系统）
+    this.buildSeams();
   }
 
   /** 切换贴片材质组：完整壳只画外表面，脱离后画完整实体（断面+内表面） */
@@ -176,6 +188,134 @@ export class ShellFracture {
       geo.addGroup(f.outerVerts, geo.getAttribute('position').count - f.outerVerts, 1);
     }
   }
+
+  /**
+   * 提取跨贴片接缝（seam）：相邻贴片共享的边界边。
+   * 每条接缝带应力值，按压变形时接缝两端顶点的拉伸差累积应力，
+   * 超阈值后接缝破裂（渐进裂纹），破裂数过半的贴片才可脱落 —— 先裂后碎。
+   */
+  private buildSeams(): void {
+    const q = (v: number): string => v.toFixed(4);
+    // 跨贴片边界边配对：无序位置 key -> 第一个发现者
+    const first = new Map<string, { frag: number; vert: number }>();
+    const pairKey = (a: number, b: number): string => {
+      const p = this.fragments[a].mesh.geometry.getAttribute('position');
+      return `${q(p.getX(b))},${q(p.getY(b))},${q(p.getZ(b))}`;
+    };
+    for (let fi = 0; fi < this.fragments.length; fi++) {
+      const f = this.fragments[fi];
+      const p = f.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+      // 外表面组的有向边统计（开边即该贴片的边界）
+      const seen = new Set<string>();
+      const firstLocal = new Map<string, [number, number]>();
+      for (let t = 0; t < f.outerVerts; t += 3) {
+        const i = t;
+        const pairs: [number, number][] = [[i, i + 1], [i + 1, i + 2], [i + 2, i]];
+        for (const [a, b] of pairs) {
+          const key = `${q(p.getX(a))},${q(p.getY(a))},${q(p.getZ(a))}|${q(p.getX(b))},${q(p.getY(b))},${q(p.getZ(b))}`;
+          seen.add(key);
+          if (!firstLocal.has(key)) firstLocal.set(key, [a, b]);
+        }
+      }
+      for (const [, [a, b]] of firstLocal) {
+        const [pa, pb] = [a, b];
+        const revKey = `${q(p.getX(b))},${q(p.getY(b))},${q(p.getZ(b))}|${q(p.getX(a))},${q(p.getY(a))},${q(p.getZ(a))}`;
+        if (seen.has(revKey)) continue; // 内部边
+        const unordered = (() => {
+          const k1 = pairKey(fi, pa), k2 = pairKey(fi, pb);
+          return k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+        })();
+        const prev = first.get(unordered);
+        if (prev === undefined) {
+          first.set(unordered, { frag: fi, vert: pa * 3 });
+        } else {
+          // 跨贴片共享边 → seam
+          const posA = this.fragments[prev.frag].mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+          const posB = p;
+          const va = new THREE.Vector3(posA.getX(prev.vert / 3), posA.getY(prev.vert / 3), posA.getZ(prev.vert / 3));
+          const vb = new THREE.Vector3(posB.getX(pa), posB.getY(pa), posB.getZ(pa));
+          this.seams.push({
+            fragA: prev.frag, vertA: prev.vert,
+            fragB: fi, vertB: pa * 3,
+            restLen: va.distanceTo(vb) + 1e-5,
+            stress: 0,
+            broken: false
+          });
+          this.fragSeamCount.set(prev.frag, (this.fragSeamCount.get(prev.frag) ?? 0) + 1);
+          this.fragSeamCount.set(fi, (this.fragSeamCount.get(fi) ?? 0) + 1);
+        }
+      }
+    }
+    // 裂纹线渲染：LineSegments，broken 时追加边
+    this.crackLinePositions = new Float32Array(Math.max(1, this.seams.length) * 6);
+    this.crackLineGeom = new THREE.BufferGeometry();
+    this.crackLineGeom.setAttribute('position', new THREE.BufferAttribute(this.crackLinePositions, 3));
+    this.crackLineGeom.setDrawRange(0, 0);
+    this.crackLineMesh = new THREE.LineSegments(
+      this.crackLineGeom,
+      new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.88 })
+    );
+    this.crackLineMesh.renderOrder = 4;
+    this.group.add(this.crackLineMesh);
+  }
+
+  /**
+   * 每帧累积接缝应力（借鉴 crispy-squishy-3d 的渐进裂纹模型）：
+   * 应力源 = 接缝两端顶点的拉伸比 + 按压深度；
+   * 已破接缝的邻居应力累积加速（裂纹扩展效应）；
+   * 破裂数过半的贴片标记 cracked，才可被 breakAt 脱离。
+   */
+  updateSeams(dt: number, depthRatio: number, brittleness: number, onCrack?: (brokenTotal: number, worldX: number) => void): void {
+    if (this.seams.length === 0) return;
+    const threshold = 1.45;
+    let newlyBroken = 0;
+    let crackX = 0;
+    for (let s = 0; s < this.seams.length; s++) {
+      const seam = this.seams[s];
+      if (seam.broken) continue;
+      const posA = this.fragments[seam.fragA].mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const posB = this.fragments[seam.fragB].mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const ax = posA.getX(seam.vertA / 3), ay = posA.getY(seam.vertA / 3), az = posA.getZ(seam.vertA / 3);
+      const bx = posB.getX(seam.vertB / 3), by = posB.getY(seam.vertB / 3), bz = posB.getZ(seam.vertB / 3);
+      const curLen = Math.hypot(bx - ax, by - ay, bz - az);
+      // 应力源 1：接缝拉伸比（变形后长度与 rest 长度之比超出 2.8% 的部分）
+      const stretch = Math.max(0, Math.abs(curLen - seam.restLen) / seam.restLen - 0.028);
+      // 应力源 2：按压深度（近似顶点应变场；0.15 起坡，让裂纹先于碎裂出现）
+      const strain = Math.max(0, depthRatio - 0.15);
+      // 裂纹扩展：任一侧贴片已有破缝则加速
+      const accel = this.fragments[seam.fragA].brokenSeamCount + this.fragments[seam.fragB].brokenSeamCount > 0 ? 1.32 : 1;
+      // 权重放大以匹配 depthRatio 的量级（对方实现用的是逐顶点应变场，数值更大）
+      const A = (stretch * 1.25 + strain * 1.6) * accel;
+      if (A > threshold * 0.42) {
+        seam.stress += (A - threshold * 0.38) * (2.6 + brittleness * 3.8) * dt;
+      }
+      if (seam.stress >= threshold) {
+        seam.broken = true;
+        newlyBroken++;
+        crackX = (ax + bx) / 2;
+        // 裂纹线：写入当前两端位置
+        const w = this.brokenSeamTotal * 6;
+        if (w + 6 <= this.crackLinePositions.length) {
+          this.crackLinePositions[w] = ax; this.crackLinePositions[w + 1] = ay; this.crackLinePositions[w + 2] = az;
+          this.crackLinePositions[w + 3] = bx; this.crackLinePositions[w + 4] = by; this.crackLinePositions[w + 5] = bz;
+          this.brokenSeamTotal++;
+          this.crackLineGeom!.setDrawRange(0, this.brokenSeamTotal * 2);
+          (this.crackLineGeom!.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+        }
+        // 贴片破缝计数与 cracked 判定（破裂数过半即可脱离）
+        for (const fi of [seam.fragA, seam.fragB]) {
+          const frag = this.fragments[fi];
+          frag.brokenSeamCount++;
+          const need = Math.max(2, Math.floor(this.fragSeamCount.get(fi)! * 0.52));
+          if (frag.brokenSeamCount >= need) frag.cracked = true;
+        }
+      }
+    }
+    if (newlyBroken > 0 && onCrack) {
+      onCrack(this.brokenSeamTotal, crackX);
+    }
+  }
+
 
   /**
    * 未脱落贴片跟随软体位移场。
@@ -216,7 +356,7 @@ export class ShellFracture {
 
   /** 命中点附近 count 片脱离，交给碎片物理 */
   breakAt(localPoint: THREE.Vector3, count: number, spawnFragment: (mesh: THREE.Mesh, vel: THREE.Vector3, angVel: THREE.Vector3) => void): void {
-    const alive = this.fragments.filter((f) => !f.detached);
+    const alive = this.fragments.filter((f) => !f.detached && f.cracked);
     if (alive.length === 0) return;
     const isFirst = this.fragments.every((f) => !f.detached);
     alive.sort((a, b) => a.center.distanceToSquared(localPoint) - b.center.distanceToSquared(localPoint));
@@ -256,6 +396,16 @@ export class ShellFracture {
       for (const m of mats) m.dispose();
     }
     this.fragments.length = 0;
+    this.seams = [];
+    this.fragSeamCount.clear();
+    if (this.crackLineMesh) {
+      this.crackLineMesh.removeFromParent();
+      this.crackLineGeom?.dispose();
+      (this.crackLineMesh.material as THREE.Material).dispose();
+      this.crackLineMesh = null;
+      this.crackLineGeom = null;
+    }
+    this.brokenSeamTotal = 0;
     this.group.clear();
   }
 }
@@ -271,4 +421,19 @@ interface Fragment {
   deformed: boolean;
   /** 外表面顶点数（材质组切换用） */
   outerVerts: number;
+  /** 已破裂接缝数（渐进裂纹判定） */
+  brokenSeamCount: number;
+  /** 裂纹扩展充分 可被脱离 */
+  cracked: boolean;
+}
+
+/** 跨贴片接缝：相邻贴片共享的边界边 带应力状态 */
+interface Seam {
+  fragA: number;
+  vertA: number;
+  fragB: number;
+  vertB: number;
+  restLen: number;
+  stress: number;
+  broken: boolean;
 }

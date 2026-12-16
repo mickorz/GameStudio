@@ -120,7 +120,7 @@ function check(name: string, cond: boolean): void {
   check('初始脱落比例为 0', shell.detachedRatio() === 0);
 }
 
-// 4. 捏碎判定链路：连续 breakAt 至少一块碎片脱离
+// 4. 捏碎判定链路：裂纹扩展充分（cracked）的贴片才可脱离
 {
   const shell = new ShellFracture((p) => p);
   shell.build({
@@ -132,6 +132,9 @@ function check(name: string, cond: boolean): void {
     sectionMaterial: new THREE.MeshStandardMaterial(),
     radius: 1.02
   });
+  // 模拟应力积累完成：标记部分贴片为 cracked（渐进裂纹解锁）
+  const fragments = (shell as unknown as { fragments: { detached: boolean; cracked: boolean }[] }).fragments;
+  for (const f of fragments) f.cracked = true;
   const detached: THREE.Mesh[] = [];
   shell.breakAt(new THREE.Vector3(0, 0, 1.02), 5, (mesh) => detached.push(mesh));
   check('一次 breakAt 脱离 5 片', detached.length === 5);

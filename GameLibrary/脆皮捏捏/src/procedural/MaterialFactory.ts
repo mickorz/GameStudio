@@ -12,21 +12,30 @@ import { TextureFactory } from './TextureFactory.ts';
 export class MaterialFactory {
   private readonly textures = new TextureFactory();
 
-  /** 蜡质脆壳外表面（颜色由物体配置给出；有纹理时颜色交给纹理，避免双重叠加变暗） */
+  /** 蜡质脆壳外表面（颜色由物体配置给出；有纹理时颜色交给纹理，避免双重叠加变暗）
+   *  材质参数对齐 crispy-squishy-3d：强 clearcoat + sheen 柔光 + 平滑凹凸 */
   waxShell(color: string, withSkinTexture: boolean, seed = 7): THREE.MeshPhysicalMaterial {
     const mat = new THREE.MeshPhysicalMaterial({
       color: withSkinTexture ? '#ffffff' : color,
       roughness: 0.32,
-      metalness: 0.0,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.42
+      metalness: 0.02,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.14,
+      sheen: 0.45,
+      sheenColor: new THREE.Color('#ffffff'),
+      sheenRoughness: 0.35
     });
     if (withSkinTexture) {
       const tex = this.textures.fruitSkin(color, '#f3f7d8', seed);
       tex.repeat.set(1, 1);
       mat.map = tex;
-      // 注意：蜡壳不挂 roughnessMap，像素噪声会把连续高光切碎成矩形亮块
     }
+    // 蜡面凹凸与光泽不均（径向渐变斑块画法，平滑无颗粒）
+    const bump = this.textures.waxBump(seed + 11);
+    mat.bumpMap = bump;
+    mat.bumpScale = 0.9;
+    const rough = this.textures.waxRoughness(seed + 23);
+    mat.roughnessMap = rough;
     return mat;
   }
 

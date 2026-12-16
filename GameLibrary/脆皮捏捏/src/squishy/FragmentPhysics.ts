@@ -20,9 +20,12 @@ export class FragmentPhysics {
   private readonly dummy = new THREE.Object3D();
 
   private readonly groundY: number;
+  /** 碎片落地轻响回调（立体声像） */
+  onLand?: (strength: number, worldX: number) => void;
 
-  constructor(scene: THREE.Scene, groundY: number) {
+  constructor(scene: THREE.Scene, groundY: number, onLand?: (strength: number, worldX: number) => void) {
     this.groundY = groundY;
+    this.onLand = onLand;
     // 细小碎屑池：小四面体 InstancedMesh 批量渲染
     const geo = new THREE.TetrahedronGeometry(0.035);
     const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 });
@@ -87,6 +90,10 @@ export class FragmentPhysics {
         f.vel.z *= 0.7;
         f.angVel.multiplyScalar(0.6);
         f.bounces++;
+        // 首次落地播轻响（强度随落地速度）
+        if (f.bounces === 1 && this.onLand) {
+          this.onLand(Math.min(1, Math.abs(f.vel.y) / 4), f.mesh.position.x);
+        }
       }
       if (f.bounces > 2 && f.vel.lengthSq() < 0.05) f.vel.set(0, 0, 0);
       // 静置 2.5 秒后淡出

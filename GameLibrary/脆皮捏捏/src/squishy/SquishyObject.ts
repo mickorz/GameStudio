@@ -41,6 +41,14 @@ export class SquishyObject {
   private readonly audio: ASMRAudioSystem;
   private readonly onVibrate: (ms: number) => void;
   private decorations: THREE.Mesh[] = [];
+  private readonly onSeamCrack = (brokenTotal: number, worldX: number): void => {
+    if (brokenTotal <= 4) {
+      this.audio.crack(worldX);
+    } else {
+      this.audio.crumble(0.4, worldX);
+    }
+    this.onVibrate(12);
+  };
   private pressLocal = new THREE.Vector3();
   private pressing = false;
   private crackCooldown = 0;
@@ -102,16 +110,27 @@ export class SquishyObject {
       rainbow: config.shell.rainbow
     });
     this.shell.onBreak = (localPos, isFirst) => {
-      // 碎裂音效与震动反馈
+      // 碎裂音效与震动反馈（立体声像随碎片方位）
+      const worldPos = this.root.localToWorld(localPos.clone());
       if (isFirst) {
-        this.audio.crack();
+        this.audio.crack(worldPos.x);
         this.onVibrate(60);
       } else {
-        this.audio.crunch(2 + Math.floor(Math.random() * 3));
+        this.audio.crunch(2 + Math.floor(Math.random() * 3), worldPos.x);
+        this.audio.crumble(0.6, worldPos.x);
         this.onVibrate(25);
       }
-      this.fragmentPhysics.spawnCrumbs(this.root.localToWorld(localPos), 6, new THREE.Color(this.config.shell.rainbow ? '#e91e63' : this.config.color));
-      this.audio.debris();
+      this.fragmentPhysics.spawnCrumbs(worldPos, 6, new THREE.Color(this.config.shell.rainbow ? '#e91e63' : this.config.color));
+      this.audio.debris(worldPos.x);
+    };
+    // 渐进裂纹：接缝破裂时的轻响与碎屑（先裂后碎的可听反馈）
+    this.shell.onSeamCrack = (brokenTotal, worldX) => {
+      if (brokenTotal <= 4) {
+        this.audio.crack(worldX);
+      } else {
+        this.audio.crumble(0.4, worldX);
+      }
+      this.onVibrate(12);
     };
     if (onProgress) {
       this.shell.onDetachRatio = (ratio) => onProgress(ratio);
@@ -181,6 +200,14 @@ export class SquishyObject {
 
     // 外壳贴片跟随软体位移场（同步的关键）
     this.shell.followDisplacement((p, out) => this.deformer.sampleDisplacement(p, out));
+
+    // 渐进裂纹：接缝应力累积（按压越深越久 裂纹越多 裂透的贴片才可脱落）
+    this.shell.updateSeams(
+      dt,
+      this.deformer.depthRatio,
+      this.config.shell.brittleness,
+      this.onSeamCrack
+    );
 
     // 爆浆触发：外壳已破 且 持续深压（壳破即流心），节流 1.2 秒
     this.burstCooldown -= dt;

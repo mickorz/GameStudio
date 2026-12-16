@@ -49,7 +49,7 @@ export class GameSession {
   constructor(scene: THREE.Scene, audio: ASMRAudioSystem) {
     this.scene = scene;
     this.audio = audio;
-    this.fragmentPhysics = new FragmentPhysics(scene, 0);
+    this.fragmentPhysics = new FragmentPhysics(scene, 0, (strength, x) => audio.flakeTap(strength, x));
   }
 
   async prepare(): Promise<void> {
@@ -164,6 +164,6 @@ export class GameSession {
     this.current = null;
     this.fragmentPhysics.dispose(this.scene);
     // 重建碎片池（dispose 已清理）
-    this.fragmentPhysics = new FragmentPhysics(this.scene, 0);
+    this.fragmentPhysics = new FragmentPhysics(this.scene, 0, (strength, x) => this.audio.flakeTap(strength, x));
   }
 }
