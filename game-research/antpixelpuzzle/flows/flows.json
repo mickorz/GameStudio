@@ -1,0 +1,41 @@
+[
+  {
+    "id": "FLOW-001",
+    "name": "关卡选择 → 核心玩法 → 返回",
+    "entry": "SCR-001",
+    "exits": [
+      "SCR-001"
+    ],
+    "screens": [
+      "SCR-001",
+      "SCR-002"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "FLOW-002",
+    "name": "每日一关 → 新机制教学 → 玩法 → 返回",
+    "entry": "SCR-001",
+    "exits": [
+      "SCR-001"
+    ],
+    "screens": [
+      "SCR-001",
+      "SCR-003",
+      "SCR-004"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "FLOW-003",
+    "name": "LOCKED 卡片交互（终点为自身）",
+    "entry": "SCR-001",
+    "exits": [
+      "SCR-001"
+    ],
+    "screens": [
+      "SCR-001"
+    ],
+    "status": "verified"
+  }
+]

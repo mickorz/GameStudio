@@ -1,0 +1,615 @@
+[
+  {
+    "id": "SCR-001",
+    "name": "Home / Level Select",
+    "type": "home",
+    "screenshot": "img/SCR-001-home.png",
+    "viewport": {
+      "width": 1486,
+      "height": 699,
+      "dpr": 1
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001",
+      "FLOW-002"
+    ],
+    "states": [],
+    "elements": [
+      {
+        "id": "ELM-001",
+        "type": "text",
+        "name": "ANT PIXEL PUZZLE 像素点阵主标题",
+        "position": "top-left",
+        "bounds": {
+          "x": 0.2,
+          "y": 0.02,
+          "width": 0.4,
+          "height": 0.08
+        },
+        "style": {
+          "textColor": "#F7B93E",
+          "shape": "pixel-font"
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-002",
+        "type": "text",
+        "name": "玩法说明段落（三行）",
+        "position": "top-left",
+        "bounds": {
+          "x": 0.2,
+          "y": 0.1,
+          "width": 0.4,
+          "height": 0.08
+        },
+        "style": {
+          "textColor": "#D89750"
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-003",
+        "type": "ad",
+        "name": "微信扫码卡片（手机上玩）",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.71,
+          "y": 0.04,
+          "width": 0.08,
+          "height": 0.25
+        },
+        "style": {
+          "backgroundColor": "#EFE6D2"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-004",
+        "type": "image",
+        "name": "蚂蚁行军横幅（玩法示意动画条）",
+        "position": "top-center",
+        "bounds": {
+          "x": 0,
+          "y": 0.28,
+          "width": 1,
+          "height": 0.12
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-005",
+        "type": "button",
+        "name": "每日一关卡片（第48期 芝麻汤圆 + 开始按钮）",
+        "position": "top-center",
+        "bounds": {
+          "x": 0.2,
+          "y": 0.5,
+          "width": 0.59,
+          "height": 0.13
+        },
+        "style": {
+          "backgroundColor": "#2A1C12",
+          "textColor": "#F5EFE0",
+          "shape": "card-gold-border"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-003"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-006",
+        "type": "button",
+        "name": "背景音乐开关",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.64,
+          "y": 0.47,
+          "width": 0.08,
+          "height": 0.04
+        },
+        "style": {
+          "textColor": "#F7B93E",
+          "shape": "outlined"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-007",
+        "type": "text",
+        "name": "全局星级进度 0 / 2520 ★",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.73,
+          "y": 0.47,
+          "width": 0.06,
+          "height": 0.04
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-008",
+        "type": "list",
+        "name": "关卡卡片列表 NO.01~NO.720（章节制，每章20关；NO.01解锁，其余839张LOCKED压暗遮罩）",
+        "position": "center",
+        "bounds": {
+          "x": 0.2,
+          "y": 0.75,
+          "width": 0.6,
+          "height": 0.25
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-002"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#F7B93E",
+      "accent": "#FFC23E",
+      "background": "#1E140D",
+      "card": "#2A1C12",
+      "sand": "#C6A26E",
+      "textMain": "#F5EFE0"
+    },
+    "transitions": [
+      {
+        "trigger": "click_level_no01",
+        "target": "SCR-002",
+        "verified": true,
+        "evidence": [
+          "ACT-001"
+        ]
+      },
+      {
+        "trigger": "click_daily_card",
+        "target": "SCR-003",
+        "verified": true,
+        "evidence": [
+          "ACT-002"
+        ]
+      },
+      {
+        "trigger": "click_locked_card",
+        "target": "SCR-001",
+        "verified": true,
+        "evidence": [
+          "ACT-006c"
+        ],
+        "note": "disabled 按钮，无进入"
+      }
+    ],
+    "samplingNote": "720 关卡片只采 NO.01（唯一解锁）与 LOCKED 样本（839 张 disabled），不逐关采集"
+  },
+  {
+    "id": "SCR-002",
+    "name": "Gameplay NO.01 太阳蛋",
+    "type": "gameplay",
+    "screenshot": "img/SCR-002-gameplay.png",
+    "viewport": {
+      "width": 1486,
+      "height": 699,
+      "dpr": 1
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001"
+    ],
+    "states": [
+      {
+        "state": "special",
+        "screenshot": "img/SCR-002-gameplay-ants.png",
+        "note": "点击盒子后蚂蚁出洞搬运像素的动画时刻（机制核心）"
+      }
+    ],
+    "elements": [
+      {
+        "id": "ELM-010",
+        "type": "button",
+        "name": "返回 ◀",
+        "position": "top-left",
+        "bounds": {
+          "x": 0.322,
+          "y": 0.014,
+          "width": 0.03,
+          "height": 0.05
+        },
+        "style": {
+          "backgroundColor": "#3A2F26",
+          "textColor": "#F5EFE0",
+          "shape": "rounded"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-011",
+        "type": "text",
+        "name": "关卡信息 第1关·入门 / 太阳蛋",
+        "position": "top-left",
+        "bounds": {
+          "x": 0.36,
+          "y": 0.014,
+          "width": 0.15,
+          "height": 0.05
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-012",
+        "type": "progress",
+        "name": "剩余计数 256（待填像素或剩余蚂蚁）",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.5,
+          "y": 0.014,
+          "width": 0.08,
+          "height": 0.05
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-013",
+        "type": "button",
+        "name": "提示 💡（剩余2次）",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.54,
+          "y": 0.017,
+          "width": 0.05,
+          "height": 0.047
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-014",
+        "type": "toggle",
+        "name": "倍速 ▶ 1×",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.596,
+          "y": 0.017,
+          "width": 0.044,
+          "height": 0.047
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-015",
+        "type": "toggle",
+        "name": "音效 ♪",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.647,
+          "y": 0.014,
+          "width": 0.03,
+          "height": 0.05
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-016",
+        "type": "image",
+        "name": "像素画布 20x20 米色画框（太阳蛋图案）",
+        "position": "center",
+        "bounds": {
+          "x": 0.38,
+          "y": 0.1,
+          "width": 0.24,
+          "height": 0.5
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-017",
+        "type": "image",
+        "name": "蚁巢洞口（泥土中椭圆）",
+        "position": "center-bottom",
+        "bounds": {
+          "x": 0.46,
+          "y": 0.62,
+          "width": 0.08,
+          "height": 0.04
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-018",
+        "type": "dialog",
+        "name": "新手引导气泡（点最前排的盒子，放出同色的蚂蚁）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.4,
+          "y": 0.66,
+          "width": 0.2,
+          "height": 0.05
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-019",
+        "type": "list",
+        "name": "数字盒子两排错位（颜色=蚂蚁色，数字=剩余数量，最前排机制）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.37,
+          "y": 0.7,
+          "width": 0.26,
+          "height": 0.2
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-002"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-020",
+        "type": "list",
+        "name": "底部快捷关卡栏（第3/4/8/10关 灰显禁用）",
+        "position": "bottom",
+        "bounds": {
+          "x": 0.37,
+          "y": 0.93,
+          "width": 0.3,
+          "height": 0.06
+        },
+        "source": "visual"
+      }
+    ],
+    "colors": {
+      "primary": "#F5EFE0",
+      "accent": "#E8862E",
+      "background": "#241B15",
+      "canvasFrame": "#E3D7BC",
+      "grid": "#85C7E9",
+      "gold": "#EDB44A"
+    },
+    "transitions": [
+      {
+        "trigger": "click_box_front_row",
+        "target": "SCR-002",
+        "verified": true,
+        "evidence": [
+          "ACT-002"
+        ],
+        "note": "同 Screen 内状态循环：蚂蚁出洞填色，盒子数字递减轮换"
+      },
+      {
+        "trigger": "backBtn",
+        "target": "SCR-001",
+        "verified": true,
+        "evidence": [
+          "ACT-004"
+        ]
+      }
+    ],
+    "samplingNote": "核心玩法样本：第 1 关太阳蛋（新手引导态）；盒子机制：两排错位、最前排可拿、耗尽后后排顶上"
+  },
+  {
+    "id": "SCR-003",
+    "name": "Daily Challenge Gameplay 第48期",
+    "type": "gameplay",
+    "screenshot": "img/SCR-003-daily.png",
+    "viewport": {
+      "width": 1486,
+      "height": 699,
+      "dpr": 1
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-002"
+    ],
+    "states": [],
+    "elements": [
+      {
+        "id": "ELM-030",
+        "type": "button",
+        "name": "返回 ◀",
+        "position": "top-left",
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-031",
+        "type": "button",
+        "name": "提示 💡",
+        "position": "top-right",
+        "source": "dom"
+      },
+      {
+        "id": "ELM-032",
+        "type": "toggle",
+        "name": "倍速 ▶ 1×",
+        "position": "top-right",
+        "source": "dom"
+      },
+      {
+        "id": "ELM-033",
+        "type": "toggle",
+        "name": "音效 ♪",
+        "position": "top-right",
+        "source": "dom"
+      },
+      {
+        "id": "ELM-034",
+        "type": "list",
+        "name": "数字盒子排（每日关专属：12/10/27/8/11/8/26...）",
+        "position": "center-bottom",
+        "interaction": {
+          "type": "click",
+          "target": "SCR-003"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#f5e9d0",
+      "accent": "#e8b64c",
+      "background": "#211811"
+    },
+    "transitions": [
+      {
+        "trigger": "backBtn",
+        "target": "SCR-001",
+        "verified": true,
+        "evidence": [
+          "ACT-004"
+        ]
+      },
+      {
+        "trigger": "enter_level_with_new_mechanic",
+        "target": "SCR-004",
+        "verified": true,
+        "evidence": [
+          "ACT-003"
+        ]
+      }
+    ],
+    "samplingNote": "每日关第 48 期；玩法 HUD 与 NO.01 相同；进入时触发新机制教学（连体盒→锁与钥匙多步弹窗）"
+  },
+  {
+    "id": "SCR-004",
+    "name": "New Mechanic Intro Overlay",
+    "type": "overlay",
+    "screenshot": "img/SCR-003-daily-intro-overlay.png",
+    "viewport": {
+      "width": 1486,
+      "height": 699,
+      "dpr": 1
+    },
+    "overlayOf": "SCR-003",
+    "flows": [
+      "FLOW-002"
+    ],
+    "states": [
+      {
+        "state": "special",
+        "screenshot": "img/SCR-004-daily-intro-intro-step2.png",
+        "note": "教学第 2 步: NEW MECHANIC 锁与钥匙"
+      },
+      {
+        "state": "special",
+        "screenshot": "img/SCR-004-daily-intro-intro-step3.png",
+        "note": "教学第 3 步（如存在）"
+      }
+    ],
+    "elements": [
+      {
+        "id": "ELM-040",
+        "type": "text",
+        "name": "NEW MECHANIC eyebrow（大写宽字距）",
+        "position": "center",
+        "bounds": {
+          "x": 0.44,
+          "y": 0.28,
+          "width": 0.12,
+          "height": 0.02
+        },
+        "style": {
+          "textColor": "#C9B98C"
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-041",
+        "type": "text",
+        "name": "机制标题（连体盒/锁与钥匙，像素点阵金色）",
+        "position": "center",
+        "bounds": {
+          "x": 0.44,
+          "y": 0.31,
+          "width": 0.12,
+          "height": 0.03
+        },
+        "style": {
+          "textColor": "#F2A832",
+          "shape": "pixel-font"
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-042",
+        "type": "image",
+        "name": "SVG 机制图示（红盒12+绿盒3阶梯折线连接，方块/圆点端子区分）",
+        "position": "center",
+        "bounds": {
+          "x": 0.45,
+          "y": 0.36,
+          "width": 0.1,
+          "height": 0.13
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-043",
+        "type": "text",
+        "name": "机制说明正文两段（米黄 行高1.9 居中）",
+        "position": "center",
+        "bounds": {
+          "x": 0.42,
+          "y": 0.5,
+          "width": 0.16,
+          "height": 0.19
+        },
+        "style": {
+          "textColor": "#E8DAB6"
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-044",
+        "type": "button",
+        "name": "知道了（唯一出口，强制阅读）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.47,
+          "y": 0.71,
+          "width": 0.048,
+          "height": 0.042
+        },
+        "style": {
+          "backgroundColor": "#F0A62E",
+          "textColor": "#4A2A12",
+          "shape": "rounded"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-003"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#F0A62E",
+      "accent": "#F2A832",
+      "panel": "#4D382A",
+      "body": "#E8DAB6"
+    },
+    "transitions": [
+      {
+        "trigger": "click_知道了",
+        "target": "SCR-003",
+        "verified": true,
+        "evidence": [
+          "ACT-005"
+        ]
+      }
+    ],
+    "samplingNote": "强制确认型教学模态：无关闭×，唯一出口确认按钮；多步序列（连体盒→锁与钥匙→...），每步一截图"
+  }
+]

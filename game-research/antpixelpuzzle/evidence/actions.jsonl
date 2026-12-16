@@ -1,0 +1,13 @@
+{"id":"ACT-000","ts":"2026-12-16T07:13:57.152Z","fromScreen":null,"action":"screenshot","target":"SCR-001","resultScreen":"SCR-001","status":"success"}
+{"id":"ACT-001","ts":"2026-12-16T07:13:59.860Z","fromScreen":"SCR-001","action":"click","target":"NO.01 太阳蛋关卡卡片","coordinate":{"x":0.25,"y":0.93},"resultScreen":"SCR-002","status":"success"}
+{"id":"ACT-001","ts":"2026-12-16T07:14:07.056Z","fromScreen":"SCR-001","action":"click","target":"NO.01 太阳蛋关卡卡片","coordinate":{"x":0.25,"y":0.93},"resultScreen":"SCR-002","status":"success"}
+{"id":"ACT-002","ts":"2026-12-16T07:19:14.967Z","fromScreen":"SCR-002","action":"click","target":"盒子91","coordinate":{"x":0.46,"y":0.73},"resultScreen":"SCR-002","status":"success"}
+{"id":"ACT-003","ts":"2026-12-16T07:23:50.494Z","fromScreen":"SCR-003","action":"screenshot","target":"introBox 引导遮罩","resultScreen":"SCR-003","status":"success"}
+{"id":"ACT-DIAG-1","ts":"2026-12-16T07:24:12.550Z","fromScreen":"SCR-003","action":"wait","target":"introBox 诊断","resultScreen":"SCR-003","status":"success"}
+{"id":"ACT-DIAG-1","ts":"2026-12-16T07:24:59.034Z","fromScreen":"SCR-003","action":"wait","target":"introBox 诊断","resultScreen":"SCR-003","status":"success"}
+{"id":"ACT-007-1","ts":"2026-12-16T07:25:22.190Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第1步: 锁与钥匙","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-007-2","ts":"2026-12-16T07:25:23.238Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第2步: 冰块","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-007-2","ts":"2026-12-16T07:25:55.788Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第2步: 冰块","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-007-3","ts":"2026-12-16T07:25:56.762Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第3步: 蜘蛛网笼子","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-007-4","ts":"2026-12-16T07:25:57.699Z","fromScreen":"SCR-004","action":"screenshot","target":"教学弹窗第4步: 难度曲线","resultScreen":"SCR-004","status":"success"}
+{"id":"ACT-006c","ts":"2026-12-16T07:26:24.929Z","fromScreen":"SCR-001","action":"click","target":"NO.02 LOCKED 卡片","resultScreen":"SCR-001","status":"success","note":"确认 LOCKED 卡片为 disabled 按钮，无点击反馈"}

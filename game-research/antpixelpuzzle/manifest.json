@@ -1,0 +1,38 @@
+{
+  "gameId": "antpixelpuzzle",
+  "source": "GameLibrary/蚂蚁搬家 (antpixelpuzzle.com capture)",
+  "capturedAt": "2026-12-16",
+  "tool": "ego-browser",
+  "environment": {
+    "viewport": {
+      "width": 1486,
+      "height": 699
+    },
+    "dpr": 1
+  },
+  "screens": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003",
+    "SCR-004"
+  ],
+  "flows": [
+    "FLOW-001",
+    "FLOW-002",
+    "FLOW-003"
+  ],
+  "unexplored": [
+    {
+      "entry": "关卡完成/失败结算界面",
+      "reason": "需要实际通关第 1 关，本次采集未到达"
+    },
+    {
+      "entry": "提示💡消耗后的提示内容",
+      "reason": "避免消耗次数影响采集"
+    },
+    {
+      "entry": "第 2 关及以后的新机制实际应用画面",
+      "reason": "仅采到教学弹窗，需通关到达"
+    }
+  ]
+}
