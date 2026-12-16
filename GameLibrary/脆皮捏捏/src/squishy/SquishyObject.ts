@@ -171,7 +171,7 @@ export class SquishyObject {
       this.onVibrate(80);
     }
 
-    this.fragmentPhysics.update(dt);
+    // 碎片物理由 GameSession 统一推进（共享实例，避免双重积分）
     this.filling?.update(dt);
   }
 

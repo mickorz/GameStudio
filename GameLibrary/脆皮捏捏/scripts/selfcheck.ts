@@ -64,6 +64,32 @@ function check(name: string, cond: boolean): void {
   check('对面点位移远小于按压点', far < near * 0.3);
 }
 
+// 2.5 内芯与外壳共用同一份位移场（评审 P0 修复项）
+{
+  const deformer = new SoftDeformer({ softness: 0.8, reboundSpeed: 0.3, maxDeformation: 0.5 });
+  for (let i = 0; i < 40; i++) {
+    deformer.press(new THREE.Vector3(1, 0, 0), 1 / 60);
+    deformer.update(1 / 60);
+  }
+  const geo = new THREE.SphereGeometry(1, 16, 16);
+  const rest = Float32Array.from((geo.getAttribute('position') as THREE.BufferAttribute).array);
+  deformer.applyTo(geo, rest);
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  const out = new THREE.Vector3();
+  const restV = new THREE.Vector3();
+  let consistent = true;
+  for (let i = 0; i < pos.count; i++) {
+    restV.fromBufferAttribute(pos as unknown as THREE.BufferAttribute, i);
+    restV.set(rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2]);
+    deformer.sampleDisplacement(restV, out);
+    const dx = pos.getX(i) - (rest[i * 3] + out.x);
+    const dy = pos.getY(i) - (rest[i * 3 + 1] + out.y);
+    const dz = pos.getZ(i) - (rest[i * 3 + 2] + out.z);
+    if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1e-5) { consistent = false; break; }
+  }
+  check('applyTo 与 sampleDisplacement 位移场一致', consistent);
+}
+
 // 3. Voronoi 分组：贴片覆盖与脱落比例
 {
   const scene = new THREE.Scene();

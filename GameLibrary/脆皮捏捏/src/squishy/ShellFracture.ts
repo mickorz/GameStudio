@@ -97,18 +97,43 @@ export class ShellFracture {
         }
       }
       center.multiplyScalar(1 / (tris.length * 3));
-      this.fragments.push({ mesh, center, detached: false });
+      this.fragments.push({ mesh, center, detached: false, restPositions: null, deformed: false });
       this.group.add(mesh);
     });
   }
 
-  /** 未脱落贴片跟随软体位移场（贴片整体平移，不逐顶点变形） */
+  /**
+   * 未脱落贴片跟随软体位移场。
+   * 剪枝：中心位移为零且未变形过的贴片直接跳过；
+   * 变形过的贴片逐顶点采样，使外壳随内芯表面弯曲而非浮动拼图；
+   * 变形撤销后回退到整体平移模式。
+   */
   followDisplacement(sample: (p: THREE.Vector3, out: THREE.Vector3) => THREE.Vector3): void {
     const tmp = new THREE.Vector3();
     for (const f of this.fragments) {
       if (f.detached) continue;
       sample(f.center, tmp);
-      f.mesh.position.copy(tmp);
+      const active = tmp.lengthSq() > 1e-10 || f.deformed;
+      if (!active) continue;
+      const pos = f.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const arr = pos.array as Float32Array;
+      // 首次变形时快照原始顶点位置
+      if (!f.restPositions) f.restPositions = Float32Array.from(arr);
+      const rest = f.restPositions;
+      let maxDisp = 0;
+      for (let i = 0; i < arr.length; i += 3) {
+        tmp.set(rest[i], rest[i + 1], rest[i + 2]);
+        sample(tmp, tmp);
+        maxDisp = Math.max(maxDisp, tmp.lengthSq());
+        arr[i] = rest[i] + tmp.x;
+        arr[i + 1] = rest[i + 1] + tmp.y;
+        arr[i + 2] = rest[i + 2] + tmp.z;
+      }
+      pos.needsUpdate = true;
+      f.mesh.geometry.computeVertexNormals();
+      f.mesh.position.set(0, 0, 0);
+      // 位移场归零后退出顶点级模式，后续回到剪枝快速路径
+      f.deformed = maxDisp > 1e-10;
     }
   }
 
@@ -160,4 +185,8 @@ interface Fragment {
   mesh: THREE.Mesh;
   center: THREE.Vector3;
   detached: boolean;
+  /** 顶点原始位置副本（顶点级跟随变形用，仅在贴片变形过时非 null） */
+  restPositions: Float32Array | null;
+  /** 顶点是否已变形（决定 position 是 rest+disp 还是整体平移） */
+  deformed: boolean;
 }

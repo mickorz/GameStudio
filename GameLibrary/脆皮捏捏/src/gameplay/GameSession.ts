@@ -80,23 +80,27 @@ export class GameSession {
     this.onSpawn?.(this.currentName, this.queueIndex);
   }
 
-  /** 输入接入：按住物体 */
+  /** 输入接入：按住物体，保存首次命中点，按住不动时保持该点 */
   pressAt(worldPoint: THREE.Vector3 | null): void {
     if (!this.running || !this.current) return;
-    if (worldPoint) this.current.onPress(worldPoint, 1 / 60);
+    if (worldPoint) {
+      this._pressPoint = worldPoint.clone();
+      this.current.onPress(worldPoint, 1 / 60);
+    }
     this._pressing = worldPoint != null;
   }
   private _pressing = false;
   private _pressPoint: THREE.Vector3 | null = null;
 
-  /** 拖动更新按压点 */
+  /** 拖动更新按压点：射线离开物体时保持最后有效命中点，不回退到物体中心 */
   movePress(worldPoint: THREE.Vector3 | null): void {
-    if (this._pressing) this._pressPoint = worldPoint;
+    if (this._pressing && worldPoint && this._pressPoint) this._pressPoint.copy(worldPoint);
   }
 
-  /** 抬起 */
+  /** 抬起：清空按压点 */
   release(): void {
     this._pressing = false;
+    this._pressPoint = null;
     this.current?.onRelease();
   }
 
@@ -115,9 +119,9 @@ export class GameSession {
       return;
     }
 
-    // 按住时持续施压
-    if (this._pressing && this.current) {
-      this.current.onPress(this._pressPoint ?? new THREE.Vector3(0, 1.15, 0), dt);
+    // 按住时持续施压（_pressPoint 由 pressAt 保证非空，空则不施压）
+    if (this._pressing && this._pressPoint && this.current) {
+      this.current.onPress(this._pressPoint, dt);
     }
 
     // 入场缩放动画

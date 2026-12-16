@@ -96,21 +96,19 @@ export class SoftDeformer {
     return out.multiplyScalar((wOut - wIn) * this.pressDepth);
   }
 
-  /** 把位移场写入内芯几何顶点（geometry 顶点在单位球局部空间） */
+  /** 把位移场写入内芯几何顶点（geometry 顶点在单位球局部空间）
+   *  距离基准与 sampleDisplacement 一致：都用原始位置，保证内外壳共用同一份位移场 */
   applyTo(geometry: THREE.BufferGeometry, restPositions: Float32Array): boolean {
     if (this.pressDepth === 0) return false;
     const pos = geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = pos.array as Float32Array;
     const tmp = new THREE.Vector3();
     for (let i = 0; i < arr.length; i += 3) {
-      tmp.set(arr[i], arr[i + 1], arr[i + 2]);
-      const dist = tmp.distanceTo(this.pressPos);
-      const wIn = Math.exp(-(dist * dist) / (this.sigma * this.sigma));
-      const wOut = 0.4 * Math.exp(-(dist * dist) / (4 * this.sigma * this.sigma));
-      const disp = (wOut - wIn) * this.pressDepth;
-      arr[i] = restPositions[i] + restPositions[i] * disp;
-      arr[i + 1] = restPositions[i + 1] + restPositions[i + 1] * disp;
-      arr[i + 2] = restPositions[i + 2] + restPositions[i + 2] * disp;
+      tmp.set(restPositions[i], restPositions[i + 1], restPositions[i + 2]);
+      this.sampleDisplacement(tmp, tmp);
+      arr[i] = restPositions[i] + tmp.x;
+      arr[i + 1] = restPositions[i + 1] + tmp.y;
+      arr[i + 2] = restPositions[i + 2] + tmp.z;
     }
     pos.needsUpdate = true;
     geometry.computeVertexNormals();
