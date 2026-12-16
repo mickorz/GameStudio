@@ -1,4 +1,5 @@
 import { SquishyConfig } from '../squishy/SquishyConfig.ts';
+import { tuningOverrides } from '../dev/DebugStudio.ts';
 import { SquishyObject } from '../squishy/SquishyObject.ts';
 import { FragmentPhysics } from '../squishy/FragmentPhysics.ts';
 import { ASMRAudioSystem } from '../audio/ASMRAudioSystem.ts';
@@ -40,7 +41,7 @@ export class ObjectSpawner {
     return this.order[index % this.order.length];
   }
 
-  /** 按配置组装捏捏物体 */
+  /** 按配置组装捏捏物体（合并 Debug Studio 调参覆盖） */
   create(
     id: string,
     scene: THREE.Scene,
@@ -49,8 +50,14 @@ export class ObjectSpawner {
     onVibrate: (ms: number) => void,
     onProgress?: (ratio: number) => void
   ): SquishyObject {
-    const cfg = this.configs.get(id);
-    if (!cfg) throw new Error(`未找到捏捏物体配置: ${id}`);
+    const base = this.configs.get(id);
+    if (!base) throw new Error(`未找到捏捏物体配置: ${id}`);
+    // 合并调试覆盖（?debug=1 的实时调参作用于后续生成的物体）
+    const cfg: SquishyConfig = {
+      ...base,
+      shell: { ...base.shell, ...tuningOverrides.shell, rainbow: base.shell.rainbow },
+      core: { ...base.core, ...tuningOverrides.core }
+    };
     return new SquishyObject(cfg, scene, fragmentPhysics, audio, onVibrate, onProgress);
   }
 }

@@ -110,18 +110,24 @@ export class SquishyObject {
       rainbow: config.shell.rainbow
     });
     this.shell.onBreak = (localPos, isFirst) => {
-      // 碎裂音效与震动反馈（立体声像随碎片方位）
-      const worldPos = this.root.localToWorld(localPos.clone());
+      // 首裂音效与震动反馈（立体声像随碎片方位）
       if (isFirst) {
+        const worldPos = this.root.localToWorld(localPos.clone());
         this.audio.crack(worldPos.x);
         this.onVibrate(60);
-      } else {
-        this.audio.crunch(2 + Math.floor(Math.random() * 3), worldPos.x);
-        this.audio.crumble(0.6, worldPos.x);
-        this.onVibrate(25);
       }
-      this.fragmentPhysics.spawnCrumbs(worldPos, 6, new THREE.Color(this.config.shell.rainbow ? '#e91e63' : this.config.color));
-      this.audio.debris(worldPos.x);
+    };
+    // 批量脱离：一帧内多片脱离只播一次聚合音效（避免 Web Audio 节点风暴拖慢主线程）
+    this.shell.onDetachBatch = (count, worldX) => {
+      this.audio.crunch(Math.min(4, 1 + Math.floor(count / 4)), worldX);
+      this.audio.crumble(Math.min(1, 0.3 + count / 20), worldX);
+      this.audio.debris(worldX);
+      this.fragmentPhysics.spawnCrumbs(
+        this.root.localToWorld(this.pressLocal.clone()),
+        Math.min(8, 2 + count),
+        new THREE.Color(this.config.shell.rainbow ? '#e91e63' : this.config.color)
+      );
+      this.onVibrate(20);
     };
     // 渐进裂纹：接缝破裂时的轻响与碎屑（先裂后碎的可听反馈）
     this.shell.onSeamCrack = (brokenTotal, worldX) => {
@@ -198,8 +204,12 @@ export class SquishyObject {
       }
     }
 
-    // 外壳贴片跟随软体位移场（同步的关键）
-    this.shell.followDisplacement((p, out) => this.deformer.sampleDisplacement(p, out));
+    // 外壳贴片跟随软体位移场（同步的关键）；带距离剪枝，只更新按压点附近贴片
+    this.shell.followDisplacement(
+      (p, out) => this.deformer.sampleDisplacement(p, out),
+      this.deformer.pressing ? this.deformer.pressPoint : null,
+      this.deformer.activeRadius
+    );
 
     // 渐进裂纹：接缝应力累积（按压越深越久 裂纹越多 裂透的贴片才可脱落）
     this.shell.updateSeams(

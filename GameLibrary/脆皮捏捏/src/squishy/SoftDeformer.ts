@@ -23,10 +23,10 @@ import * as THREE from 'three';
  */
 export class SoftDeformer {
   private readonly sigma: number;      // 权重衰减半径（局部单位球空间）
-  private readonly maxDepth: number;   // 最大按压深度
-  private readonly holdRate: number;   // 按住时深度增长速率
-  private readonly stiffness: number;  // 回弹弹簧刚度 k
-  private readonly damping: number;    // 回弹阻尼 c（越大回弹越慢软）
+  private maxDepth: number;            // 最大按压深度
+  private holdRate: number;            // 按住时深度增长速率
+  private stiffness: number;           // 回弹弹簧刚度 k
+  private damping: number;             // 回弹阻尼 c（越大回弹越慢软）
 
   private pressDepth = 0;
   private pressVel = 0;
@@ -115,8 +115,28 @@ export class SoftDeformer {
     return true;
   }
 
+  /** 运行时调参（Debug Studio 用）：软度/回弹/最大变形 */
+  setParams(options: { softness?: number; reboundSpeed?: number; maxDeformation?: number }): void {
+    if (options.softness !== undefined) this.holdRate = 1.5 + (1 - options.softness) * 1.6;
+    if (options.reboundSpeed !== undefined) {
+      this.stiffness = 14 + options.reboundSpeed * 90;
+      this.damping = 5.5 + options.reboundSpeed * 4;
+    }
+    if (options.maxDeformation !== undefined) this.maxDepth = options.maxDeformation;
+  }
+
   /** 按住状态查询（供压力累计判定） */
   get pressing(): boolean {
     return this.hasPress;
+  }
+
+  /** 位移场有效半径（3σ 外位移 < 5%，远端贴片可跳过顶点级更新） */
+  get activeRadius(): number {
+    return this.sigma * 3;
+  }
+
+  /** 当前按压点（局部空间，供外壳距离剪枝） */
+  get pressPoint(): THREE.Vector3 {
+    return this.pressPos;
   }
 }

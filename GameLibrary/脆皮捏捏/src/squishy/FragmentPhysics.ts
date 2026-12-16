@@ -22,6 +22,7 @@ export class FragmentPhysics {
   private readonly groundY: number;
   /** 碎片落地轻响回调（立体声像） */
   onLand?: (strength: number, worldX: number) => void;
+  private lastLandSound = 0;
 
   constructor(scene: THREE.Scene, groundY: number, onLand?: (strength: number, worldX: number) => void) {
     this.groundY = groundY;
@@ -90,9 +91,13 @@ export class FragmentPhysics {
         f.vel.z *= 0.7;
         f.angVel.multiplyScalar(0.6);
         f.bounces++;
-        // 首次落地播轻响（强度随落地速度）
+        // 首次落地播轻响（节流 80ms，避免碎片风暴时的节点堆积）
         if (f.bounces === 1 && this.onLand) {
-          this.onLand(Math.min(1, Math.abs(f.vel.y) / 4), f.mesh.position.x);
+          const now = performance.now();
+          if (now - this.lastLandSound > 80) {
+            this.lastLandSound = now;
+            this.onLand(Math.min(1, Math.abs(f.vel.y) / 4), f.mesh.position.x);
+          }
         }
       }
       if (f.bounces > 2 && f.vel.lengthSq() < 0.05) f.vel.set(0, 0, 0);

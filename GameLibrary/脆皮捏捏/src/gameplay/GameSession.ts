@@ -28,7 +28,7 @@ export class GameSession {
   fragmentPhysics: FragmentPhysics;
   private readonly audio: ASMRAudioSystem;
   private readonly scene: THREE.Scene;
-  private current: SquishyObject | null = null;
+  current: SquishyObject | null = null;
   private queueIndex = 0;
   private spawnDelay = 0;
   private spawnScaleT = 1;  // 入场缩放动画进度
@@ -39,6 +39,11 @@ export class GameSession {
   totalDuration = 30;
   /** 捏碎进度（当前物体脱落比例，供 UI 展示） */
   progress = 0;
+  /** 最近一个物体的捏碎耗时（秒）与平均值（体验验收指标） */
+  lastCrushDuration = 0;
+  avgCrushDuration = 0;
+  private crushCount = 0;
+  private spawnTime = 0;
   /** 当前物体名称（供 UI 展示） */
   currentName = '';
 
@@ -77,6 +82,7 @@ export class GameSession {
     this.progress = 0;
     this.spawnScaleT = 0;
     this.queueIndex++;
+    this.spawnTime = performance.now() / 1000;
     this.onSpawn?.(this.currentName, this.queueIndex);
   }
 
@@ -139,6 +145,12 @@ export class GameSession {
       this.spawnDelay -= dt;
       if (this.spawnDelay <= 0 && this.running) this.spawnNext();
     } else if (this.current?.destroyed()) {
+      // 体验验收指标：单物体捏碎耗时（目标 3~5 秒）
+      const duration = performance.now() / 1000 - this.spawnTime;
+      this.lastCrushDuration = duration;
+      this.crushCount++;
+      this.avgCrushDuration = (this.avgCrushDuration * (this.crushCount - 1) + duration) / this.crushCount;
+      console.log(`[指标] 单物体捏碎耗时: ${duration.toFixed(1)}s（平均 ${this.avgCrushDuration.toFixed(1)}s）`);
       this.score++;
       this.onScore?.(this.score);
       this.audio.jingle();

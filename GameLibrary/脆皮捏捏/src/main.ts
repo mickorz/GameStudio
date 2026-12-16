@@ -1,4 +1,5 @@
 import { Game } from './core/Game.ts';
+import { initDebugStudio } from './dev/DebugStudio.ts';
 
 const container = document.getElementById('app') as HTMLDivElement;
 const hint = document.getElementById('hint') as HTMLDivElement;
@@ -17,6 +18,11 @@ await game.start();
 const session = game.session;
 // 调试引用：浏览器控制台可用 window.__game 做渲染对照实验
 (window as unknown as { __game: Game }).__game = game;
+
+// ?debug=1 启用实时调参工作台
+if (location.search.includes('debug=1')) {
+  void initDebugStudio(game);
+}
 
 // 首次按压后隐藏操作提示
 window.addEventListener('pointerdown', () => hint.classList.add('hidden'), { once: true });

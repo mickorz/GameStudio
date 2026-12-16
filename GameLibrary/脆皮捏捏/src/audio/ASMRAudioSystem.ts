@@ -203,6 +203,11 @@ export class ASMRAudioSystem {
     });
   }
 
+  /** 设置主音量（Debug Studio 用） */
+  setMasterVolume(v: number): void {
+    if (this.master) this.master.gain.value = v;
+  }
+
   dispose(): void {
     this.ctx?.close();
     this.ctx = null;

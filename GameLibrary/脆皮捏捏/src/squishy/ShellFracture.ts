@@ -45,10 +45,16 @@ export class ShellFracture {
   private crackLineGeom: THREE.BufferGeometry | null = null;
   private crackLineMesh: THREE.LineSegments | null = null;
   private brokenSeamTotal = 0;
+  /** 裂纹传播倍率（已破邻居的应力加速，Debug Studio 可调） */
+  crackPropagation = 1.32;
+  /** 应力累积速率倍率（Debug Studio 可调） */
+  stressRate = 1.0;
   onBreak?: (worldPos: THREE.Vector3, isFirst: boolean) => void;
   onDetachRatio?: (ratio: number) => void;
   /** 接缝破裂回调（渐进裂纹的可听反馈） */
   onSeamCrack?: (brokenTotal: number, worldX: number) => void;
+  /** 批量脱离回调（聚合音效，worldX 为脱片群中心） */
+  onDetachBatch?: (count: number, worldX: number) => void;
 
   constructor(localToWorld: (p: THREE.Vector3) => THREE.Vector3) {
     this.localToWorld = localToWorld;
@@ -237,6 +243,8 @@ export class ShellFracture {
           this.seams.push({
             fragA: prev.frag, vertA: prev.vert,
             fragB: fi, vertB: pa * 3,
+            posA: this.fragments[prev.frag].mesh.geometry.getAttribute('position') as THREE.BufferAttribute,
+            posB: p,
             restLen: va.distanceTo(vb) + 1e-5,
             stress: 0,
             broken: false
@@ -273,21 +281,19 @@ export class ShellFracture {
     for (let s = 0; s < this.seams.length; s++) {
       const seam = this.seams[s];
       if (seam.broken) continue;
-      const posA = this.fragments[seam.fragA].mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
-      const posB = this.fragments[seam.fragB].mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
-      const ax = posA.getX(seam.vertA / 3), ay = posA.getY(seam.vertA / 3), az = posA.getZ(seam.vertA / 3);
-      const bx = posB.getX(seam.vertB / 3), by = posB.getY(seam.vertB / 3), bz = posB.getZ(seam.vertB / 3);
+      const ax = seam.posA.getX(seam.vertA / 3), ay = seam.posA.getY(seam.vertA / 3), az = seam.posA.getZ(seam.vertA / 3);
+      const bx = seam.posB.getX(seam.vertB / 3), by = seam.posB.getY(seam.vertB / 3), bz = seam.posB.getZ(seam.vertB / 3);
       const curLen = Math.hypot(bx - ax, by - ay, bz - az);
       // 应力源 1：接缝拉伸比（变形后长度与 rest 长度之比超出 2.8% 的部分）
       const stretch = Math.max(0, Math.abs(curLen - seam.restLen) / seam.restLen - 0.028);
       // 应力源 2：按压深度（近似顶点应变场；0.15 起坡，让裂纹先于碎裂出现）
-      const strain = Math.max(0, depthRatio - 0.15);
+      const strain = Math.max(0, depthRatio - 0.10);
       // 裂纹扩展：任一侧贴片已有破缝则加速
-      const accel = this.fragments[seam.fragA].brokenSeamCount + this.fragments[seam.fragB].brokenSeamCount > 0 ? 1.32 : 1;
+      const accel = (this.fragments[seam.fragA].brokenSeamCount + this.fragments[seam.fragB].brokenSeamCount > 0 ? this.crackPropagation : 1) * this.stressRate;
       // 权重放大以匹配 depthRatio 的量级（对方实现用的是逐顶点应变场，数值更大）
-      const A = (stretch * 1.25 + strain * 1.6) * accel;
+      const A = (stretch * 1.25 + strain * 2.2) * accel;
       if (A > threshold * 0.42) {
-        seam.stress += (A - threshold * 0.38) * (2.6 + brittleness * 3.8) * dt;
+        seam.stress += (A - threshold * 0.38) * (2.6 + brittleness * 6.0) * dt;
       }
       if (seam.stress >= threshold) {
         seam.broken = true;
@@ -306,7 +312,7 @@ export class ShellFracture {
         for (const fi of [seam.fragA, seam.fragB]) {
           const frag = this.fragments[fi];
           frag.brokenSeamCount++;
-          const need = Math.max(2, Math.floor(this.fragSeamCount.get(fi)! * 0.52));
+          const need = Math.max(2, Math.floor(this.fragSeamCount.get(fi)! * 0.3));
           if (frag.brokenSeamCount >= need) frag.cracked = true;
         }
       }
@@ -319,14 +325,21 @@ export class ShellFracture {
 
   /**
    * 未脱落贴片跟随软体位移场。
-   * 剪枝：中心位移为零且未变形过的贴片直接跳过；
-   * 变形过的贴片逐顶点采样，使外壳随内芯表面弯曲而非浮动拼图；
-   * 变形撤销后回退到整体平移模式。
+   * 两级剪枝：
+   * 1. 距按压中心超过 activeRadius 的贴片不受位移场影响（exp 衰减 <5%），直接跳过；
+   * 2. 中心位移为零且未变形过的贴片跳过；
+   * 按压点附近的贴片逐顶点采样，使外壳随内芯表面弯曲而非浮动拼图。
    */
-  followDisplacement(sample: (p: THREE.Vector3, out: THREE.Vector3) => THREE.Vector3): void {
+  followDisplacement(
+    sample: (p: THREE.Vector3, out: THREE.Vector3) => THREE.Vector3,
+    activeCenter: THREE.Vector3 | null,
+    activeRadius: number
+  ): void {
     const tmp = new THREE.Vector3();
     for (const f of this.fragments) {
       if (f.detached) continue;
+      // 距离剪枝：远离按压中心的贴片位移场贡献 <5%，跳过（除非还在回弹）
+      if (activeCenter && !f.deformed && f.center.distanceTo(activeCenter) > activeRadius) continue;
       sample(f.center, tmp);
       const active = tmp.lengthSq() > 1e-10 || f.deformed;
       if (!active) continue;
@@ -356,11 +369,17 @@ export class ShellFracture {
 
   /** 命中点附近 count 片脱离，交给碎片物理 */
   breakAt(localPoint: THREE.Vector3, count: number, spawnFragment: (mesh: THREE.Mesh, vel: THREE.Vector3, angVel: THREE.Vector3) => void): void {
-    const alive = this.fragments.filter((f) => !f.detached && f.cracked);
+    let alive = this.fragments.filter((f) => !f.detached && f.cracked);
+    if (alive.length === 0) {
+      // 强制模式：裂纹未及的贴片也会被掰碎（否则固定按压点会卡死无法捏碎）
+      alive = this.fragments.filter((f) => !f.detached);
+    }
     if (alive.length === 0) return;
     const isFirst = this.fragments.every((f) => !f.detached);
     alive.sort((a, b) => a.center.distanceToSquared(localPoint) - b.center.distanceToSquared(localPoint));
     const worldPos = new THREE.Vector3();
+    let detachCount = 0;
+    const detachX = new THREE.Vector3();
     for (let i = 0; i < Math.min(count, alive.length); i++) {
       const f = alive[i];
       f.detached = true;
@@ -376,11 +395,18 @@ export class ShellFracture {
         (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12
       );
       spawnFragment(f.mesh, vel, angVel);
+      detachCount++;
+      detachX.x += f.center.x;
     }
     worldPos.copy(localPoint);
     this.localToWorld(worldPos); // 语义：局部转世界，回调方拿世界坐标播声音
     this.onBreak?.(worldPos, isFirst);
     this.onDetachRatio?.(this.detachedRatio());
+    // 脱离音效按帧聚合：一帧内多片脱离只播一次（避免 Web Audio 节点风暴拖慢主线程）
+    if (detachCount > 0) {
+      detachX.multiplyScalar(1 / detachCount);
+      this.onDetachBatch?.(detachCount, this.localToWorld(detachX.clone()).x);
+    }
   }
 
   /** 脱落比例 0~1 */
@@ -433,6 +459,9 @@ interface Seam {
   vertA: number;
   fragB: number;
   vertB: number;
+  /** 顶点数组引用缓存（避免每帧 getAttribute） */
+  posA: THREE.BufferAttribute;
+  posB: THREE.BufferAttribute;
   restLen: number;
   stress: number;
   broken: boolean;
