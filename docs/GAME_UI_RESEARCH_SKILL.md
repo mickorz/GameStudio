@@ -1,6 +1,6 @@
 # GAME_UI_RESEARCH_SKILL — 游戏设计研究 Skill 设计稿
 
-> 版本：0.1.0-draft（Batch 4.0 设计评审稿）
+> 版本：0.2.0-draft（Batch 4.0 修订版，按评审 R1~R5 修订）
 > 落地形态：`.agents/skills/game-ui-research/`（Batch 4.2 编码时转正式 skill）
 > 对标：Appllama `appllama-usage`（研究引擎）
 > 依赖：GameStudio MCP（GAME_DESIGN_MCP_SPEC.md），未连接 MCP 时降级为
@@ -27,19 +27,33 @@ game-ui-design Skill 消费。
 对齐 Appllama 的核心原则：**研究 3~5 个同类产品，找共性、差异和机会**，
 而不是只看一个。
 
-选择顺序：
-1. **玩法匹配**优先（puzzle / simulator / action...）——`list_games(filters.gameType)`
+选择顺序（无明确目标时的默认，明确目标时按下表动态调整权重）：
+1. **玩法匹配**优先（puzzle / simulator / action...）——`list_games(filters)`
 2. **交互方式**次之（click / pointer-drag-hold）——HUD 与反馈设计的相关性最高
 3. **引擎**参考价值最低（视觉风格与引擎无关）——仅作背景信息
 4. 已有 research boards 优先（`list_boards`——用户为任务预先策划的收藏）
-5. 样本不足时诚实标注：`n<3` 时报告"参考样本不足，结论置信度降低"，
-   不伪造跨游戏对照。
+5. 样本不足时诚实标注：见第四节置信度规范。
 
 ## 四、研究流程（方法 A 全流程，B/C 为子集）
 
 ### 步骤 1 · Shortlist
-`list_games` → 按策略筛 3~5 个 → 写 `research/<topic>/apps.md`
+`list_games` → 按策略筛 3~5 个 → 写 `research/<topic>/games.md`
 （每个游戏：名称/类型/Screen 数/Flow 数/入选理由/排除理由）。
+
+### 检索权重动态调整（R1）
+
+明确研究目标时，按目标调整检索优先级（先理解要研究的问题，再决定去哪找参考）：
+
+| 研究目标 | 检索权重优先级 |
+| --- | --- |
+| 整体 UI 架构 | 玩法类型 → 游戏模式 → 渲染架构 |
+| 单个 Screen | Screen 用途 → 信息层级 → 玩法类型 |
+| Flow | Flow 类型（flowType） → 玩法机制 → 交互方式 |
+| Element | 组件家族（family） → 交互方式 → 渲染方式 |
+| 技术实现 | 引擎 → 渲染方式 → 输入系统 |
+
+例：研究 3D 游戏的结算界面，最值得参考的可能是其他游戏中设计出色的
+结算界面，而非同属 3D 模拟的产品。
 
 ### 步骤 2 · 深入研究关键 Screen
 `list_game_screens` + `get_screen` 逐屏研究（含 states 变体）：
@@ -66,23 +80,74 @@ game-ui-design Skill 消费。
 显式列出：采用了哪些 pattern（附 ref）、拒绝了哪些 pattern（附理由）、
 样本未覆盖的盲区。
 
-## 五、产物契约
+## 五、置信度规范（R2）
+
+区分两个概念：**观察事实是否可信** 与 **设计规律能否跨游戏泛化**。
+
+| 指标 | 含义 |
+| --- | --- |
+| Observation Confidence | 观察事实的可信度（截图/DOM 证据 → high） |
+| Cross-Game Support | 支持该模式的独立游戏数量（同一游戏的多个 Screen 不重复计数） |
+| Applicability | 对当前目标游戏的适用程度（low/medium/high） |
+| Generalization Confidence | 能否推广到其他游戏（≥3 游戏 → high；1~2 → low） |
+
+示例：
+
+```json
+{
+  "pattern": "工具栏动词化交互",
+  "observationConfidence": "high",
+  "supportingGames": 1,
+  "generalizationConfidence": "low",
+  "applicability": "medium"
+}
+```
+
+注意：同一游戏的多个 Screen 不能当成多个独立游戏样本——它只证明该
+游戏采用了某种设计方式，不证明该方式已被多个产品验证。
+
+## 六、产物契约
 
 ```text
 game-design/projects/<new-game>/research/
-├── apps.md                 shortlist：候选游戏、入选/排除理由
+├── games.md                shortlist：候选游戏、入选/排除理由
 ├── <gameId>/
 │   ├── screens.md          逐屏研究笔记（id/name/flow/elements/colors）
-│   └── img/                研究过程引用的截图（复制自 Golden Sample）
+│   └── img/                引用的截图（复制自 Golden Sample，文件名保留源 screenRef：SCR-xxx-*.png，来源关系见 boards）
 ├── patterns.md             跨游戏综合（含 ref 引用）
 └── boards/
-    └── <topic>.json        收藏板（ref 数组 + 研究结论）
+    └── <topic>.json        收藏板（board schema 见下）
 ```
 
-**降级模式**（MCP 未连接）：直接读 `game-research/` 的 JSON 与截图，
-其余流程不变；产出标注"基于直接文件读取，未经 MCP 检索"。
+**Board Schema（R3）**：boards/<topic>.json 保存 ref 与研究依据，不只存 ref：
 
-## 六、规则
+```json
+{
+  "boardId": "BOARD-001",
+  "topic": "3D Casual Game UI",
+  "createdAt": "2026-12-16",
+  "accessMethod": "mcp",
+  "selection": {
+    "strategy": "flow-first",
+    "targetGameTypes": ["casual", "simulation"]
+  },
+  "references": [
+    {
+      "ref": "crispy-squishy-3d/SCR-002",
+      "role": "primary",
+      "reason": "包含实时交互与工具栏"
+    }
+  ],
+  "limitations": ["目前只有一个相关 3D 样本"]
+}
+```
+
+**访问方式语义（R4）**：MCP 未连接时直接读 `game-research/` 的 JSON 与
+截图，标注 `accessMethod: direct-file`——不是降级：直接读取的仍是同一
+份已验证的 Golden Sample，证据本身不变；MCP 是访问方式，不是证据质量
+的决定因素。
+
+## 七、规则
 
 1. **研究先于设计**：本 Skill 的产出是 game-ui-design 的强制输入。
    没有研究报告就画界面 = 违反流程（对齐 Appllama 的
@@ -90,4 +155,4 @@ game-design/projects/<new-game>/research/
 2. **禁止 harvest**：不做与任务无关的全库扫荡（对齐 Appllama 条款）。
 3. **引用可追溯**：每个结论必须带 screen_ref/pattern_ref；推断与观察
    分开标注（对齐 Golden Sample 的 confidence 规范）。
-4. **样本不足要坦白**：n<3 时降低结论置信度并显式说明。
+4. **样本不足要坦白**：按置信度规范区分观察事实与泛化能力，显式说明。

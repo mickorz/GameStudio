@@ -1,6 +1,6 @@
 # GAME_UI_DESIGN_SKILL — 游戏 UI 设计 Skill 设计稿
 
-> 版本：0.1.0-draft（Batch 4.0 设计评审稿）
+> 版本：0.2.0-draft（Batch 4.0 修订版，按评审 D1~D8 修订）
 > 落地形态：`.agents/skills/game-ui-design/`（Batch 4.3 编码时转正式 skill）
 > 对标：Appllama `appllama-app-design-skill`（build 能力）
 > 依赖：game-ui-research 的研究报告（强制输入）+ GameStudio MCP
@@ -59,8 +59,10 @@
 
 1. **No AI-default styling**：紫罗兰渐变 CTA、全卡片玻璃拟态、标题
    sparkle——调色与布局来自研究过的参考，不是先验。
-2. **One accent, locked**：一个强调色贯穿全部界面（脆皮捏捏：橙红=
-   破坏性操作高亮、粉=进行中——有声明规则即可，规则不许隐式）。
+2. **One brand accent + semantic + gameplay colors（D3）**：一个品牌主
+   强调色贯穿全部界面；**必要的语义色**（危险/成功/稀有度/阵营）与
+   **玩法专属色**（机制本体色，如脆皮捏捏的盒子功能色）允许并要求
+   存在——每个颜色声明语义用途，禁止无理由增加颜色。
 3. **形状锁定**：圆角尺度成文（"卡片 12px、按钮 pill、面板 8px"）。
 4. **一意图一标签**："开始"与"立即开始"是同一意图，选一个。
 5. **全状态周期交付**：空状态/加载/错误/禁用不是默认样式，是设计。
@@ -68,45 +70,88 @@
    竞品缺陷，自己的设计必须避免。）
 6. **动效频率门限**（对齐 Appllama motion laws）：高频操作不加动效；
    指定目的（feedback/state/continuity/delight）；手势入场用弹簧；
-   <300ms 强 ease-out；游戏循环内 UI 动画不占用物理帧预算。
+   UI 动效 <300ms 强 ease-out；**游戏表现动画（物理反馈/碎裂/击打）
+   不受此限，服从游戏本身的帧同步与设计节奏**；游戏循环内 UI 动画
+   不占用物理帧预算。
 
-## 六、State Architecture（游戏版）
+## 六、State Architecture（游戏版，D1）
 
 - **游戏循环状态**（物理/形变/碎裂）与 **UI 状态**（面板开合/选中/
-  输入）严格分离——UI 读取游戏状态的快照，不反向驱动。
-- UI 统计面板（脆皮捏捏的破损%）是游戏状态的只读投影。
+  输入）状态归属严格分离。
+- **UI 读取游戏状态**：只读快照（UI 统计面板是游戏状态的投影）。
+- **UI 不直接修改游戏内部状态，但可通过明确的 Game Command 接口
+  请求状态转换**：点暂停 → pause 命令；点重试 → restart 命令；
+  选道具 → equip 命令。命令接口是 UI 与游戏状态机的唯一写入通道：
+
+```text
+Game State
+    │
+    │ Read-only Snapshot
+    ▼
+UI Projection ── User Input ──▶ Game Command ──▶ Game State Machine
+```
+
 - 交互输入归属唯一（fidelity law 3）：pointerdown 的消费者在
   INTERACTION_SPEC 中逐 Screen 声明。
 
-## 七、Runtime Validation Loop（不可协商）
+## 七、锚点空间与渲染层分离（D2）
 
-界面不存在直到在真实运行中被看到。循环：
+同一个元素的**锚点空间**与**最终渲染层**是两个独立维度
+（如 3D 物体头顶血条：锚点在世界空间，渲染在 DOM）：
 
-1. 实现 → 启动游戏（本地服务器 + ego-browser）。
-2. 截图 + snapshot **实际看**：布局、光学居中、长内容截断、适配。
-3. **全动效 pass**：完整流程录屏，逐帧检查（转场/按压反馈/弹窗/
-   键盘/极端快速点击）。
-4. 修复 → 重启 → 复验。停在"100% 缩放下找不到缺陷"，不是"看起来
-   还行"。
+```json
+{
+  "anchorSpace": "world",
+  "renderLayer": "dom-overlay",
+  "coordinateSystem": "normalized-screen",
+  "depthBehavior": "occlusion-aware"
+}
+```
 
-工具：复用 game-design-capture 的 ego-browser 工作流（反向使用：
-采集工具即验证工具）。
+合法组合覆盖：3D 世界标签 / HUD / 跟随角色血条 / 场景内悬浮按钮 /
+Canvas 自绘 UI。
 
-## 八、Definition of Done（每 Screen 清单，游戏版）
+## 八、双工作模式（D4）
 
-- [ ] 研究了 10+ 张同类型参考 Screen（via research boards）并能说出
-      采用了哪个 pattern
+### Mode A · Design Only（设计阶段）
+
+产出可交给代码生成 Skill 的 UI 方案：
+- 生成 UI 架构 / Screen 设计 / 组件与交互规范 / 设计 tokens
+- 生成设计预览或线框图
+- 执行文档结构、布局约束和引用完整性校验
+- **不要求 Runtime Validation**（方案尚未进入游戏运行环境）
+
+### Mode B · Design + Runtime Validation（实现验证阶段）
+
+- 生成或修改实际 UI → 启动游戏 → ego-browser 实际操作
+- 截图/录屏/检查动效 → 对照 UI 设计方案 → 修复并回归
+- 循环纪律（原 Runtime Validation Loop）：实现 → 启动游戏（本地服务器 +
+  ego-browser）→ 截图 + snapshot 实际看 → 全动效 pass（转场/按压反馈/
+  弹窗/键盘/极端快速点击）→ 修复 → 复验；停在「找不到缺陷」而非「看起来还行」
+- **录屏工具需单独确认实际可用**（截图 API ≠ 视频录制 API，
+  不要假设）
+
+两个模式在流程中显式声明当前所处阶段。
+
+## 九、Definition of Done（每 Screen 清单，游戏版，D5/D6）
+
+- [ ] 研究参考分级达标（D5）：A 级 10+ Screen 且 ≥3 游戏（跨游戏充分）；
+      B 级 5~9 Screen 且 ≥2 游戏（有限对照）；C 级 <5 Screen 或单游戏
+      （单样本参考，显式标注局限）。State 截图不重复计为独立 Screen。
+      未达标时结论标注级别与局限，不引入低相关资料凑数
 - [ ] 分层声明：DOM overlay / 世界空间 / WebGL 场景的边界与渲染顺序
 - [ ] 输入归属：pointer/key 事件的消费者逐个声明，穿透规则明确
 - [ ] 全状态周期：default / pressed / cracked / destroyed / 空数据 /
       错误——每种状态有设计而非默认样式
 - [ ] 适配：横竖屏、DPR、安全区、有效渲染区域声明
-- [ ] 动效：全流程录屏逐帧检查，60fps 预算内，游戏循环不掉帧
-- [ ] 统计/进度类 UI 与游戏状态同步方式声明
-- [ ] 点击热区 ≥ 44px（或等比）；对比度在明暗主题下均通过
+- [ ] 性能按目标设备档位声明（D6）：先声明目标设备与目标 FPS，
+      据此计算帧预算（30FPS=33.3ms / 60FPS=16.7ms / 120FPS=8.3ms），
+      UI 开销计入预算；最终在真实运行中测量，不凭空填写 drawcall 上限
+- [ ] 点击热区按目标平台定义：触屏 ≥44px（或等比）；桌面鼠标按平台
+      规范单独定义；对比度在明暗主题下均通过
 - [ ] TRACEABILITY：每个设计决策引用 pattern_ref/screen_ref
 
-## 九、产物契约（game-design/projects/<new-game>/）
+## 十、产物契约（game-design/projects/<new-game>/）
 
 | 产物 | 内容 |
 | --- | --- |
@@ -117,13 +162,39 @@
 | `COMPONENT_SPEC.md` | 可复用组件规格（HUD/按钮/面板/弹窗 props 与行为） |
 | `INTERACTION_SPEC.md` | 输入归属表、pointer 生命周期、穿透规则、手感映射 |
 | `DESIGN_TOKENS.json` | 调色板/字号/间距/圆角/动效曲线（机器可读） |
-| `TRACEABILITY.json` | 决策 → 证据链（pattern_ref/screen_ref/research 章节） |
+| `TRACEABILITY.json` | 决策 → 证据链（schema 见下） |
 
-## 十、验收标准（Batch 4.3）
+**TRACEABILITY Schema（D7）**：设计决策不一定全部来自 Pattern——支持
+用户需求/玩法约束/技术限制/设计知识库/AI 自主判断五种来源：
+
+```json
+{
+  "decisionId": "DEC-001",
+  "target": "SCR-001",
+  "decision": "主操作按钮固定在底部中央",
+  "disposition": "adopted",
+  "basis": [
+    { "type": "pattern", "ref": "antpixelpuzzle/PAT-001" },
+    { "type": "requirement", "ref": "REQ-001" }
+  ],
+  "rationale": "符合主要操作路径，降低触达成本",
+  "confidence": "medium"
+}
+```
+
+- `disposition` 枚举：`adopted`（采用参考）/ `modified`（修改后采用）/
+  `rejected`（拒绝参考）/ `original`（自主设计）/ `assumption`（假设）。
+- `basis[].type` 枚举：`pattern` / `requirement` / `constraint` /
+  `tech-limit` / `research-note`。
+- 拒绝参考必须写 rationale——证明研究了但决策不用，与没研究区分。
+
+## 十一、验收标准（Batch 4.3）
 
 - [ ] 每个设计决策可追溯（TRACEABILITY 无孤儿决策）
 - [ ] 每个 Screen 的 DoD 清单全勾
 - [ ] 产物齐全且相互一致（SCREEN_LIST ↔ SCREEN_DESIGN ↔ DESIGN_TOKENS）
 - [ ] 研究报告中的 pattern 被显式采用或拒绝（拒绝有理由）
 - [ ] Runtime loop 至少完整执行一轮（真实运行截图/录屏）
-- [ ] 设计方案可直接交给代码生成 Skill（无歧义占位、无"待定"）
+- [ ] 设计方案可直接交给代码生成 Skill（D8：**不允许存在未标记的模糊
+      内容**——允许存在明确记录的假设、开放问题和待用户确认事项，
+      各自用 assumption/open-question/needs-confirm 标记）
