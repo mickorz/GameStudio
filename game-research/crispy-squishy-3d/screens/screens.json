@@ -1,0 +1,284 @@
+[
+  {
+    "id": "SCR-001",
+    "name": "Home / Workshop Start",
+    "type": "home",
+    "screenshot": "img/SCR-001-start.png",
+    "viewport": {
+      "width": 1499,
+      "height": 714,
+      "dpr": 1
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001"
+    ],
+    "states": [],
+    "elements": [
+      {
+        "id": "ELM-001",
+        "type": "text",
+        "name": "标题 脆皮捏捏工坊 3D（🐾 + 像素/卡通字体）",
+        "position": "top-left",
+        "bounds": {
+          "x": 0.02,
+          "y": 0.03,
+          "width": 0.3,
+          "height": 0.06
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-002",
+        "type": "button",
+        "name": "切换场景 ☕",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.858,
+          "y": 0.031,
+          "width": 0.071,
+          "height": 0.056
+        },
+        "interaction": {
+          "type": "click",
+          "target": "UNKNOWN"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-003",
+        "type": "button",
+        "name": "音效 🔊",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.933,
+          "y": 0.031,
+          "width": 0.053,
+          "height": 0.056
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-004",
+        "type": "text",
+        "name": "提示：拖动背景可 360° 欣赏当前捏捏",
+        "position": "top-center",
+        "bounds": {
+          "x": 0.35,
+          "y": 0.09,
+          "width": 0.3,
+          "height": 0.03
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-005",
+        "type": "text",
+        "name": "选择问句 想怎么玩脆皮捏捏？",
+        "position": "center",
+        "bounds": {
+          "x": 0.4,
+          "y": 0.5,
+          "width": 0.2,
+          "height": 0.04
+        },
+        "source": "visual"
+      },
+      {
+        "id": "ELM-006",
+        "type": "button",
+        "name": "⚡ 直接开捏（跳过制作挑经典手感）",
+        "position": "center-left",
+        "bounds": {
+          "x": 0.23,
+          "y": 0.72,
+          "width": 0.174,
+          "height": 0.127
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-002"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-007",
+        "type": "button",
+        "name": "🧪 从头制作（调配方→灌模→融蜡封壳→揉捏）",
+        "position": "center",
+        "bounds": {
+          "x": 0.413,
+          "y": 0.72,
+          "width": 0.174,
+          "height": 0.127
+        },
+        "interaction": {
+          "type": "click",
+          "target": "UNKNOWN"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-008",
+        "type": "button",
+        "name": "🎨 自由建模（3D积木/自由多边形/挖空）",
+        "position": "center-right",
+        "bounds": {
+          "x": 0.597,
+          "y": 0.72,
+          "width": 0.174,
+          "height": 0.127
+        },
+        "interaction": {
+          "type": "click",
+          "target": "UNKNOWN"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-009",
+        "type": "list",
+        "name": "场景主题切换 ☕胡桃工坊/🌙静谧星夜/🍵抹茶茶室/🌸甜品奶油/🏛️极简石台",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.25,
+          "y": 0.89,
+          "width": 0.35,
+          "height": 0.042
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-010",
+        "type": "button",
+        "name": "🎁 预设与收藏库",
+        "position": "bottom-right",
+        "bounds": {
+          "x": 0.684,
+          "y": 0.89,
+          "width": 0.086,
+          "height": 0.049
+        },
+        "interaction": {
+          "type": "click",
+          "target": "UNKNOWN"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#F0A62E",
+      "background": "#2E3238",
+      "textMain": "#F5EFE0"
+    },
+    "transitions": [
+      {
+        "trigger": "click_quick_play",
+        "target": "SCR-002",
+        "verified": true,
+        "evidence": [
+          "ACT-001"
+        ]
+      },
+      {
+        "trigger": "click_scene_theme",
+        "target": "SCR-001",
+        "verified": false,
+        "note": "场景切换仅改变背景主题"
+      }
+    ],
+    "samplingNote": "从头制作与自由建模两大流程不在本次采集范围（聚焦捏捏交互），标记 unexplored"
+  },
+  {
+    "id": "SCR-002",
+    "name": "Gameplay / Squish Interaction",
+    "type": "gameplay",
+    "screenshot": "img/SCR-002-gameplay.png",
+    "viewport": {
+      "width": 1499,
+      "height": 714,
+      "dpr": 1
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001",
+      "FLOW-002"
+    ],
+    "states": [
+      {
+        "stateId": "STATE-002-01",
+        "state": "default",
+        "label": "初始形态（破损0% 塑变0% 咔嚓0次）",
+        "sequence": 1,
+        "screenshot": "img/SCR-002-state-default.png"
+      },
+      {
+        "stateId": "STATE-002-02",
+        "state": "pressed",
+        "label": "按压 1s（对准物体 0.28,0.50）",
+        "sequence": 2,
+        "screenshot": "img/SCR-002-state-pressed.png",
+        "note": "底缘接触带波浪形变；塑性形变 0%（揉面团手感不弹跳未结算）"
+      },
+      {
+        "stateId": "STATE-002-03",
+        "state": "cracked",
+        "label": "揉捏拖动 3s 后裂纹出现",
+        "sequence": 3,
+        "screenshot": "img/SCR-002-state-kneaded-cracked.png"
+      },
+      {
+        "stateId": "STATE-002-04",
+        "state": "cracked",
+        "label": "长按累计 6s（破损17% 脱壳6片 咔嚓32次）",
+        "sequence": 4,
+        "screenshot": "img/SCR-002-state-longhold.png",
+        "note": "右前方壳层剥落露橙黄内芯，放射状裂纹，地面4-5片碎片，粉色圆环=按压指示"
+      },
+      {
+        "stateId": "STATE-002-05",
+        "state": "cracked",
+        "label": "揉捏爬升中",
+        "sequence": 5,
+        "screenshot": "img/SCR-002-state-progress-7.png"
+      },
+      {
+        "stateId": "STATE-002-06",
+        "state": "cracked",
+        "label": "破损大幅爬升",
+        "sequence": 6,
+        "screenshot": "img/SCR-002-state-progress-15.png"
+      },
+      {
+        "stateId": "STATE-002-07",
+        "state": "destroyed",
+        "label": "大面积脱壳（破损25% 塑变13% 脱壳7片 咔嚓48次）",
+        "sequence": 7,
+        "screenshot": "img/SCR-002-state-destroyed.png",
+        "note": "右前 1/4~1/3 表面破开露焦糖色内芯；无爆浆流心（揉面团手感为固态反馈）"
+      },
+      {
+        "stateId": "STATE-002-08",
+        "state": "default",
+        "label": "最终状态（停止交互）",
+        "sequence": 8,
+        "screenshot": "img/SCR-002-state-final.png"
+      }
+    ],
+    "elements": [],
+    "colors": {
+      "primary": "#F0A62E",
+      "background": "#2E3238"
+    },
+    "transitions": [],
+    "samplingNote": "核心捏捏交互：Pointer 生命周期采集（pointerdown/move/up），WebGL 场景 + DOM HUD"
+  }
+]

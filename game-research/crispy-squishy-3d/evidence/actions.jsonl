@@ -1,0 +1,8 @@
+{"id":"ACT-000","ts":"2026-12-16T08:44:12.615Z","fromScreen":null,"action":"screenshot","target":"首屏","resultScreen":"SCR-001","status":"success"}
+{"id":"ACT-001","ts":"2026-12-16T08:44:15.976Z","fromScreen":"SCR-001","action":"click","target":"⚡ 直接开捏","coordinate":{"x":0.32,"y":0.78},"resultScreen":"SCR-002","status":"success"}
+{"id":"ACT-002","ts":"2026-12-16T08:45:25.375Z","fromScreen":"SCR-002","action":"pointerdown","target":"画面中心（未命中物体，物体实际在 0.28,0.50）","coordinate":{"x":0.5,"y":0.55},"resultScreen":"SCR-002","status":"uncertain","note":"按压落空：物体在画面左侧，中心按压无统计变化"}
+{"id":"ACT-003","ts":"2026-12-16T08:45:29.902Z","fromScreen":"SCR-002","action":"drag","target":"揉捏拖动（中心，落空）","coordinate":{"x":0.5,"y":0.55},"resultScreen":"SCR-002","status":"uncertain"}
+{"id":"ACT-004","ts":"2026-12-16T08:45:35.253Z","fromScreen":"SCR-002","action":"pointerup","target":"释放（落空按压）","resultScreen":"SCR-002","status":"success"}
+{"id":"ACT-005","ts":"2026-12-16T08:49:45.217Z","fromScreen":"SCR-002","action":"pointerdown+hold+knead","target":"捏捏物体 (0.28,0.50) 对准按压1s+揉捏3s+长按3s","coordinate":{"x":0.28,"y":0.5},"resultScreen":"SCR-002","status":"success","note":"破损17% 脱壳6片 咔嚓32次（视觉证据 STATE-002-04）"}
+{"id":"ACT-006","ts":"2026-12-16T08:52:14.678Z","fromScreen":"SCR-002","action":"drag","target":"持续揉捏 12s（大面积扫掠）","coordinate":{"x":0.28,"y":0.5},"resultScreen":"SCR-002","status":"success","note":"destroyed：破损25% 脱壳7片 咔嚓48次"}
+{"id":"ACT-007","ts":"2026-12-16T08:53:30.000Z","fromScreen":"SCR-002","action":"pointerup","target":"释放","resultScreen":"SCR-002","status":"success","backfilled":true}

@@ -1,0 +1,24 @@
+{
+  "gameId": "crispy-squishy-3d",
+  "source": "game-clone standalone (B站 toy-sdk build)",
+  "capturedAt": "2026-12-16",
+  "tool": "ego-browser",
+  "interactionMode": "hybrid",
+  "environment": {
+    "viewport": {
+      "width": 1486,
+      "height": 699
+    },
+    "dpr": 1
+  },
+  "screens": [
+    "SCR-001",
+    "SCR-002"
+  ],
+  "flows": [
+    "FLOW-001",
+    "FLOW-002",
+    "FLOW-003"
+  ],
+  "unexplored": []
+}

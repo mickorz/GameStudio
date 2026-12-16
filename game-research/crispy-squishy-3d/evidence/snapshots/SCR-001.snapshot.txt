@@ -1,0 +1,13 @@
+SCR-001 Home DOM 观测摘要（round-01, ego-browser page.evaluate）
+viewport 1499x714 dpr1
+WebGL: 单个全屏 canvas 1873x892（Three.js 场景），DOM UI 叠加其上
+top 结构: DIV#app 单根
+交互元素:
+- BUTTON#btn-theme-menu 切换场景 [1284,22,106,40]
+- BUTTON#btn-audio 音效 [1398,22,79,40]
+- BUTTON#home-quick-play ⚡直接开捏 [344,514,261,91]
+- BUTTON#home-start-craft 🧪从头制作 [619,514,261,91]
+- BUTTON#home-open-modeler 🎨自由建模 [894,514,261,91]
+- 场景主题按钮 x5: ☕胡桃工坊/🌙静谧星夜/🍵抹茶茶室/🌸甜品奶油/🏛️极简石台
+- BUTTON#btn-gallery 🎁预设与收藏库 [1025,636,129,35]
+文本: 脆皮捏捏工坊 3D / 拖动背景可 360° 欣赏 / 想怎么玩脆皮捏捏？/ 3D 真实弹塑性物理 · 自由建模雕刻 · 咔嚓 ASMR 音效
