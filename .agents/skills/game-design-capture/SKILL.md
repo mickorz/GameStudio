@@ -63,8 +63,9 @@ description_en: >-
 
 ## 短规则（能力关键）
 
-1. **采集工具优先用 Agent 自带浏览器能力**（snapshot / screenshot / click /
-   execute_js），不引入 Playwright/Midscene 等外部依赖；确实无法覆盖时再评估。
+## 短规则（能力关键）
+
+1. **浏览器操作一律用 ego-browser CLI**（`ego-browser nodejs <脚本>`，Windows 下写 UTF-8 .mjs 文件再用 `-e "await import('file:///...')"` 执行）；先跑 `ego-browser skill` 读最新用法指南。不引入 Playwright/Midscene 等外部依赖。
 2. **截图前先判重**：与已有 Screen 列表比对（同界面不同触发的截图只保留
    首次，用触发关系表达差异），必要时调用 `scripts/dedup.mjs` 做字节级核对。
 3. **Flow 不是截图排序**：每条转换必须带触发条件（`trigger`）与目标 Screen。

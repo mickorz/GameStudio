@@ -1,7 +1,13 @@
 # 采集主流程（Capture Flow）
 
 五阶段执行。每阶段有明确的进入条件、动作与完成标准。
-全程使用 Agent 自带浏览器能力驱动游戏，不引入外部自动化框架。
+全程用 **ego-browser CLI** 驱动游戏（`ego-browser skill` 先读用法指南；
+脚本写 UTF-8 .mjs 文件后 `ego-browser nodejs -e "await import('file:///...')"` 执行；
+一个采集目标一个 TaskSpace，跨轮复用 page，结束 `finish()`），不引入外部自动化框架。
+
+观测优先级：语义界面用 `page.snapshot()`（refs + locators），视觉确认与
+坐标操作用 `page.screenshot()` + `page.mouse`；游戏多为 canvas/无语义 DOM，
+准备好用鼠标坐标 + 截图循环工作。
 
 ## 阶段 0 · 准备
 
@@ -39,9 +45,9 @@
 **进入条件**：阶段 0 完成。
 
 动作（Agent 驱动，非脚本盲跑）：
-1. `browser_snapshot` 读取首屏结构与可交互元素，识别界面类型
+1. `page.snapshot()` 读取首屏结构与可交互元素，识别界面类型
    （首页 / 设置 / 玩法 / 结算 / 商店 / 引导……）。
-2. `browser_screenshot` 截取当前界面 → 存
+2. `page.screenshot({ path })` 截取当前界面 → 存
    `screens/img/SCR-<序号>-<slug>.png`（slug 用 kebab-case 英文短名）。
 3. **判重**：与 screens.json 已有条目比对（界面类型 + 关键元素集合 +
    DOM 特征）。同界面不同触发只保留首次截图，差异记入 flows 的触发条件。
