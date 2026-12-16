@@ -1,0 +1,44 @@
+# GameStudio
+
+游戏工作室工作区：`GameLibrary/` 承载游戏立项与开发项目（需求文档 + 源码工程），`game-research/` 承载游戏设计调研资料包。
+
+## 概述
+
+- **GameLibrary/**：游戏立项库。每个游戏一个子目录，内含需求文档（如 `脆皮捏捏初步需求.md`、`技术选型.md`）与可运行工程（如 `脆皮捏捏`：Three.js + Vite 的 3D 解压休闲小游戏）。
+- **game-research/**：游戏设计调研资料包，由 `game-design-capture` skill 采集竞品/参考游戏，一个游戏一个子目录（`game.md`、`manifest.json`、`exploration.json`、`flows/`、`screens/`、`design/`、`evidence/`）。
+- **docs/**：读者向文档（快速开始、配置、开发指南等，中英双语）。
+- **dev-docs/**：开发过程文档（设计方案、调研笔记、进度与经验沉淀，随仓库入库）。
+- **thirdparties/**：第三方参考项目（只读，登记于 `thirdparties/REFERENCES.md`）。
+
+## 快速开始
+
+```bash
+# 克隆仓库
+git clone https://github.com/mickorz/GameStudio.git
+cd GameStudio
+
+# 运行脆皮捏捏（web 小游戏，Node 18+）
+cd GameLibrary/脆皮捏捏
+npm install
+npm run dev        # 浏览器打开 Vite 输出的本地地址
+npm run build      # 生产构建
+npm run check      # 自检脚本
+```
+
+`game-research/` 与 `GameLibrary/` 下的资料包、采集产物为静态内容，直接阅读即可。
+
+## 目录结构
+
+```text
+GameLibrary/   游戏立项与开发项目（需求文档、源码工程）
+game-research/ 游戏设计调研资料包
+docs/          读者向文档（含 zh-CN 中文版）
+dev-docs/      开发过程文档（随仓库入库）
+dev-examples/  开发期沙盒（随仓库入库，运行产物除外）
+thirdparties/  第三方参考项目（只读，登记于 REFERENCES.md）
+```
+
+## 文档
+
+- 快速开始：[docs/zh-CN/getting-started.md](docs/zh-CN/getting-started.md) / [docs/getting-started.md](docs/getting-started.md)
+- 开发指南：[docs/zh-CN/development.md](docs/zh-CN/development.md) / [docs/development.md](docs/development.md)
