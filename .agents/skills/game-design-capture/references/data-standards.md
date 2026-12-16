@@ -1,24 +1,27 @@
 # 数据标准（Data Standards）
 
-资料包目录结构与 screen / flow / element / design 四类数据的格式定义。
-机器可读数据用 JSON，人读笔记用 Markdown，两者必须保持一致。
+资料包目录结构与 screen / state / element / flow / exploration / evidence
+六类数据的格式定义。**JSON 是事实源，Markdown 是人读视图**，两者必须一致。
 
 ## 目录结构
 
 ```text
 game-research/<game-id>/
-├── game.md               游戏基本信息与用途声明
-├── manifest.json         采集清单与索引
+├── game.md                游戏基本信息与用途声明
+├── manifest.json          采集清单、版本、采集环境
+├── exploration.json       探索进度与入口状态机
 ├── screens/
-│   ├── screens.md        逐屏人读笔记
-│   ├── screens.json      机器可读界面数据（数组）
-│   └── img/              SCR-<序号>-<slug>.png
+│   ├── screens.md         逐屏人读笔记（含状态变体）
+│   ├── screens.json       机器可读界面数据（数组）
+│   └── img/               主截图 + 状态变体截图
 ├── flows/
-│   └── flows.md          交互流程（人读版，含状态转换图）
+│   ├── flows.json         机器可读流程
+│   └── flows.md           交互流程（人读版，含状态转换图）
 ├── design/
-│   └── design.md         设计规范与模式总结
+│   └── design.md          设计规范与模式总结
 └── evidence/
-    └── actions.jsonl     采集时的操作记录（一行一条 JSON）
+    ├── actions.jsonl      操作事件记录（JSONL）
+    └── snapshots/         DOM 观测记录（DOM 游戏适用，Canvas 游戏可省略）
 ```
 
 ## manifest.json
@@ -28,14 +31,45 @@ game-research/<game-id>/
   "gameId": "antpixelpuzzle",
   "source": "E:/path/to/build 或 https://...",
   "capturedAt": "2026-12-16",
-  "tool": "pi-browser",
+  "tool": "ego-browser",
+  "environment": { "viewport": { "width": 390, "height": 844 }, "dpr": 1 },
   "screens": ["SCR-001", "SCR-002"],
-  "flows": ["FLOW-001", "FLOW-002"],
+  "flows": ["FLOW-001"],
   "unexplored": [
     { "entry": "商店入口", "reason": "需要付费解锁" }
   ]
 }
 ```
+
+`environment` 记录采集时的 viewport 与 DPR（截图规范见 capture-profile.md）。
+`tool` 固定为 `ego-browser`。
+
+## exploration.json
+
+探索进度与入口状态机（中断恢复的依据）：
+
+```json
+{
+  "entryScreen": "SCR-001",
+  "entries": [
+    { "id": "ENT-001", "screen": "SCR-001", "element": "开始游戏",
+      "status": "explored", "result": "SCR-002" },
+    { "id": "ENT-002", "screen": "SCR-001", "element": "设置",
+      "status": "pending" },
+    { "id": "ENT-003", "screen": "SCR-001", "element": "商店",
+      "status": "blocked", "reason": "需要登录" }
+  ],
+  "metrics": {
+    "explorationCoverage": 0.67,
+    "successRate": 0.33
+  }
+}
+```
+
+状态枚举：`pending` / `explored` / `blocked` / `skipped` / `failed`。
+`explored` 必填 `result`；`blocked` 与 `skipped` 必填 `reason`。
+`metrics` 由 Agent 计算写入（探索覆盖率与成功采集率，定义见
+exploration-rules.md）。
 
 ## Screen 格式（screens.json 数组元素）
 
@@ -44,18 +78,30 @@ game-research/<game-id>/
   "id": "SCR-003",
   "name": "Gameplay",
   "type": "gameplay",
-  "screenshot": "img/SCR-003-gameplay.png",
-  "viewport": { "width": 390, "height": 844 },
+  "screenshot": "img/SCR-003-gameplay-default.png",
+  "viewport": { "width": 390, "height": 844, "dpr": 1 },
   "overlayOf": null,
   "flows": ["FLOW-001"],
+  "states": [
+    { "state": "disabled", "screenshot": "img/SCR-003-gameplay-disabled.png",
+      "note": "道具耗尽状态" }
+  ],
   "elements": [
-    { "id": "ELM-001", "type": "button", "name": "开始", "position": "bottom-center" },
-    { "id": "ELM-002", "type": "progress", "name": "关卡进度", "position": "top-left" }
+    {
+      "id": "ELM-001",
+      "type": "button",
+      "name": "开始游戏",
+      "position": "bottom-center",
+      "bounds": { "x": 0.2, "y": 0.75, "width": 0.6, "height": 0.08 },
+      "style": { "backgroundColor": "#7CB342", "textColor": "#FFFFFF", "shape": "rounded" },
+      "interaction": { "type": "click", "target": "SCR-002" },
+      "source": "visual"
+    }
   ],
   "colors": { "primary": "#7cb342", "accent": "#ffb300", "background": "#211811" },
   "transitions": [
-    { "trigger": "level_complete", "target": "SCR-004" },
-    { "trigger": "level_failed", "target": "SCR-005" }
+    { "trigger": "level_complete", "target": "SCR-004", "verified": true, "evidence": ["ACT-001"] },
+    { "trigger": "level_failed", "target": "UNKNOWN", "verified": false }
   ],
   "samplingNote": "核心玩法样本取第 1 关；第 2~720 关未逐一采集"
 }
@@ -65,38 +111,66 @@ game-research/<game-id>/
 - `id`：`SCR-` 三位序号，全局唯一，顺序即采集顺序。
 - `type`：`home` / `menu` / `gameplay` / `result-win` / `result-lose` /
   `shop` / `settings` / `onboarding` / `overlay` / `other`。
-- `overlayOf`：浮层状态时指向底层 Screen 的 id，否则 null。
-- `colors`：从截图视觉提取的代表性颜色（HEX，不带 alpha）。
-- `transitions`：每条必须含 `trigger` 与 `target`；未验证的转换
-  `target` 用 `"UNKNOWN"` 并加 `"verified": false`。
+- `overlayOf`：浮层状态指向底层 Screen 的 id，否则 null。
+- `screenshot`：默认状态截图；状态变体放 `states` 数组，不新增 Screen。
+- `states[].state` 枚举：`default` / `disabled` / `warning` / `empty` /
+  `special` / `success` / `failure`。
+- `transitions`：每条必须含 `trigger` 与 `target`；未验证的转换 `target`
+  用 `"UNKNOWN"` 且必须 `"verified": false`；已验证的转换通过 `evidence`
+  引用 actions.jsonl 的操作记录。
+- 无法准确观察的 bounds/style 标记 `"source": "estimated"`，不得编造精确值。
 
-## Flow 格式（flows.md 每节）
+## Element 格式（screens.json 内嵌，不建独立数据库）
 
-```markdown
-## FLOW-001 · 核心游戏流程
+- `id`：`ELM-` 三位序号，**Screen 内唯一**（跨 Screen 允许重号）。
+- `type`：`button` / `text` / `image` / `progress` / `dialog` / `input` /
+  `ad` / `list` / `toggle` / `other`。
+- `position`：`vertical-horizontal` 组合（如 `top-left` / `bottom-center`）。
+- `bounds`：相对坐标 0~1（x/y 为左上角，width/height 为宽高，相对游戏
+  有效渲染区域），由 DOM `getBoundingClientRect()` 或截图视觉测量得出；
+  视觉测量标 `"source": "visual"`，估算标 `"estimated"`。
+- `interaction`：交互类型（click/drag/hold/key）与目标 Screen。
 
-**进入条件**：从首页点击"开始"（SCR-001）
-**分支**：胜利 → 结算；失败 → 重试
-
-SCR-001 ──click_play──▶ SCR-002 ──select_level──▶ SCR-003
-SCR-003 ──level_complete──▶ SCR-004
-SCR-003 ──level_failed──▶ SCR-005 ──retry──▶ SCR-003
-```
-
-规则：
-- 每个 Flow 一节，编号 `FLOW-` 三位序号。
-- 转换箭头上的标签即 trigger，必须与 screens.json 的 transitions 一致。
-- 未验证的转换标注 `[未验证]`。
-
-## Element 格式（screens.json 内嵌）
+## Flow 格式（flows.json 数组元素）
 
 ```json
-{ "id": "ELM-001", "type": "button", "name": "开始", "position": "bottom-center" }
+{
+  "id": "FLOW-001",
+  "name": "核心游戏流程",
+  "entry": "SCR-001",
+  "exits": ["SCR-004", "SCR-005"],
+  "screens": ["SCR-001", "SCR-002", "SCR-003", "SCR-004", "SCR-005"],
+  "status": "partially_verified"
+}
 ```
 
-`type` 枚举：`button` / `text` / `image` / `progress` / `dialog` /
-`input` / `ad` / `list` / `toggle` / `other`。
-`position` 用 `vertical-horizontal` 组合（如 `top-left` / `bottom-center`）。
+- `status`：`verified` / `partially_verified` / `unverified`。
+- 转换细节**只在 screens.json 的 transitions 中维护**（事实源单一），
+  flows.json 只描述流程级摘要。
+
+## actions.jsonl
+
+操作事件流水，一行一条 JSON，`id` 全局唯一：
+
+```json
+{ "id": "ACT-001", "ts": "2026-12-16T11:20:33Z", "fromScreen": "SCR-001",
+  "action": "click", "target": "ELM-001",
+  "coordinate": { "x": 0.5, "y": 0.8 },
+  "resultScreen": "SCR-002", "status": "success" }
+```
+
+- `action` 枚举：`click` / `type` / `drag` / `hold` / `key` / `scroll` /
+  `wait` / `screenshot` / `back`。
+- `coordinate` 为相对坐标（0~1）；canvas 游戏的键鼠操作也换算成相对坐标。
+- `status`：`success` / `failed` / `uncertain`。
+- Screen 的 `transitions[].evidence` 引用本文件的 `id`，说明哪些交互是
+  实际操作验证过的。
+
+## flows.md 与 screens.md
+
+人读视图：flows.md 每个 Flow 一节（名称、进入条件、状态转换图、分支、
+验证状态），screens.md 逐屏笔记（用途、元素、配色、状态变体、采样说明、
+与其他界面的关系）。内容从 JSON 转写，**不得与 JSON 冲突**。
 
 ## design.md 结构
 
@@ -117,29 +191,12 @@ SCR-003 ──level_failed──▶ SCR-005 ──retry──▶ SCR-003
 （转场方式、反馈动效、加载表现）
 
 ## 设计模式
-（跨界面复用的模式：如"结算三连：全屏遮罩 + 星级 + 继续按钮"、
-"每日入口红点"、奖励节奏等，每条注明出现的界面）
+（跨界面复用的模式，每条注明出现的界面）
 ```
-
-## actions.jsonl
-
-采集时的操作流水，一行一条 JSON：
-
-```json
-{ "ts": "2026-12-16T11:20:33Z", "action": "click", "target": "开始按钮", "resultScreen": "SCR-002" }
-{ "ts": "2026-12-16T11:21:02Z", "action": "screenshot", "target": "SCR-002", "resultScreen": "SCR-002" }
-```
-
-用途：还原探索路径、定位漏采的入口。`action` 枚举：
-`click` / `type` / `scroll` / `wait` / `screenshot` / `back`。
 
 ## 校验
 
-`scripts/validate.mjs <game-research-dir>` 检查：
-- 必需文件存在（game.md / manifest.json / screens/screens.json / flows/flows.md / design/design.md）
-- screens.json 是合法 JSON 数组，每项含 id/name/type/screenshot
-- 每个 screenshot 指向存在的 img 文件
-- transitions 的 target 均为已存在的 Screen id 或 "UNKNOWN"
-- manifest 的 screens/flows 列表与实际条目一致
-
-校验全部通过输出 `PASS`，否则逐条列出问题并以非零码退出。
+`scripts/validate.mjs <game-research-dir>` 采用两遍扫描（先收集全部 ID 再
+检查引用），校验：必需文件、screens.json 类型与非空、id/引用合法性、
+截图 PNG 有效性、路径边界、states/elements/bounds 范围、transition 的
+UNKNOWN↔verified 约束、exploration 状态枚举、flows 引用、manifest 一致性。

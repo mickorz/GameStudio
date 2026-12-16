@@ -1,6 +1,6 @@
 ---
 name: game-design-capture
-version: 0.1.0
+version: 0.2.0
 display_name: 游戏设计资料采集
 display_name_en: Game Design Capture
 description: >
@@ -59,26 +59,30 @@ description_en: >-
 ## 主流程
 
 进入 `references/capture-flow.md`，按五阶段执行：
-准备 → 探索采集 → 界面分析 → 流程提取 → 设计提取与校验。
-
-## 短规则（能力关键）
+准备 → 探索采集（小闭环） → 界面分析 → 流程提取 → 设计提取与校验。
+探索模式（DOM/Canvas）、判重三分与完成判定见 `references/exploration-rules.md`。
 
 ## 短规则（能力关键）
 
 1. **浏览器操作一律用 ego-browser CLI**（`ego-browser nodejs <脚本>`，Windows 下写 UTF-8 .mjs 文件再用 `-e "await import('file:///...')"` 执行）；先跑 `ego-browser skill` 读最新用法指南。不引入 Playwright/Midscene 等外部依赖。
-2. **截图前先判重**：与已有 Screen 列表比对（同界面不同触发的截图只保留
-   首次，用触发关系表达差异），必要时调用 `scripts/dedup.mjs` 做字节级核对。
-3. **Flow 不是截图排序**：每条转换必须带触发条件（`trigger`）与目标 Screen。
-4. **诚实标记**：未探索到的界面、未验证的流程必须在 manifest 与报告中显式
-   标记，不得假装完整。
-5. **代表性采样**：核心玩法过程只采代表性关卡样本（首关、典型中段、特殊
+2. **采集小闭环**：每个界面采集后立即持久化（截图 + screens.json 条目 +
+   actions.jsonl + exploration.json 进度），不允许结束后批量补写——中断恢复依赖逐条落盘。
+3. **判重三分**：分数变化/动画帧不新增；按钮禁用/特殊玩法状态存为 Screen 的
+   state 变体；弹窗/结构变化新增 Screen（规则详见 exploration-rules.md）。
+4. **Flow 不是截图排序**：每条转换必须带触发条件（`trigger`）与目标 Screen，
+   已验证的转换引用 actions.jsonl 的操作证据。
+5. **诚实标记**：未探索到的界面、未验证的流程必须在 exploration.json 与
+   manifest 中显式标记，不得假装完整。
+6. **代表性采样**：核心玩法过程只采代表性关卡样本（首关、典型中段、特殊
    机制关），并在 screens.md 标注采样策略。
-6. 产物含他人游戏截图时，资料包根目录的 game.md 必须注明来源与仅限内部
+7. 产物含他人游戏截图时，资料包根目录的 game.md 必须注明来源与仅限内部
    参考的用途声明。
 
 ## References
 
-- [采集主流程](references/capture-flow.md) —— 五阶段执行流程与边界处理
-- [数据标准](references/data-standards.md) —— 目录结构、screen/flow/element/design 格式定义
-- [scripts/dedup.mjs](../../scripts/dedup.mjs) —— 截图字节级去重核对
-- [scripts/validate.mjs](../../scripts/validate.mjs) —— 资料包结构校验（完成后必跑）
+- [采集主流程](references/capture-flow.md) —— 五阶段执行流程、采集小闭环与边界处理
+- [探索规则](references/exploration-rules.md) —— DOM/Canvas 双模式探索、入口状态机、完成判定
+- [截图规范](references/capture-profile.md) —— viewport、裁剪、状态截图与坐标系统
+- [数据标准](references/data-standards.md) —— 目录结构、screen/state/element/flow/design 格式定义
+- [scripts/dedup.mjs](scripts/dedup.mjs) —— 截图 SHA-256 去重与尺寸读取
+- [scripts/validate.mjs](scripts/validate.mjs) —— 资料包结构校验（完成后必跑）
