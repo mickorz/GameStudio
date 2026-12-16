@@ -2,12 +2,13 @@
   "name": "gamelamma",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "GameLamma - game-research 资料包展示站（复刻 appllama 形态）",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "ingest": "node scripts/ingest.mjs"
+    "ingest": "node --experimental-strip-types scripts/ingest.mts"
   },
   "dependencies": {
     "better-sqlite3": "^11.7.0",
