@@ -79,11 +79,20 @@ for (const g of games) {
     JSON.stringify(cov)
   );
 
-  // 7. 所有 screens 的 image_path 指向页面地址格式
-  const badPath = db
-    .prepare("SELECT COUNT(*) c FROM screens WHERE game_id=? AND image_path NOT LIKE '/media/%'")
-    .get(gid).c;
+  // 7. 所有 screens 的 image_path 指向页面地址格式，且映射到真实存在的文件（防 screens/ 重复拼接类回归）
+  const rows = db.prepare("SELECT screen_id, image_path FROM screens WHERE game_id=?").all(gid);
+  const badPath = rows.filter((r) => !r.image_path.startsWith("/media/")).length;
   check(`[${gid}] image_path 均为 /media/ 页面地址`, badPath === 0, `${badPath} 条异常`);
+  const missingFiles = rows.filter((r) => {
+    if (!r.image_path.startsWith("/media/")) return false;
+    const real = path.join(researchRoot, r.image_path.slice("/media/".length));
+    return !fs.existsSync(real);
+  });
+  check(
+    `[${gid}] image_path 全部映射到真实文件`,
+    missingFiles.length === 0,
+    missingFiles.map((r) => `${r.screen_id}: ${r.image_path}`).join("; ")
+  );
 }
 
 // 8. 幂等：再跑一遍 ingest，各表计数不变

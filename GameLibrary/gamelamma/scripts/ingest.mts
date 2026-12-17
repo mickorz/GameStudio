@@ -121,7 +121,8 @@ function importPackage(db, pkgDir) {
       name: s.name,
       type: s.type ?? null,
       // 缺文件仍保留页面地址（media 路由会 404 并留日志），不静默丢屏
-      image_path: imageRel ? toMediaUrl(gameId, `screens/${imageRel}`) : "",
+      // 注意：screenshot 是相对 screens/ 目录的路径（img/xxx.png），页面地址为 /media/<game>/screens/<rel>
+      image_path: imageRel ? toMediaUrl(gameId, imageRel) : "",
       overlay_of: s.overlayOf ?? null,
       states_json: s.states ? JSON.stringify(s.states) : null,
       flows_json: s.flows ? JSON.stringify(s.flows) : null,
