@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>const __q = new URLSearchParams(location.search); if (__q.has("l1")) document.documentElement.style.filter = "grayscale(1)"; window.addEventListener("load", () => { const st = __q.get("stage"); if (st === "b") document.getElementById("btn-start").click(); if (st === "c") { document.getElementById("btn-start").click(); document.getElementById("jelly-target").dispatchEvent(new PointerEvent("pointerdown")); } });</script>
+<title>果冻实验室 · 新工具解锁教学（原型）</title>
+<style>
+  /* DESIGN_TOKENS.json 原样应用（唯一事实源：tokens 文件） */
+  :root {
+    --bg: #0B1220;
+    --primary: #22D3EE;
+    --accentMagenta: #F472B6;
+    --accentAmber: #FBBF24;
+    --panel: rgba(255,255,255,0.06);
+    --panelStroke: rgba(34,211,238,0.12);
+    --textPrimary: #E2E8F0;
+    --textDim: #64748B;
+    --textOnPrimary: #06202A;
+    --radius-card: 16px;
+    --radius-button: 999px;
+    --radius-input: 8px;
+    --cardPad: 20px;
+    --gap: 12px;
+    --enter: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    --fade: 240ms ease-out;
+    --ringBreath: 1600ms ease-in-out infinite;
+    --font: system-ui, sans-serif;
+    --mono: ui-monospace, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    font-family: var(--font);
+    color: var(--textPrimary);
+    overflow: hidden;
+  }
+  /* 实验室背景网格（场景占位） */
+  .scene {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--panelStroke) 1px, transparent 1px),
+      linear-gradient(90deg, var(--panelStroke) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  /* 玩法层：果冻实验体占位（原创 CSS 资产） */
+  .jelly {
+    position: absolute; border-radius: 42% 46% 44% 40%;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.55), rgba(255,255,255,0) 42%),
+                var(--jelly-hue, #22D3EE);
+    box-shadow: inset 0 -10px 18px rgba(0,0,0,0.25);
+  }
+  .hud {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; background: linear-gradient(rgba(11,18,32,0.9), rgba(11,18,32,0));
+    font-family: var(--mono); font-size: 12px; color: var(--textDim);
+  }
+  .hud b { color: var(--textPrimary); font-weight: 600; }
+
+  /* 教学 overlay */
+  .teaching { position: fixed; inset: 0; z-index: 20; }
+  .teaching .mask { position: absolute; inset: 0; background: rgba(11,18,32,0.7); }
+
+  /* 阶段 A：模态教学卡（培养皿面板） */
+  .modal {
+    position: absolute; left: 10%; right: 10%; top: 30%;
+    background: var(--panel); border: 1px solid var(--panelStroke);
+    border-radius: var(--radius-card); padding: var(--cardPad);
+    animation: enter var(--enter);
+    text-align: center;
+  }
+  @keyframes enter { from { transform: scale(0.96); opacity: 0; } }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
+    color: var(--textDim); text-transform: uppercase;
+  }
+  .flask { width: 40px; height: 48px; margin: 12px auto 10px; position: relative; }
+  .flask .body {
+    position: absolute; bottom: 0; width: 34px; height: 30px; left: 3px;
+    border: 2px solid var(--primary); border-radius: 6px 6px 14px 14px;
+  }
+  .flask .neck { position: absolute; top: 0; left: 14px; width: 12px; height: 20px;
+    border: 2px solid var(--primary); border-bottom: none; border-radius: 4px 4px 0 0; }
+  .flask .liquid { position: absolute; bottom: 3px; left: 7px; right: 7px; height: 14px;
+    background: var(--primary); border-radius: 4px; opacity: 0.8; }
+  h1 { font-size: 18px; font-weight: 600; margin: 6px 0 10px; }
+  ol.steps { list-style: none; text-align: left; margin: 0 auto; max-width: 280px; }
+  ol.steps li { font-size: 13px; line-height: 1.6; color: var(--textPrimary); opacity: 0.92; padding-left: 18px; position: relative; }
+  ol.steps li::before { content: attr(data-n); position: absolute; left: 0; font-family: var(--mono); color: var(--primary); }
+  .btn-primary {
+    display: inline-block; margin-top: 14px; padding: 12px 44px; min-height: 44px;
+    background: var(--primary); color: var(--textOnPrimary);
+    border: none; border-radius: var(--radius-button);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: filter var(--fade), transform var(--fade);
+  }
+  .btn-primary:active { filter: brightness(0.88); transform: scale(0.97); }
+  .btn-primary:focus-visible { outline: 2px solid var(--accentAmber); outline-offset: 2px; }
+  .skip-link {
+    display: block; margin: 10px auto 0; min-height: 44px;
+    color: var(--textDim); font-size: 12px; text-decoration: underline; cursor: pointer;
+    background: none; border: none; width: 100%; text-align: center;
+  }
+  .skip-link:hover { color: var(--textPrimary); }
+
+  /* 阶段 B：目标环 + 提示条 */
+  .ring {
+    position: absolute; width: 96px; height: 96px; border-radius: 50%;
+    border: 2px dashed var(--primary); animation: breath var(--ringBreath);
+    pointer-events: none;
+  }
+  @keyframes breath { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.75; } }
+  .hint {
+    position: absolute; left: 7%; right: 7%; bottom: 22%;
+    background: var(--panel); border: 1px solid var(--panelStroke);
+    border-radius: var(--radius-card); padding: 12px 16px;
+    text-align: center; font-size: 14px; color: var(--textPrimary);
+    pointer-events: none; transition: opacity var(--fade);
+  }
+  .hint.done { color: var(--accentAmber); }
+  .hint.fade-out { opacity: 0; }
+  .hidden { display: none !important; }
+</style>
+<script>const __stage = new URLSearchParams(location.search).get("stage"); window.addEventListener("load", () => { if (__stage === "b") document.getElementById("btn-start").click(); if (__stage === "c") { document.getElementById("btn-start").click(); document.getElementById("jelly-target").dispatchEvent(new PointerEvent("pointerdown")); } });</script></head>
+<body>
+  <div class="scene"></div>
+  <div class="hud">
+    <span>LAB-07 · 果冻实验体 <b>×3</b></span>
+    <span>工具 <b>1/4</b></span>
+  </div>
+  <div class="jelly" id="jelly-target" style="--jelly-hue:#22D3EE; width:150px; height:130px; left:34%; top:44%;"></div>
+  <div class="jelly" style="--jelly-hue:#F472B6; width:96px; height:86px; left:12%; top:58%;"></div>
+  <div class="jelly" style="--jelly-hue:#FBBF24; width:78px; height:70px; left:66%; top:62%;"></div>
+
+  <div class="teaching" id="teaching">
+    <div class="mask"></div>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="eyebrow">New Tool</div>
+      <div class="flask"><div class="neck"></div><div class="body"></div><div class="liquid"></div></div>
+      <h1 id="modal-title">戳压探头已解锁</h1>
+      <ol class="steps">
+        <li data-n="01">对准果冻实验体，按住探头</li>
+        <li data-n="02">观察它的形变与回弹</li>
+        <li data-n="03">松手，实验体恢复原状</li>
+      </ol>
+      <button class="btn-primary" id="btn-start">开始尝试</button>
+      <button class="skip-link" id="btn-skip">稍后再学</button>
+    </div>
+    <div class="ring hidden" id="ring"></div>
+    <div class="hint hidden" id="hint">按压果冻，观察它的形变</div>
+  </div>
+
+<script>
+  // 阶段状态机：A 模态 → B 场上引导 → C 完成交还（INTERACTION_SPEC 输入归属）
+  const teaching = document.getElementById("teaching");
+  const modal = document.getElementById("modal");
+  const ring = document.getElementById("ring");
+  const hint = document.getElementById("hint");
+  const target = document.getElementById("jelly-target");
+
+  document.getElementById("btn-start").addEventListener("click", () => {
+    modal.remove();
+    // 目标环定位到实验体中心（屏幕空间投影，Fidelity Law 2）
+    const r = target.getBoundingClientRect();
+    ring.style.left = (r.left + r.width / 2 - 48) + "px";
+    ring.style.top = (r.top + r.height / 2 - 48) + "px";
+    ring.classList.remove("hidden");
+    hint.classList.remove("hidden");
+    teaching.querySelector(".mask").remove(); // 阶段 B：提示条不拦截，视觉引导为主
+  });
+  document.getElementById("btn-skip").addEventListener("click", () => {
+    modal.remove();
+    hint.textContent = "已跳过教学，可随时从工具栏重看";
+    hint.classList.add("done");
+    teaching.querySelector(".mask").remove();
+    setTimeout(finish, 1200);
+  });
+  target.addEventListener("pointerdown", () => {
+    if (!ring.classList.contains("hidden")) finish();
+  });
+  function finish() {
+    if (ring.classList.contains("hidden") && hint.classList.contains("fade-out")) return;
+    ring.classList.add("hidden");
+    hint.textContent = "很好！继续实验";
+    hint.classList.remove("hidden");
+    hint.classList.add("done");
+    setTimeout(() => {
+      hint.classList.add("fade-out");
+      setTimeout(() => teaching.remove(), 240);
+    }, 1200);
+  }
+</script>
+</body>
+</html>

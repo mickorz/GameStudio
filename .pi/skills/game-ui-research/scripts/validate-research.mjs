@@ -79,7 +79,7 @@ for (const d of packageMdDirs) {
   if (fs.existsSync(f)) mdFiles.push({ name: `${d.name}/screens.md`, text: fs.readFileSync(f, "utf8") });
 }
 
-const REF_RE = /[a-z0-9][a-z0-9-]*\/(?:SCR-\d{3}|FLOW-\d{3}|PAT-\d{3}|ACT-[A-Za-z0-9-]+|SCR-\d{3}\/ELM-\d{3})/g;
+const REF_RE = /[a-z0-9][a-z0-9-]*\/(?:SCR-\d{3}\/(?:ELM-\d{3}|STATE-\d{3}-\d{2})|FLOW-\d{3}|PAT-\d{3}|ACT-[A-Za-z0-9-]+|SCR-\d{3})/g;
 const BARE_ELM_RE = /(?<![\/A-Za-z0-9-])ELM-\d{3}(?![-\w/])/g;
 
 const refs = new Set();

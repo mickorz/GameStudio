@@ -34,7 +34,12 @@
     },
     "observation": "玩具切换托盘以图标呈现全部玩法，选中放大旋转。",
     "interpretation": "装饰即引导：托盘图标承担模式选择与教学双重职责。",
-    "observationConfidence": "medium"
+    "observationConfidence": "medium",
+    "tags": [
+      "gating",
+      "onboarding",
+      "unlock-guidance"
+    ]
   },
   {
     "id": "PAT-003",

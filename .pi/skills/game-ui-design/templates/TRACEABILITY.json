@@ -1,0 +1,3 @@
+# TRACEABILITY 模板
+
+{"decisions": [{"decisionId": "DEC-001", "target": "SCR-001", "decision": "<决策>", "disposition": "adopted|modified|rejected|original|assumption", "basis": [{"type": "pattern|screen|requirement|constraint|tech-limit|research-note|invention", "ref": "<ref>"}], "rationale": "<理由>"}]}

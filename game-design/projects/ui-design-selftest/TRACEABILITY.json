@@ -1,0 +1,59 @@
+{
+  "decisions": [
+    {
+      "decisionId": "DEC-001",
+      "target": "SCR-001",
+      "decision": "新工具教学采用模态卡：eyebrow + 图标 + 三步说明 + 单主按钮",
+      "disposition": "modified",
+      "basis": [
+        { "type": "screen", "ref": "antpixelpuzzle/SCR-004/ELM-001" },
+        { "type": "research-note", "ref": "research/patterns.md#强制模态教学序列" }
+      ],
+      "rationale": "研究确认单机制聚焦 + 单出口控节奏有效；修改：增加跳过链接（强制阅读对休闲解压用户过重）"
+    },
+    {
+      "decisionId": "DEC-002",
+      "target": "SCR-001",
+      "decision": "教学收尾转场上标记引导（虚线目标环 + 提示条），控制权交还玩法层",
+      "disposition": "adopted",
+      "basis": [
+        { "type": "screen", "ref": "antpixelpuzzle/SCR-004/STATE-004-05" },
+        { "type": "research-note", "ref": "research/patterns.md#教学收尾转标记式引导" }
+      ],
+      "rationale": "研究实读确认收尾用轻量标记而非再弹模态，降低打断感"
+    },
+    {
+      "decisionId": "DEC-003",
+      "target": "SCR-001",
+      "decision": "午夜实验室美术语言：深蓝底 + 荧光青品牌色 + 培养皿面板",
+      "disposition": "original",
+      "basis": [
+        { "type": "invention", "ref": "ART_DIRECTION.md#主题" },
+        { "type": "constraint", "ref": "GAME_BRIEF.md#体验目标（非像素复古/非奶油甜品/非卡通农场）" }
+      ],
+      "rationale": "与知识库三样本美术语言均不同族，满足原创性要求；荧光青在深底上的对比度与『实验试剂』语义一致"
+    },
+    {
+      "decisionId": "DEC-004",
+      "target": "SCR-001",
+      "decision": "教学提供『稍后再学』跳过链接，跳过后工具栏可重看",
+      "disposition": "original",
+      "basis": [
+        { "type": "invention", "ref": "SCREEN_DESIGN.md#阶段 A" },
+        { "type": "research-note", "ref": "research/patterns.md#全局盲区（跳过率无遥测证据）" }
+      ],
+      "rationale": "研究盲区显示无跳过率证据，无法证明强制阅读收益；休闲用户给逃生口更稳妥（assumption：跳过用户会自行探索）"
+    },
+    {
+      "decisionId": "DEC-005",
+      "target": "SCR-001",
+      "decision": "禁用/锁定态必须附引导——不在本屏出现，但纳入组件库规则",
+      "disposition": "rejected",
+      "basis": [
+        { "type": "pattern", "ref": "antpixelpuzzle/PAT-008" },
+        { "type": "research-note", "ref": "research/patterns.md#教学投入与禁用态引导的不对等（反例）" }
+      ],
+      "rationale": "研究反例显示 LOCKED 无引导为缺陷；本 Screen 无锁定态，规则转入组件库（后续 LOCKED 组件必须带解锁提示）"
+    }
+  ]
+}

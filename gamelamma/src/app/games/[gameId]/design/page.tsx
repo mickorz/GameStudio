@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
-import PaletteCard from "@/components/PaletteCard";
-import { getGame, getDesignDoc, listPatterns } from "@/lib/queries";
+import DesignGallery, { type PatternItem } from "@/components/DesignGallery";
+import { getGame, getDesignDoc, listPatterns, listScreens } from "@/lib/queries";
 import type { PaletteEntry } from "@/lib/types";
-import type { PatternRow } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
-// 设计规范页（P1 T11，清单 B7）：色板可复制 + design.md 原文
+// 设计规范页（对齐 appllama elements 画廊形态）：
+// 筛选 chip（sticky）→ 调色板媒体卡（大色块复制）/ 设计模式卡（截图驱动 + 详情弹层）
+// design.md 原文折叠为文档补充
+
 export default async function DesignPage({
   params,
 }: {
@@ -19,127 +21,70 @@ export default async function DesignPage({
   if (!game) notFound();
   const design = getDesignDoc(gameId);
   const palette: PaletteEntry[] = design?.palette_json ? JSON.parse(design.palette_json) : [];
+  const patternRows = listPatterns(gameId);
+  const screens = listScreens(gameId);
+  const screenNameById = Object.fromEntries(screens.map((s) => [s.screen_id, s.name]));
+  const imgByScreen = Object.fromEntries(screens.map((s) => [s.screen_id, s.image_path]));
+
+  const patterns: PatternItem[] = patternRows.map((r) => {
+    let ev: { screens?: string[] } = {};
+    try {
+      ev = r.evidence_json ? JSON.parse(r.evidence_json) : {};
+    } catch {}
+    const firstScreen = ev.screens?.[0];
+    return {
+      patternId: r.pattern_id,
+      name: r.name,
+      observation: r.observation,
+      interpretation: r.interpretation,
+      confidence: r.observation_confidence,
+      tags: r.tags_json ? JSON.parse(r.tags_json) : [],
+      evidenceScreens: ev.screens ?? [],
+      coverImagePath: firstScreen ? imgByScreen[firstScreen] ?? null : null,
+      coverScreenName: firstScreen ?? null,
+    };
+  });
 
   return (
-    <div className="container-page py-8">
-      {/* 面包屑 */}
-      <div className="mb-4 flex items-center gap-2 text-xs text-label-tertiary">
+    <div className="container-page pb-16 pt-8">
+      {/* 面包屑（chevron 分隔） */}
+      <div className="mb-7 flex items-center gap-1.5 text-xs text-label-tertiary">
         <Link href="/" className="hover:text-label-secondary">
           游戏库
         </Link>
-        <span>/</span>
+        <span aria-hidden>›</span>
         <Link href={`/games/${gameId}`} className="hover:text-label-secondary">
           {game.title}
         </Link>
-        <span>/</span>
+        <span aria-hidden>›</span>
         <span>设计规范</span>
       </div>
 
-      <h1 className="text-xl font-bold text-label-primary md:text-2xl">
-        {game.title} · 设计规范
+      {/* Hero（对齐 appllama elements 页：大 H1 + 两行约束副标题） */}
+      <h1 className="max-w-3xl text-[clamp(34px,4.5vw,52px)] font-bold leading-[1.05] tracking-[-0.02em] text-label-primary">
+        {game.title} 的设计语言
       </h1>
-      <p className="mt-1 text-xs text-label-tertiary">
-        从采集截图与 DOM 证据提炼；色值来源 design.md 调色板表格
+      <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed text-label-secondary">
+        从实机采集截图提炼的调色板与可复用设计模式。点击色卡复制
+        HEX，点击模式卡查看观察与解读全文。
       </p>
 
-      {/* 色板区（点击复制 HEX） */}
-      {palette.length > 0 && (
-        <section className="mt-6">
-          <h2 className="mb-3 text-sm font-semibold text-label-secondary">
-            调色板 <span className="text-xs font-normal text-label-tertiary">（{palette.length} 色，点击色卡复制 HEX）</span>
-          </h2>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {palette.map((p, i) => (
-              <PaletteCard key={`${p.hex}-${i}`} purpose={p.purpose} hex={p.hex} scenes={p.scenes} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* 画廊（筛选 chip + 媒体卡） */}
+      <div className="mt-8">
+        <DesignGallery palette={palette} patterns={patterns} screenNameById={screenNameById} gameTitle={game.title} />
+      </div>
 
-      {/* 设计模式区（4.1-D：24 条结构化 Pattern 的 Web 展示） */}
-      {(() => {
-        const patterns = listPatterns(gameId);
-        if (patterns.length === 0) return null;
-        const confidenceStyle = (c: string) =>
-          c === "high"
-            ? "bg-emerald-100 text-emerald-700"
-            : c === "medium"
-              ? "bg-amber-100 text-amber-700"
-              : "bg-slate-100 text-slate-600";
-        return (
-          <section className="mt-10">
-            <h2 className="mb-3 text-sm font-semibold text-label-secondary">
-              设计模式 <span className="text-xs font-normal text-label-tertiary">（{patterns.length} 条，来自 patterns.json；观察可信度逐条透出）</span>
-            </h2>
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              {patterns.map((p: PatternRow) => {
-                const evidence = p.evidence_json ? JSON.parse(p.evidence_json) : null;
-                const tags: string[] = p.tags_json ? JSON.parse(p.tags_json) : [];
-                return (
-                  <article
-                    key={p.pattern_id}
-                    className="rounded-xl border border-divider bg-surface p-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-label-primary">
-                        {p.pattern_id} · {p.name}
-                      </h3>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${confidenceStyle(p.observation_confidence)}`}
-                        title="观察可信度：仅表达观察事实可信度，不代表跨游戏泛化已验证"
-                      >
-                        观察可信度 {p.observation_confidence}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-label-secondary">
-                      <span className="font-medium text-label-primary">观察：</span>
-                      {p.observation}
-                    </p>
-                    {p.interpretation && (
-                      <p className="mt-1 text-xs leading-relaxed text-label-tertiary">
-                        <span className="font-medium">解读：</span>
-                        {p.interpretation}
-                      </p>
-                    )}
-                    <div className="mt-2 flex flex-wrap items-center gap-1 text-[11px] text-label-tertiary">
-                      {evidence?.screens?.map((s: string) => (
-                        <Link
-                          key={s}
-                          href={`/games/${gameId}/screens/${s}`}
-                          className="rounded bg-slate-100 px-1.5 py-0.5 hover:text-label-secondary"
-                        >
-                          {s}
-                        </Link>
-                      ))}
-                      {tags.map((t) => (
-                        <span key={t} className="rounded bg-slate-100 px-1.5 py-0.5">
-                          #{t}
-                        </span>
-                      ))}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })()}
-
-      {/* design.md 原文 */}
+      {/* design.md 原文（折叠，文档补充） */}
       {design?.doc_md && (
-        <section className="mt-10">
-          <h2 className="mb-3 text-sm font-semibold text-label-secondary">设计分析全文</h2>
+        <details className="mt-12 rounded-[1.25rem] border border-sep bg-ink-soft">
+          <summary className="cursor-pointer list-none px-5 py-3.5 text-sm font-semibold text-label-secondary [&::-webkit-details-marker]:hidden">
+            完整设计分析文档（design.md 原文）
+          </summary>
           <article
-            className="max-w-none text-sm leading-relaxed text-label-secondary [&_h2]:mt-6 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-label-primary [&_h3]:mt-4 [&_h3]:font-semibold [&_h3]:text-label-primary [&_li]:mt-1 [&_p]:my-2 [&_strong]:text-label-primary [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-divider [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-divider [&_th]:px-2 [&_th]:py-1"
+            className="max-w-none border-t border-sep px-5 py-4 text-sm leading-relaxed text-label-secondary [&_h2]:mt-5 [&_h2]:text-base [&_h2]:font-semibold [&_h2]:text-label-primary [&_li]:mt-1 [&_p]:my-2 [&_strong]:text-label-primary [&_td]:border [&_td]:border-sep [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-sep [&_th]:px-2 [&_th]:py-1"
             dangerouslySetInnerHTML={{ __html: marked.parse(design.doc_md) as string }}
           />
-        </section>
-      )}
-
-      {!design && (
-        <div className="mt-10 py-12 text-center text-sm text-label-tertiary">
-          该资料包没有 design.md 设计分析文件。
-        </div>
+        </details>
       )}
     </div>
   );

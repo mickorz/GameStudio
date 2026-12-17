@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "bg": "#0B1220",
+    "primary": "#22D3EE",
+    "accentMagenta": "#F472B6",
+    "accentAmber": "#FBBF24",
+    "panel": "rgba(255,255,255,0.06)",
+    "panelStroke": "rgba(34,211,238,0.12)",
+    "textPrimary": "#E2E8F0",
+    "textDim": "#64748B",
+    "textOnPrimary": "#06202A"
+  },
+  "radius": { "card": "16px", "button": "999px", "input": "8px" },
+  "spacing": { "cardPad": "20px", "gap": "12px" },
+  "motion": { "enter": "240ms cubic-bezier(0.16, 1, 0.3, 1)", "fade": "240ms ease-out", "ringBreath": "1600ms ease-in-out infinite" },
+  "typography": { "stack": "system-ui, sans-serif", "mono": "ui-monospace, monospace" }
+}

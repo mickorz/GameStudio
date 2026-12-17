@@ -17,6 +17,7 @@ const RESEARCH_ROOT = path.resolve(PKG_DIR, "../../game-research");
 
 let client;
 let available = new Set(); // 运行时可用包集合（并行会话可能临时增删）
+let skippedChecks = 0; // 显式记录因资料包不可用而跳过的数据态检查（区别于真实执行）
 
 before(async () => {
   const transport = new StdioClientTransport({
@@ -33,6 +34,7 @@ before(async () => {
 
 after(async () => {
   if (client) await client.close();
+  console.log(`[skip-report] 数据态检查跳过 ${skippedChecks} 项（资料包不可用；结构性检查全部真实执行）`);
 });
 
 async function call(name, args) {
@@ -99,7 +101,7 @@ test("list_games：envelope + 证据状态透出 + 过滤排序", async () => {
 });
 
 test("get_game（antpixelpuzzle 基线）：计数与证据状态", async () => {
-  if (!available.has("antpixelpuzzle")) return;
+  if (!available.has("antpixelpuzzle")) { skippedChecks++; return; }
   const r = textOf(await call("get_game", { gameId: "antpixelpuzzle" }));
   assert.equal(r.data.counts.screens, 4);
   assert.equal(r.data.counts.patterns, 8);
@@ -119,7 +121,7 @@ test("get_game：不存在的 gameId 返回可执行错误", async () => {
 // ---------- 界面研究 ----------
 
 test("list_game_screens（antpixelpuzzle）：journey 顺序 + 分页", async () => {
-  if (!available.has("antpixelpuzzle")) return;
+  if (!available.has("antpixelpuzzle")) { skippedChecks++; return; }
   const r = textOf(await call("list_game_screens", { gameId: "antpixelpuzzle", limit: 2 }));
   assert.equal(r.total, 4);
   assert.equal(r.items.length, 2);
@@ -138,7 +140,7 @@ test("search_screens：响应结构与命中", async () => {
 });
 
 test("get_screen（antpixelpuzzle/SCR-001）：全量数据 + relatedScreens 可解释推荐", async () => {
-  if (!available.has("antpixelpuzzle")) return;
+  if (!available.has("antpixelpuzzle")) { skippedChecks++; return; }
   const r = textOf(await call("get_screen", { screenRef: "antpixelpuzzle/SCR-001" }));
   assert.equal(r.ref, "antpixelpuzzle/SCR-001");
   assert.ok((r.data.elements ?? []).length > 0);
@@ -150,7 +152,7 @@ test("get_screen（antpixelpuzzle/SCR-001）：全量数据 + relatedScreens 可
 });
 
 test("get_screen_asset：真实 Image Content（base64 PNG）", async () => {
-  if (!available.has("antpixelpuzzle")) return;
+  if (!available.has("antpixelpuzzle")) { skippedChecks++; return; }
   const r = await call("get_screen_asset", { assetRef: "antpixelpuzzle/SCR-002/screenshot" });
   const image = r.content.find((c) => c.type === "image");
   assert.ok(image, "应返回 image content");
@@ -190,7 +192,7 @@ test("list_flows：结构 + flowType 过滤透传 + 跨游戏分组", async () =
 });
 
 test("get_flow_games：按类型聚合（结构 + plop settings 锚点）", async () => {
-  if (!available.has("plop-toys")) return;
+  if (!available.has("plop-toys")) { skippedChecks++; return; }
   const r = textOf(await call("get_flow_games", { flowType: "settings" }));
   assert.ok(r.items.some((i) => i.gameId === "plop-toys"));
   for (const i of r.items) {
@@ -213,7 +215,7 @@ test("list_ui_elements：taxonomy 内部一致性（totalElements = types 求和
 test("get_element_screens：family 查询返回完整 elementRef", async () => {
   const all = textOf(await call("list_ui_elements", {}));
   const fam = all.families[0]?.family;
-  if (!fam) return;
+  if (!fam) { skippedChecks++; return; }
   const r = textOf(await call("get_element_screens", { family: fam }));
   for (const i of r.items) {
     for (const m of i.matchedElements) {
@@ -235,7 +237,7 @@ test("list_patterns：envelope + 置信度过滤透传", async () => {
 });
 
 test("get_pattern：正反案例配对（unlock-guidance）+ P1-1 语义", async () => {
-  if (!available.has("antpixelpuzzle")) return;
+  if (!available.has("antpixelpuzzle")) { skippedChecks++; return; }
   const r = textOf(await call("get_pattern", { patternRef: "antpixelpuzzle/PAT-008" }));
   assert.ok(r.data.observation.includes("LOCKED"));
   assert.equal(r.crossGameSupport, null);
