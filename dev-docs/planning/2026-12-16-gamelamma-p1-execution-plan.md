@@ -123,6 +123,7 @@ flowchart TD
 ## 六、提交策略与进度记录
 
 - 顺序 T11 → T9 → T10，每任务一个 commit（`feat(gamelamma): T9 元素标注叠层…`），完成即 push
+- **每阶段提交前必跑样式对齐检查**：`node --experimental-strip-types scripts/style-align-check.mts`（2026-12-16 评审要求新增；基线自 appllama 归档反解冻结，MISS 项须修复或在脚本 WAIVERS 登记豁免理由）
 - 进度同步更新 `dev-docs/progress/执行进度.md`（P1 状态行 + 任务行）
 - P1 全部完成：打 tag `gamelamma-p1`，成稿 `dev-docs/progress-result/P1-执行报告.md`
 - 方案级变更回填设计文档
