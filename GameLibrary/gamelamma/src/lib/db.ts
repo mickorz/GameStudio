@@ -22,12 +22,17 @@ export function initDb(): Database.Database {
   db.pragma("journal_mode = WAL");
   const current = db.pragma("user_version", { simple: true }) as number;
   if (current !== SCHEMA_VERSION) {
-    if (current > 0) {
+    // 版本不符（含旧库 user_version=0）：旧投影库自动清表重建，重新 ingest 即可
+    const hasTables =
+      (db
+        .prepare("SELECT COUNT(*) c FROM sqlite_master WHERE type='table' AND name='games'")
+        .get() as { c: number }).c > 0;
+    if (hasTables) {
       console.log(
-        `[db] schema 版本 ${current} → ${SCHEMA_VERSION}，旧投影库自动重建（重新 ingest 即可）`
+        `[db] schema 版本 ${current || "(旧库)"} → ${SCHEMA_VERSION}，旧投影库自动重建（重新 ingest 即可）`
       );
-      db.exec(KNOWN_TABLES.map((t) => `DROP TABLE IF EXISTS ${t}`).join("; "));
     }
+    db.exec(KNOWN_TABLES.map((t) => `DROP TABLE IF EXISTS ${t}`).join("; "));
     db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
     db.pragma(`user_version = ${SCHEMA_VERSION}`);
   }

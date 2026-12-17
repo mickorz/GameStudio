@@ -1,19 +1,24 @@
 import Link from "next/link";
-import { elementTypeStats, listElementsByType } from "@/lib/queries";
+import { elementTypeStats, elementFamilyStats, listElementsByType, listElementsByFamily } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "设计模式 - GameLamma" };
 
-// 元素族浏览（P2 T12c，清单 C3）：elements 按 type 分组聚合
+// 元素族浏览（P2 T12c，清单 C3）：elements 按 type 分组聚合；4.1-D 增 family/layer 视图
 export default async function ElementsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<{ type?: string; family?: string }>;
 }) {
-  const { type: typeFilter } = await searchParams;
+  const { type: typeFilter, family: familyFilter } = await searchParams;
   const stats = elementTypeStats();
-  // 有筛选时展示族成员列表，否则展示类型卡
-  const members = typeFilter ? listElementsByType(typeFilter) : null;
+  const familyStats = elementFamilyStats();
+  // family 筛选优先，其次 type 筛选；均无时展示类型卡
+  const members = familyFilter
+    ? listElementsByFamily(familyFilter)
+    : typeFilter
+      ? listElementsByType(typeFilter)
+      : null;
 
   return (
     <div className="container-page py-8">
@@ -27,8 +32,26 @@ export default async function ElementsPage({
 
       <h1 className="text-xl font-bold text-label-primary md:text-2xl">UI 元素族</h1>
       <p className="mt-1 text-xs text-label-tertiary">
-        全站 {stats.reduce((a, s) => a + s.count, 0)} 个元素标注，按类型聚合 · 点击类型查看成员
+        全站 {stats.reduce((a, s) => a + s.count, 0)} 个元素标注 · 按类型聚合 · 点击类型查看成员
       </p>
+
+      {/* 组件家族聚合（M3 family，4.1-D）：跨游戏计数条 */}
+      <div className="mt-4 flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] text-label-tertiary">组件家族（跨游戏）：</span>
+        {familyStats.map((f) => (
+          <Link
+            key={f.family}
+            href={`/elements?family=${encodeURIComponent(f.family)}`}
+            className={`rounded-full px-2 py-0.5 text-[11px] transition-colors ${
+              familyFilter === f.family
+                ? "bg-label-primary text-ink"
+                : "bg-ink-soft text-label-secondary hover:text-label-primary"
+            }`}
+          >
+            {f.family} · {f.count}
+          </Link>
+        ))}
+      </div>
 
       {!typeFilter ? (
         /* 类型卡网格 */
@@ -56,9 +79,9 @@ export default async function ElementsPage({
               ← 返回全部类型
             </Link>
             <span className="rounded-full bg-label-primary px-3 py-1 text-xs font-medium text-ink shadow-filter-active">
-              {typeFilter}
+              {familyFilter ?? typeFilter}
             </span>
-            <span className="text-xs text-label-tertiary">{members?.length ?? 0} 个成员</span>
+            <span className="text-xs text-label-tertiary">{familyFilter ? "家族" : "类型"} · {members?.length ?? 0} 个成员</span>
           </div>
 
           <div className="mt-4 overflow-x-auto rounded-[1.25rem] border border-sep">

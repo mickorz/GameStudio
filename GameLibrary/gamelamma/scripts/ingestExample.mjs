@@ -97,7 +97,7 @@ for (const g of games) {
 
 // 8. 幂等：再跑一遍 ingest，各表计数不变
 const counts = (db, gid) =>
-  ["games", "screens", "elements", "flows", "explorations", "design_docs"]
+  ["games", "screens", "elements", "flows", "explorations", "design_docs", "patterns"]
     .map((t) => db.prepare(`SELECT COUNT(*) c FROM ${t} WHERE game_id=?`).get(gid).c)
     .join(",");
 const before = games.map((g) => counts(db, g.game_id)).join("|");
@@ -109,6 +109,34 @@ const db2 = getDb();
 const games2 = db2.prepare("SELECT game_id FROM games ORDER BY game_id").all();
 const after = games2.map((g) => counts(db2, g.game_id)).join("|");
 check("重复 ingest 幂等（各表计数不变）", before === after, `${before} -> ${after}`);
+
+// 9. Batch 4.1-D v0.3 不变量：patterns / flowType / family+layer / fingerprint
+const PATTERN_COUNT = { antpixelpuzzle: 8, "crispy-squishy-3d": 8, "plop-toys": 8 };
+for (const g of games2) {
+  const gid = g.game_id;
+  const pc = db2.prepare("SELECT COUNT(*) c FROM patterns WHERE game_id=?").get(gid).c;
+  check(
+    `[${gid}] patterns 数 = 迁移基线（8 条）`,
+    pc === PATTERN_COUNT[gid],
+    `DB ${pc} vs 预期 ${PATTERN_COUNT[gid]}`
+  );
+  const ftMissing = db2
+    .prepare("SELECT COUNT(*) c FROM flows WHERE game_id=? AND (flow_type IS NULL OR flow_type='')")
+    .get(gid).c;
+  check(`[${gid}] 全部 flow 有 flowType`, ftMissing === 0, `缺 flowType: ${ftMissing}`);
+  const flMissing = db2
+    .prepare(
+      "SELECT COUNT(*) c FROM elements WHERE game_id=? AND (family IS NULL OR family='' OR layer IS NULL OR layer='')"
+    )
+    .get(gid).c;
+  check(`[${gid}] 全部元素有 family/layer`, flMissing === 0, `缺 family/layer: ${flMissing}`);
+  const fp = db2.prepare("SELECT fingerprint FROM games WHERE game_id=?").get(gid).fingerprint;
+  check(`[${gid}] fingerprint 已记录`, typeof fp === "string" && fp.length === 64);
+}
+const stale = db2
+  .prepare("SELECT COUNT(*) c FROM ingest_status WHERE status != 'ok'")
+  .get().c;
+check("ingest_status 无失效记录（三包全 ok）", stale === 0);
 db2.close();
 
 console.log(failed === 0 ? "\n全部断言通过" : `\n${failed} 项失败`);

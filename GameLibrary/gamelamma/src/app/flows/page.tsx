@@ -34,7 +34,17 @@ export default async function FlowsPage() {
                   </span>
                 )}
               </div>
-              <div className="mt-1 text-xs text-label-tertiary">{f.game_title}</div>
+              <div className="mt-1 flex items-center gap-1.5 text-xs text-label-tertiary">
+                <span>{f.game_title}</span>
+                {f.flow_type && (
+                  <span
+                    className="rounded bg-field px-1.5 py-0.5 font-mono text-[10px] text-label-secondary"
+                    title="M2 标准分类：跨游戏 Flow 聚合按 flowType 查询"
+                  >
+                    {f.flow_type}
+                  </span>
+                )}
+              </div>
               {/* 屏序列链 */}
               <div className="mt-3 flex flex-wrap items-center gap-1 text-[10px] font-mono text-label-secondary">
                 {screens.map((sid, i) => (

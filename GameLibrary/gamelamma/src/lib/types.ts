@@ -92,6 +92,10 @@ export interface GameRow {
   unexplored_json: string | null;
   coverage_json: string | null;
   doc_md: string | null;
+  classification_json: string | null;
+  technology_json: string | null;
+  interaction_json: string | null;
+  fingerprint: string | null;
 }
 
 export interface ScreenRow {
@@ -103,6 +107,7 @@ export interface ScreenRow {
   overlay_of: string | null;
   states_json: string | null;
   flows_json: string | null;
+  sampling_note: string | null;
 }
 
 export interface ElementRow {
@@ -110,21 +115,27 @@ export interface ElementRow {
   screen_id: string;
   element_id: string;
   type: string | null;
+  family: string | null;
+  layer: string | null;
   name: string | null;
   position: string | null;
   bounds_json: string | null;
   style_json: string | null;
   source: string | null;
+  interaction_json: string | null;
+  note: string | null;
 }
 
 export interface FlowRow {
   game_id: string;
   flow_id: string;
   name: string;
+  flow_type: string | null;
   entry: string | null;
   exits_json: string | null;
   screens_json: string | null;
   status: string | null;
+  note: string | null;
 }
 
 export interface ExplorationRow {

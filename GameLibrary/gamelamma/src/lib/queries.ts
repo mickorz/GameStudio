@@ -244,6 +244,26 @@ export function listElementsByType(type: string, limit = 200): ElementListRow[] 
   }
 }
 
+/** 某组件家族（family）的成员列表（M3 跨游戏，4.1-D） */
+export function listElementsByFamily(family: string, limit = 200): ElementListRow[] {
+  const db = getDb();
+  try {
+    return db
+      .prepare(
+        `SELECT e.*, g.title AS game_title, s.name AS screen_name
+         FROM elements e
+         JOIN screens s ON s.game_id = e.game_id AND s.screen_id = e.screen_id
+         JOIN games g ON g.game_id = e.game_id
+         WHERE e.family = ?
+         ORDER BY e.game_id, e.screen_id, e.element_id
+         LIMIT ?`
+      )
+      .all(family, limit) as ElementListRow[];
+  } finally {
+    db.close();
+  }
+}
+
 export interface SearchResult {
   games: { game_id: string; title: string; genre: string | null }[];
   screens: { game_id: string; screen_id: string; name: string; game_title: string }[];
@@ -280,6 +300,73 @@ export function search(q: string): SearchResult {
   }
 }
 
+// ---------- Batch 4.1-D v0.3 查询（patterns / family / flowType） ----------
+
+export interface PatternRow {
+  game_id: string;
+  pattern_id: string;
+  name: string;
+  observation: string;
+  interpretation: string | null;
+  evidence_json: string | null;
+  observation_confidence: string;
+  tags_json: string | null;
+}
+
+/** 某游戏的全部设计模式（observation_confidence 不合并，逐条透出） */
+export function listPatterns(gameId: string): PatternRow[] {
+  const db = getDb();
+  try {
+    return db
+      .prepare("SELECT * FROM patterns WHERE game_id=? ORDER BY pattern_id")
+      .all(gameId) as PatternRow[];
+  } finally {
+    db.close();
+  }
+}
+
+/** 全站 Pattern 计数（Hero/统计用） */
+export function patternCount(): number {
+  const db = getDb();
+  try {
+    return (db.prepare("SELECT COUNT(*) c FROM patterns").get() as { c: number }).c;
+  } finally {
+    db.close();
+  }
+}
+
+/** 元素家族统计（M3 跨游戏聚合） */
+export function elementFamilyStats(): { family: string; count: number; game_count: number }[] {
+  const db = getDb();
+  try {
+    return db
+      .prepare(
+        `SELECT family, COUNT(*) AS count, COUNT(DISTINCT game_id) AS game_count
+         FROM elements WHERE family IS NOT NULL AND family != ''
+         GROUP BY family ORDER BY count DESC`
+      )
+      .all() as { family: string; count: number; game_count: number }[];
+  } finally {
+    db.close();
+  }
+}
+
+/** Flow 标准分类聚合（M2 跨游戏） */
+export function flowTypeStats(): { flow_type: string; count: number; game_count: number }[] {
+  const db = getDb();
+  try {
+    return db
+      .prepare(
+        `SELECT COALESCE(flow_type, '未分类') AS flow_type, COUNT(*) AS count,
+                COUNT(DISTINCT game_id) AS game_count
+         FROM flows GROUP BY flow_type ORDER BY count DESC`
+      )
+      .all() as { flow_type: string; count: number; game_count: number }[];
+  } finally {
+    db.close();
+  }
+}
+
 /** 单屏完整数据（屏 + 元素标注） */
 export function getScreenWithElements(
   gameId: string,
@@ -296,6 +383,8 @@ export function getScreenWithElements(
       .all(gameId, screenId) as {
       element_id: string;
       type: string | null;
+      family: string | null;
+      layer: string | null;
       name: string | null;
       position: string | null;
       bounds_json: string | null;
@@ -305,6 +394,8 @@ export function getScreenWithElements(
     const elements: ScreenElement[] = rows.map((r) => ({
       id: r.element_id,
       type: r.type ?? undefined,
+      family: r.family ?? undefined,
+      layer: r.layer ?? undefined,
       name: r.name ?? undefined,
       position: r.position ?? undefined,
       bounds: r.bounds_json ? JSON.parse(r.bounds_json) : undefined,

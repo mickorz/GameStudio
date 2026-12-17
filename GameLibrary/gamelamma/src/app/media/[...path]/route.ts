@@ -1,23 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
+import { resolveMedia, mediaMime, MediaPathError } from "@gamestudio/game-design-core";
 
 // media 媒体路由：页面地址 /media/<gameId>/screens/img/xxx.png → 资料包卷内真实文件
-// 映射规则：GAME_RESEARCH_ROOT/<path>（资料包只读挂载，零拷贝）
+// Batch 4.1-D：路径安全改用共享解析器 resolveMedia（与 MCP 同源，六层防护：
+// gameId 先行校验 / 段校验 / resolve 前缀 / realpath 文件层 / realpath 资料包目录层 / 扩展名白名单）
 
 const MEDIA_ROOT =
   process.env.GAME_RESEARCH_ROOT ?? path.resolve(process.cwd(), "../../game-research");
-
-const MIME: Record<string, string> = {
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".webp": "image/webp",
-  ".gif": "image/gif",
-  ".svg": "image/svg+xml",
-  ".mp4": "video/mp4",
-  ".webm": "video/webm",
-};
 
 export const dynamic = "force-dynamic";
 
@@ -26,35 +17,35 @@ export async function GET(
   { params }: { params: Promise<{ path: string[] }> }
 ) {
   const { path: segments } = await params;
-
-  // 路径安全：拼出绝对路径后必须仍在 MEDIA_ROOT 内（拒绝 .. 逃逸与越权绝对路径）
-  const resolved = path.resolve(MEDIA_ROOT, segments.join("/"));
-  if (!resolved.startsWith(path.resolve(MEDIA_ROOT) + path.sep)) {
+  // 页面地址约定：<gameId>/screens/<rel...>；gameId 决定访问边界
+  const [gameId, ...rest] = segments;
+  if (!gameId) {
     return NextResponse.json({ error: "非法路径" }, { status: 400 });
   }
 
-  let stat: fs.Stats;
+  let filePath: string;
   try {
-    stat = fs.statSync(resolved);
-  } catch {
-    return NextResponse.json(
-      { error: "文件不存在", path: `/media/${segments.join("/")}` },
-      { status: 404 }
-    );
-  }
-  if (!stat.isFile()) {
-    return NextResponse.json({ error: "不是文件" }, { status: 400 });
+    filePath = resolveMedia(MEDIA_ROOT, gameId, rest);
+  } catch (e) {
+    if (e instanceof MediaPathError) {
+      const notFound = e.message.includes("文件不存在") || e.message.includes("目录不存在");
+      return NextResponse.json(
+        notFound
+          ? { error: "文件不存在", path: `/media/${segments.join("/")}` }
+          : { error: "非法路径" },
+        { status: notFound ? 404 : 400 }
+      );
+    }
+    throw e;
   }
 
-  const mime = MIME[path.extname(resolved).toLowerCase()];
-  if (!mime) {
-    return NextResponse.json({ error: "不支持的文件类型" }, { status: 415 });
-  }
+  const mime = mediaMime(filePath);
+  const stat = fs.statSync(filePath);
 
   // 资料包为只读静态资产，允许浏览器缓存 1 小时
-  return new NextResponse(fs.readFileSync(resolved), {
+  return new NextResponse(fs.readFileSync(filePath), {
     headers: {
-      "Content-Type": mime,
+      "Content-Type": mime ?? "application/octet-stream",
       "Content-Length": String(stat.size),
       "Cache-Control": "public, max-age=3600",
     },
