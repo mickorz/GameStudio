@@ -7,8 +7,17 @@ import { resolveMedia, mediaMime, MediaPathError } from "@gamestudio/game-design
 // Batch 4.1-D：路径安全改用共享解析器 resolveMedia（与 MCP 同源，六层防护：
 // gameId 先行校验 / 段校验 / resolve 前缀 / realpath 文件层 / realpath 资料包目录层 / 扩展名白名单）
 
-const MEDIA_ROOT =
-  process.env.GAME_RESEARCH_ROOT ?? path.resolve(process.cwd(), "../../game-research");
+const MEDIA_ROOT = (() => {
+  if (process.env.GAME_RESEARCH_ROOT) return path.resolve(process.env.GAME_RESEARCH_ROOT);
+  // 向上探测 game-research（standalone server 会 chdir 到 .next/standalone，cwd 相对推算不可靠）
+  let dir = process.cwd();
+  for (let i = 0; i < 6; i++) {
+    const candidate = path.resolve(dir, "game-research");
+    if (fs.existsSync(candidate)) return candidate;
+    dir = path.dirname(dir);
+  }
+  return path.resolve(process.cwd(), "../../game-research");
+})();
 
 export const dynamic = "force-dynamic";
 

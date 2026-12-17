@@ -75,6 +75,11 @@
     "evidence": {
       "screens": [
         "SCR-002"
+      ],
+      "actions": [
+        "ACT-002",
+        "ACT-005",
+        "ACT-006"
       ]
     },
     "observationConfidence": "high",

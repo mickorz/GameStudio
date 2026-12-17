@@ -1,6 +1,6 @@
 ---
 name: game-design-capture
-version: 0.2.0
+version: 0.3.0
 display_name: 游戏设计资料采集
 display_name_en: Game Design Capture
 description: >
@@ -54,7 +54,9 @@ description_en: >-
 ## 输出
 
 `game-research/<game-id>/` 资料包，结构与各文件格式见
-`references/data-standards.md`。完成后必须运行 `scripts/validate.mjs` 校验。
+`references/data-standards.md`。完成后必须运行 `scripts/validate.mjs` 校验（v0.3 起硬校验：manifest 三块结构化元数据、
+  Flow flowType、Element family/layer、design/patterns.json 均为必需——采集时直接产出，
+  不要事后迁移）。
 
 ## 主流程
 

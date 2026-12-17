@@ -10,7 +10,7 @@ import { getDb } from "../src/lib/db.ts";
 
 const scriptDir = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const projectRoot = path.resolve(scriptDir, "..");
-const researchRoot = process.env.GAME_RESEARCH_ROOT ?? path.resolve(projectRoot, "../../game-research");
+const researchRoot = process.env.GAME_RESEARCH_ROOT ?? path.resolve(projectRoot, "../game-research");
 
 // 0. 重新导入，保证被测库是最新的
 execFileSync(process.execPath, ["--experimental-strip-types", path.join(scriptDir, "ingest.mts")], {

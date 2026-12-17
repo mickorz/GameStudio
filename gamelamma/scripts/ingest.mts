@@ -5,7 +5,7 @@
 // 幂等：单包事务内先 DELETE 再 INSERT；fingerprint 随包记录，供增量检测。
 //
 // 用法：node --experimental-strip-types scripts/ingest.mts [--dry-run] [--root <path>]
-//   资料包根目录优先级：--root > GAME_RESEARCH_ROOT > 默认 ../../game-research（相对本工程）
+//   资料包根目录优先级：--root > GAME_RESEARCH_ROOT > 默认 ../game-research（相对本工程）
 
 import fs from "node:fs";
 import path from "node:path";
@@ -24,7 +24,7 @@ const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const rootIdx = args.indexOf("--root");
 const scriptDir = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const defaultRoot = path.resolve(scriptDir, "../../../game-research");
+const defaultRoot = path.resolve(scriptDir, "../../game-research");
 const envRoot = process.env.GAME_RESEARCH_ROOT;
 const researchRoot = path.resolve(
   rootIdx >= 0 ? args[rootIdx + 1] : envRoot || defaultRoot

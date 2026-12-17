@@ -33,6 +33,11 @@
       "elements": [
         "SCR-001/ELM-006",
         "SCR-001/ELM-007"
+      ],
+      "actions": [
+        "ACT-005",
+        "ACT-006",
+        "ACT-007"
       ]
     },
     "observationConfidence": "high",
@@ -94,6 +99,9 @@
       "elements": [
         "SCR-001/ELM-004",
         "SCR-001/ELM-008"
+      ],
+      "actions": [
+        "ACT-003"
       ]
     },
     "observationConfidence": "high",
@@ -164,6 +172,11 @@
       "elements": [
         "SCR-001/ELM-006",
         "SCR-001/ELM-007"
+      ],
+      "actions": [
+        "ACT-008",
+        "ACT-009",
+        "ACT-015"
       ]
     },
     "observationConfidence": "high",

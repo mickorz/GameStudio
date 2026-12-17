@@ -12,7 +12,9 @@
 // 且 fromScreen/resultScreen 与 transition 所属 Screen/target 一致。
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import Ajv from "ajv";
 import { FLOW_TYPES, ELEMENT_LAYERS, RENDERERS, CAPTURE_MODES } from "../taxonomy/index.ts";
 import { resolveContainedPath } from "../media/index.ts";
 
@@ -32,10 +34,88 @@ const REQUIRED_FILES = [
 
 const PNG_MAGIC = "89504e47";
 
+// ---------- E2：JSON Schema 硬校验（正式注册路径） ----------
+// 手写结构/交叉校验之外，资料包数据还须通过冻结 JSON Schema（schemas/）。
+// schema 契约只读不变，ajv 实例进程级缓存一次编译；资料包数据仍每次实时读盘。
+
+interface SchemaCheck {
+  name: string;
+  validate: (data: unknown) => boolean;
+  errorText: () => string;
+}
+
+let schemaChecks: SchemaCheck[] | null = null;
+
+function getSchemaChecks(): SchemaCheck[] {
+  if (schemaChecks) return schemaChecks;
+  const schemasDir = join(dirname(fileURLToPath(import.meta.url)), "../schemas");
+  const ajv = new Ajv({ strict: false, allErrors: true });
+  const byId: Record<string, object> = {};
+  for (const f of readdirSync(schemasDir).filter((x) => x.endsWith(".schema.json"))) {
+    const schema = JSON.parse(readFileSync(join(schemasDir, f), "utf8"));
+    byId[schema.$id] = schema;
+  }
+  for (const s of Object.values(byId)) ajv.addSchema(s);
+  const base = "https://gamestudio.dev/game-design-core/schemas/";
+  const plan: [string, string][] = [
+    ["manifest.schema.json", ""],
+    ["screen.schema.json", "#/definitions/screen"],
+    ["flow.schema.json", ""],
+    ["exploration.schema.json", ""],
+    ["pattern.schema.json", ""],
+    ["action.schema.json", ""],
+  ];
+  schemaChecks = plan.map(([file, refPath], i) => {
+    const validate = ajv.compile({ $id: `core-schema-check-${i}`, $ref: `${base}${file}${refPath}` });
+    return {
+      name: file.replace(".schema.json", ""),
+      validate: (d: unknown) => validate(d),
+      errorText: () =>
+        (validate.errors ?? [])
+          .slice(0, 5)
+          .map((e) => `${e.instancePath || "/"} ${e.message ?? ""}`)
+          .join("; "),
+    };
+  });
+  return schemaChecks;
+}
+
+/** 对已解析的包数据执行 Schema 校验；返回错误清单（空数组 = 通过）。文件缺失时跳过（缺失本身由结构校验报错） */
+function runSchemaValidation(data: {
+  manifest?: unknown;
+  screens?: unknown[];
+  flows?: unknown[];
+  exploration?: unknown;
+  patterns?: unknown[];
+  actions?: unknown[] | null;
+}): string[] {
+  const errs: string[] = [];
+  const rowsFor: Record<string, unknown[]> = {
+    manifest: data.manifest !== undefined ? [data.manifest] : [],
+    screen: data.screens ?? [],
+    flow: data.flows ?? [],
+    exploration: data.exploration !== undefined ? [data.exploration] : [],
+    pattern: data.patterns ?? [],
+    action: data.actions ?? [],
+  };
+  for (const check of getSchemaChecks()) {
+    const rows = rowsFor[check.name] ?? [];
+    for (const [i, row] of rows.entries()) {
+      if (row === undefined || row === null) continue;
+      if (!check.validate(row)) {
+        errs.push(`[schema:${check.name}] 第 ${i + 1} 项未通过: ${check.errorText()}`);
+      }
+    }
+  }
+  return errs;
+}
+
 export function validateGamePackage(pkgDir: string) {
   const errors: string[] = [];
   const warnings: string[] = [];
   const stats = { screens: 0, flows: 0, elements: 0, explorationEntries: 0, actions: 0, patterns: 0 };
+  // 已解析对象收集器（供 E2 Schema 硬校验复用，避免重复读盘）
+  const parsedData: { manifest?: unknown; screens?: unknown[]; flows?: unknown[]; exploration?: unknown; patterns?: unknown[]; actions?: unknown[] } = {};
 
   if (!existsSync(pkgDir) || !statSync(pkgDir).isDirectory()) {
     return { ok: false, errors: [`目录不存在: ${pkgDir}`], warnings, stats };
@@ -53,6 +133,7 @@ export function validateGamePackage(pkgDir: string) {
   if (existsSync(manifestPath)) {
     try {
       manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+      parsedData.manifest = manifest;
       if (typeof manifest.gameId !== "string") {
         errors.push("manifest 缺 gameId");
       } else if (manifest.gameId !== basename(resolve(pkgDir))) {
@@ -132,6 +213,7 @@ export function validateGamePackage(pkgDir: string) {
         errors.push("screens.json 不能为空数组（至少采集一个 Screen）");
       } else {
         screens = parsed;
+        parsedData.screens = screens;
       }
     } catch (e) {
       errors.push(`screens.json 解析失败: ${e instanceof Error ? e.message : String(e)}`);
@@ -186,6 +268,7 @@ export function validateGamePackage(pkgDir: string) {
     }
     if (actIndex.size === 0) errors.push("actions.jsonl 至少需要一条操作记录");
     stats.actions = actIndex.size;
+    parsedData.actions = [...actIndex.values()];
   } else {
     errors.push("缺少 evidence/actions.jsonl");
   }
@@ -201,6 +284,7 @@ export function validateGamePackage(pkgDir: string) {
         errors.push("flows.json 顶层必须是数组");
       } else {
         flows.push(...parsed);
+        parsedData.flows = flows;
       }
     } catch (e) {
       errors.push(`flows.json 解析失败: ${e instanceof Error ? e.message : String(e)}`);
@@ -238,6 +322,7 @@ export function validateGamePackage(pkgDir: string) {
   if (existsSync(explorationPath)) {
     try {
       const ex = JSON.parse(readFileSync(explorationPath, "utf8"));
+      parsedData.exploration = ex;
       if (typeof ex.entryScreen !== "string") errors.push("exploration.json 缺 entryScreen");
       if (!Array.isArray(ex.entries)) errors.push("exploration.json 缺 entries 数组");
       const validStatus = ["pending", "explored", "blocked", "skipped", "failed"];
@@ -463,6 +548,7 @@ export function validateGamePackage(pkgDir: string) {
   if (existsSync(patternsPath)) {
     try {
       const patterns = JSON.parse(readFileSync(patternsPath, "utf8"));
+      parsedData.patterns = patterns;
       if (!Array.isArray(patterns)) {
         errors.push("patterns.json 顶层必须是数组");
       } else {
@@ -519,6 +605,9 @@ export function validateGamePackage(pkgDir: string) {
       errors.push(`patterns.json 解析失败: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
+
+  // E2：冻结 JSON Schema 硬校验（正式注册路径；与手写结构/交叉校验互补）
+  errors.push(...runSchemaValidation(parsedData));
 
   stats.screens = ids.size;
   return { ok: errors.length === 0, errors, warnings, stats };

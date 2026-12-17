@@ -11,7 +11,7 @@
     },
     "projectId": { "$ref": "./common.schema.json#/definitions/gameId" },
     "topic": { "type": "string", "minLength": 1 },
-    "createdAt": { "type": "string", "format": "date" },
+    "createdAt": { "type": "string" },
     "accessMethod": {
       "$ref": "./common.schema.json#/definitions/accessMethod",
       "description": "mcp / direct-file：访问方式不同，证据质量相同（R4）"

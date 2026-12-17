@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+gamelamma/data
+gamelamma/.dockerignore
+**/*.log
+.git
+GameLibrary
+game-research
+docs
+dev-docs
+dev-examples
+thirdparties
+.agents
+.pi
+packages/game-design-mcp
+packages/game-design-core/node_modules

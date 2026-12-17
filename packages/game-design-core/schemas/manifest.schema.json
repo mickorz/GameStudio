@@ -7,7 +7,7 @@
   "properties": {
     "gameId": { "$ref": "./common.schema.json#/definitions/gameId" },
     "source": { "type": "string" },
-    "capturedAt": { "type": "string", "format": "date" },
+    "capturedAt": { "type": "string" },
     "tool": { "const": "ego-browser" },
     "environment": {
       "type": "object",

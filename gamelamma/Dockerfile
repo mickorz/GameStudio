@@ -1,18 +1,22 @@
 # GameLamma 生产镜像：多阶段构建（deps → build → runner）
 # 基镜像用 node:22-slim（glibc，better-sqlite3 有 prebuilt；不用 alpine 规避 musl 源码编译）
+# 构建上下文 = 仓库根（docker-compose.yml 指定），因为依赖 @gamestudio/game-design-core（file:../packages）
 
 # ---------- deps：安装依赖 ----------
 FROM node:22-slim AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY gamelamma/package.json gamelamma/package-lock.json ./
+# file:../packages 依赖目标（npm ci 的 symlink 指向 /packages/game-design-core）
+COPY packages/game-design-core /packages/game-design-core
 RUN npm ci
 
 # ---------- build：构建 Next.js standalone ----------
 FROM node:22-slim AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-# 构建期不需要数据库，媒体路由/页面都是运行时读库
+# symlink 目标必须在 build 阶段存在（webpack 转译读取 TS 源码）
+COPY packages/game-design-core /packages/game-design-core
+COPY gamelamma/ .
 RUN npm run build
 
 # ---------- runner：最小运行时 ----------
@@ -34,16 +38,18 @@ COPY --from=build /app/.next/static ./.next/static
 # ingest 脚本与 schema（entrypoint 启动时导库）
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/schema.sql ./schema.sql
-# ingest 依赖 better-sqlite3 与 src/lib/db.ts、types.ts
+# ingest/media 依赖：better-sqlite3（原生）、@gamestudio 共享包（含 ajv）与其 symlink 目标
 COPY --from=build /app/src/lib ./src/lib
-# better-sqlite3 原生模块（standalone 的 node_modules 可能不含原生模块，从 deps 复制）
 COPY --from=deps /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
+COPY --from=deps /app/node_modules/ajv ./node_modules/ajv
+COPY --from=deps /app/node_modules/@gamestudio ./node_modules/@gamestudio
+COPY --from=deps /packages /packages
 
 # 数据目录
 RUN mkdir -p /data/db && chown -R lamma:nodejs /data /app
 USER lamma
 
-COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY --chmod=755 gamelamma/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 EXPOSE 3000
 ENTRYPOINT ["docker-entrypoint.sh"]

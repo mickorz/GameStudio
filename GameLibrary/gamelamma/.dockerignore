@@ -1,8 +1,0 @@
-node_modules
-.next
-data
-*.log
-.gitignore
-Dockerfile
-docker-compose.yml
-.dockerignore

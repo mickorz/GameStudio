@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { validateGamePackage } from "../validator/index.ts";
+import { discoverPackages } from "../repository/index.ts";
 
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "../../..");
 const RESEARCH_ROOT = path.join(REPO_ROOT, "game-research");
@@ -181,6 +182,30 @@ test("损坏包反例：契约违反进 errors，v0.3 字段缺失进 warnings",
     assert.ok(r.errors.some((e) => e.includes("格式应为 SCR-NNN/ELM-NNN")), "裸 ELM id 证据应报错");
     // v0.3 迁移收紧后：family/layer 缺失为硬失败
     assert.ok(r.errors.some((e) => e.includes("缺 family 或 layer 非法")), "缺 family/layer 应报错");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("E2：仅 Schema 可抓的违规也被正式注册路径拒绝（manifest 未知字段）", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-schema-"));
+  try {
+    const dir = buildGoodPackage(root);
+    // 手写结构校验不检查未知字段；冻结 Schema additionalProperties:false 会拒
+    const mPath = path.join(dir, "manifest.json");
+    const m = JSON.parse(fs.readFileSync(mPath, "utf8"));
+    m.customLegacyField = 123;
+    fs.writeFileSync(mPath, JSON.stringify(m, null, 2));
+
+    const r = validateGamePackage(dir);
+    assert.equal(r.ok, false, "Schema 违规应硬失败");
+    assert.ok(r.errors.some((e) => e.includes("[schema:manifest]")), `应含 schema 错误: ${r.errors.join(" | ")}`);
+
+    // 正式注册路径（discoverPackages）同样拒绝
+    const { packages, skipped } = discoverPackages(root);
+    assert.deepEqual(packages, []);
+    assert.equal(skipped.length, 1);
+    assert.ok(skipped[0].reasons.some((x) => x.includes("[schema:manifest]")));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

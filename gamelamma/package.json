@@ -16,7 +16,7 @@
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@gamestudio/game-design-core": "file:../../packages/game-design-core"
+    "@gamestudio/game-design-core": "file:../packages/game-design-core"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.12",

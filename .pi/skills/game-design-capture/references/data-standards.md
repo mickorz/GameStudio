@@ -18,7 +18,8 @@ game-research/<game-id>/
 │   ├── flows.json         机器可读流程
 │   └── flows.md           交互流程（人读版，含状态转换图）
 ├── design/
-│   └── design.md          设计规范与模式总结
+│   ├── design.md          设计规范与模式总结（人读版）
+│   └── patterns.json      设计模式（v0.3 必需，机器可读，见下节）
 └── evidence/
     ├── actions.jsonl      操作事件记录（JSONL）
     ├── shots/             辅助证据截图（转换验证、状态确认；不进 screens 索引）
@@ -50,7 +51,22 @@ screens.json 引用，validate 会检查孤立图片）；验证过程的辅助�
 `environment` 记录采集时的 viewport 与 DPR（截图规范见 capture-profile.md）。
 `tool` 固定为 `ego-browser`。
 `interactionMode`：dom / canvas / hybrid——决定校验时是否要求 evidence/snapshots/
-（dom 与 hybrid 至少一个 .txt 观测记录，canvas 可省略）。
+（dom 与 hybrid 至少一个 .txt 观测记录，canvas 可省略）。**v0.3 必需保留**（采集观测模式，
+与 inputModes 语义正交，不得省略）。
+
+**v0.3 新增三块结构化元数据（必需，缺失会被 validator 硬拒）**：
+
+```json
+{
+  "classification": { "genre": ["casual"], "gameplay": ["squishy-interaction"] },
+  "technology": { "engine": "unknown", "renderers": ["dom", "canvas2d"], "platform": ["web"] },
+  "interaction": { "inputModes": ["pointer-click", "pointer-drag"] }
+}
+```
+
+- `genre` / `gameplay` / `inputModes` 均为数组（开放枚举，游戏可同时具备多特征）
+- `engine`："unknown" 合法——禁止从 Canvas 推断引擎
+- `renderers` 闭枚举：dom / canvas2d / webgl（呈现技术，与输入无关）
 
 ## exploration.json
 
@@ -142,6 +158,12 @@ exploration-rules.md）。
   有效渲染区域），由 DOM `getBoundingClientRect()` 或截图视觉测量得出；
   视觉测量标 `"source": "visual"`，估算标 `"estimated"`。
 - `interaction`：交互类型（click/drag/hold/key）与目标 Screen。
+- `family`（v0.3 必需）：设计组件家族，推荐词表 primary_action / secondary_action /
+  navigation / hud / floating_toolbar / progress_indicator / world_label / inventory_slot /
+  dialog / stats_panel / tutorial_hint / advertisement / decoration / settings_control /
+  game_board（场景/canvas 主体）；开放枚举可扩展。
+- `layer`（v0.3 必需）：渲染层闭枚举 dom_overlay / webgl_scene / canvas2d / hybrid。
+- `note`：标注备注（采集期观察说明）。
 
 ## Flow 格式（flows.json 数组元素）
 
@@ -156,7 +178,11 @@ exploration-rules.md）。
 }
 ```
 
+- `flowType`（v0.3 必需）：标准分类，闭枚举 game_entry / core_gameplay_loop /
+  level_selection / tutorial / pause_resume / result / retry / settings / navigation /
+  interaction_feedback / custom（不强行归类时用 custom）。跨游戏聚合按此字段查询。
 - `status`：`verified` / `partially_verified` / `unverified`。
+- `note`：流程备注（未验证边界、例外情况）。
 - 转换细节**只在 screens.json 的 transitions 中维护**（事实源单一），
   flows.json 只描述流程级摘要。
 
@@ -187,6 +213,36 @@ exploration-rules.md）。
 人读视图：flows.md 每个 Flow 一节（名称、进入条件、状态转换图、分支、
 验证状态），screens.md 逐屏笔记（用途、元素、配色、状态变体、采样说明、
 与其他界面的关系）。内容从 JSON 转写，**不得与 JSON 冲突**。
+
+## patterns.json（v0.3 必需，design/ 下）
+
+设计模式机器可读数组，由 design.md「设计模式」节结构化而来（design.md 保留人读版）：
+
+```json
+[
+  {
+    "id": "PAT-001",
+    "name": "颜色即功能",
+    "observation": "观察到的事实描述（与解读分开）",
+    "interpretation": "设计解读（推断，可省略）",
+    "evidence": {
+      "screens": ["SCR-002"],
+      "elements": ["SCR-002/ELM-019"],
+      "actions": ["ACT-005"]
+    },
+    "observationConfidence": "high",
+    "tags": ["color-coding", "core-mechanic"]
+  }
+]
+```
+
+- `id`：`PAT-` 三位序号。
+- `observationConfidence`：high / medium / low——只表达**观察事实可信度**；
+  跨游戏泛化能力由 Research Skill 研究期判定，不得混入此字段。
+- `evidence.elements` 用 screen 作用域局部引用（`SCR-NNN/ELM-NNN`，同一 ELM id
+  可跨 Screen 重号）。
+- 动态行为模式必须补 `evidence.actions`（真实 ACT id）；静态视觉模式 screens 即可。
+- 采集期允许缺省 patterns.json 之后再补吗？**不允许**——validator 已收紧为必需文件。
 
 ## design.md 结构
 
