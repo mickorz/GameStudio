@@ -15,7 +15,7 @@ export default function GameCard({ game }: { game: GameCardData }) {
   return (
     <Link
       href={`/games/${game.gameId}`}
-      className="group block overflow-hidden rounded-lg border border-divider bg-ink-soft transition-colors hover:border-brand/40"
+      className="group block overflow-hidden rounded-[1.25rem] border border-sep bg-ink-soft shadow-catalog-card transition-colors duration-200 ease-spring hover:border-sep-strong hover:bg-surface-raised"
     >
       {/* 封面：首屏截图，统一 16:10 裁切 */}
       <div className="aspect-[16/10] overflow-hidden bg-ink">
@@ -43,17 +43,13 @@ export default function GameCard({ game }: { game: GameCardData }) {
             </span>
           )}
         </div>
-        {game.coverage && (
-          <div className="mt-2 flex gap-3 text-xs text-label-tertiary">
-            <span>{game.coverage.screens} 屏</span>
-            <span>{game.coverage.flows} 流程</span>
-            <span>{game.coverage.elements} 元素标注</span>
-          </div>
-        )}
+        <div className="mt-2 flex gap-3 text-xs text-label-tertiary">
+          <span>{game.coverage?.screens ?? 0} 屏</span>
+          <span>{game.coverage?.flows ?? 0} 流程</span>
+          <span>{game.coverage?.elements ?? 0} 元素标注</span>
+        </div>
         {game.capturedAt && (
-          <div className="mt-1 text-[11px] text-label-tertiary/70">
-            采集于 {game.capturedAt}
-          </div>
+          <div className="mt-1 text-[11px] text-label-tertiary/70">采集于 {game.capturedAt}</div>
         )}
       </div>
     </Link>

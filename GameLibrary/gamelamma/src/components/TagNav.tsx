@@ -22,10 +22,10 @@ export default function TagNav({
           <a
             key={tag.id}
             href={hrefFor(tag)}
-            className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+            className={`rounded-full px-[18px] py-2 text-[14.5px] font-medium transition-[background-color,color,box-shadow] duration-300 ease-spring ${
               active
-                ? "border-brand bg-brand text-brand-ink"
-                : "border-divider bg-ink-soft text-label-secondary hover:border-brand/40 hover:text-label-primary"
+                ? "bg-label-primary text-ink shadow-filter-active"
+                : "bg-ink-soft text-label-secondary hover:text-label-primary"
             }`}
           >
             {tag.label}

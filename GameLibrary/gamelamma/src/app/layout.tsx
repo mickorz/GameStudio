@@ -18,17 +18,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-CN">
       <body className="min-h-screen flex flex-col">
-        <header className="sticky top-0 z-40 border-b border-divider bg-ink/95 backdrop-blur">
-          <div className="container-page flex h-14 items-center gap-6">
-            <Link href="/" className="text-lg font-bold tracking-tight text-brand">
+        <header className="sticky top-0 z-40 border-b border-sep bg-ink/95 backdrop-blur">
+          <div className="mx-auto grid h-[62px] w-full max-w-[1440px] grid-cols-[auto_1fr_auto] items-center gap-3 px-5 sm:px-8 lg:flex lg:h-20 lg:gap-1.5">
+            <Link
+              href="/"
+              className="text-lg font-bold tracking-[-0.01em] text-brand transition-colors ease-spring hover:text-brand-bright"
+            >
               GameLamma
             </Link>
-            <nav className="flex items-center gap-1 text-sm">
+            <nav className="hidden items-center lg:flex lg:flex-1 lg:justify-center lg:gap-1">
               {NAV_ITEMS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="rounded-md px-3 py-1.5 text-label-secondary transition-colors hover:bg-ink-soft hover:text-label-primary"
+                  className="whitespace-nowrap rounded-md px-[clamp(9px,1.12vw,16px)] py-2.5 text-[clamp(13.5px,1.15vw,16px)] font-medium tracking-[-0.01em] text-label-primary transition-colors duration-[250ms] ease-spring hover:text-brand"
                 >
                   {item.label}
                 </Link>
@@ -40,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 type="search"
                 placeholder="搜索（即将上线）"
                 disabled
-                className="w-44 rounded-md border border-divider bg-field px-3 py-1.5 text-sm text-label-tertiary placeholder:text-label-tertiary/60 disabled:cursor-not-allowed"
+                className="w-44 rounded-[10px] border border-sep bg-field px-3 py-2 text-[13.5px] text-label-tertiary placeholder:text-label-tertiary/60 disabled:cursor-not-allowed"
               />
             </div>
           </div>
@@ -48,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         <main className="flex-1">{children}</main>
 
-        <footer className="border-t border-divider py-6">
+        <footer className="border-t border-sep py-6">
           <div className="container-page text-xs leading-relaxed text-label-tertiary">
             <p>
               GameLamma —— game-research 采集资料包的结构化展示（内部工具）。
