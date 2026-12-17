@@ -108,3 +108,11 @@ body {
   letter-spacing: -0.02em;
   color: rgb(247 247 247 / 86%);
 }
+
+/* 横滑轨道隐藏滚动条（对齐 appllama rail） */
+.rail-none {
+  scrollbar-width: none;
+}
+.rail-none::-webkit-scrollbar {
+  display: none;
+}

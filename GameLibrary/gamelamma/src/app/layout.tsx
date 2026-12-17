@@ -20,11 +20,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col">
         <header className="sticky top-0 z-40 border-b border-sep bg-ink/95 backdrop-blur">
           <div className="mx-auto grid h-[62px] w-full max-w-[1440px] grid-cols-[auto_1fr_auto] items-center gap-3 px-5 sm:px-8 lg:flex lg:h-20 lg:gap-1.5">
-            <Link
-              href="/"
-              className="text-lg font-bold tracking-[-0.01em] text-brand transition-colors ease-spring hover:text-brand-bright"
-            >
-              GameLamma
+            <Link href="/" className="flex items-center gap-2">
+              <span className="inline-grid h-7 w-7 place-items-center rounded-[8px] bg-brand text-[13px] font-bold text-brand-ink">
+                G
+              </span>
+              <span className="text-lg font-bold tracking-[-0.01em] text-brand transition-colors ease-spring hover:text-brand-bright">
+                GameLamma
+              </span>
             </Link>
             <nav className="hidden items-center lg:flex lg:flex-1 lg:justify-center lg:gap-1">
               {NAV_ITEMS.map((item) => (
@@ -47,6 +49,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   className="w-44 rounded-[10px] border border-sep bg-field px-3 py-2 text-[13.5px] text-label-primary placeholder:text-label-tertiary/60 focus:border-brand/50 focus:outline-none"
                 />
               </form>
+              {/* 米色 CTA（对齐 appllama Get started；真实动作=GitHub 仓库） */}
+              <a
+                href="https://github.com/mickorz/GameStudio"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden h-10 items-center whitespace-nowrap rounded-full bg-brand px-4 text-[13.5px] font-semibold text-brand-ink transition-colors duration-300 ease-spring hover:bg-brand-bright sm:inline-flex"
+              >
+                GitHub 仓库
+              </a>
             </div>
           </div>
         </header>
