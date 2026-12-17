@@ -38,13 +38,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
             </nav>
             <div className="ml-auto flex items-center gap-3">
-              {/* 搜索：P2 接入，先占位 */}
-              <input
-                type="search"
-                placeholder="搜索（即将上线）"
-                disabled
-                className="w-44 rounded-[10px] border border-sep bg-field px-3 py-2 text-[13.5px] text-label-tertiary placeholder:text-label-tertiary/60 disabled:cursor-not-allowed"
-              />
+              {/* 搜索（P2 T13 接通） */}
+              <form action="/search" className="flex">
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="搜索游戏 / 屏幕 / 元素"
+                  className="w-44 rounded-[10px] border border-sep bg-field px-3 py-2 text-[13.5px] text-label-primary placeholder:text-label-tertiary/60 focus:border-brand/50 focus:outline-none"
+                />
+              </form>
             </div>
           </div>
         </header>
