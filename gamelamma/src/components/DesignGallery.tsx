@@ -89,7 +89,7 @@ export default function DesignGallery({
                 className="group overflow-hidden rounded-[24px] border border-sep bg-ink-soft text-left shadow-catalog-card transition-all duration-200 hover:-translate-y-0.5 hover:border-sep-strong"
               >
                 {/* 大色块占卡面主体 */}
-                <div className="h-[120px] w-full transition-transform duration-300 group-hover:scale-[1.02]" style={{ backgroundColor: p.hex }} />
+                <div className="h-[120px] w-full border-b border-white/[0.08] transition-transform duration-300 group-hover:scale-[1.02]" style={{ backgroundColor: p.hex }} />
                 <div className="p-3">
                   <div className="truncate text-[13px] font-semibold text-label-primary">{p.purpose}</div>
                   <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[11.5px] text-label-tertiary">
