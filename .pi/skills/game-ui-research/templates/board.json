@@ -1,0 +1,13 @@
+{
+  "boardId": "<projectId>/BOARD-001",
+  "projectId": "<projectId>",
+  "topic": "<研究主题>",
+  "createdAt": "YYYY-MM-DD",
+  "accessMethod": "mcp",
+  "selection": { "strategy": "flow-first", "targetGameTypes": [] },
+  "references": [
+    { "ref": "<gameId>/SCR-001", "role": "primary", "reason": "<入选理由>" },
+    { "ref": "<gameId>/PAT-001", "role": "supporting", "reason": "<辅助依据>" }
+  ],
+  "limitations": ["<样本局限>"]
+}

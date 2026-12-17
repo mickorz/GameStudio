@@ -40,6 +40,44 @@ export function resolveStudioRoot(researchRoot) {
 
 // ---------- 冻结契约装载（tools/list 直接暴露，单一事实源） ----------
 
+// ---------- 冻结契约装载（tools/list 直接暴露，单一事实源） ----------
+
+/** 将跨包外部 $ref（../../../game-design-core/schemas/X#/definitions/Y）内联为定义对象，
+ *  使 tools/list 的 inputSchema 自包含——严格 Agent 解析器无法解析相对文件路径（4.2 评审问题 2） */
+function inlineExternalRefs(node) {
+  const readExternal = (ref) => {
+    const m = /^\.\.\/\.\.\/\.\.\/game-design-core\/schemas\/([A-Za-z.-]+\.schema\.json)#(.+)$/.exec(ref);
+    if (!m) return null;
+    const schema = JSON.parse(fs.readFileSync(path.join(HERE, "../../game-design-core/schemas", m[1]), "utf8"));
+    let target = schema;
+    for (const seg of m[2].split("/").filter(Boolean)) target = target[seg];
+    if (target === undefined) throw new Error(`契约 $ref 解析失败: ${ref}`);
+    return { schema, target };
+  };
+  const walk = (node) => {
+    if (Array.isArray(node)) return node.map(walk);
+    if (node && typeof node === "object") {
+      if (typeof node.$ref === "string") {
+        const ext = readExternal(node.$ref);
+        if (ext) {
+          const inlined = walk(ext.target);
+          // 内联子树若仍引用源文件内部 definitions（如 screen→state/transition/element），一并内联挂载
+          if (JSON.stringify(inlined).includes('"#/definitions/')) {
+            inlined.definitions = walk(ext.schema.definitions ?? {});
+          }
+          const { $ref: _ignored, ...siblings } = node;
+          return { ...inlined, ...Object.fromEntries(Object.entries(siblings).map(([k, v]) => [k, walk(v)])) };
+        }
+      }
+      const out = {};
+      for (const [k, v] of Object.entries(node)) out[k] = walk(v);
+      return out;
+    }
+    return node;
+  };
+  return walk(node);
+}
+
 export function loadToolContracts() {
   const dir = path.resolve(HERE, "../schemas/tools");
   const tools = [];
@@ -50,7 +88,7 @@ export function loadToolContracts() {
     tools.push({
       name: contract.title,
       description: contract.description ?? "",
-      inputSchema,
+      inputSchema: inlineExternalRefs(inputSchema),
     });
   }
   tools.sort((a, b) => a.name.localeCompare(b.name));

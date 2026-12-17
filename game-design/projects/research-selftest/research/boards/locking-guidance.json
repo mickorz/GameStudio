@@ -1,0 +1,15 @@
+{
+  "boardId": "research-selftest/BOARD-001",
+  "projectId": "research-selftest",
+  "topic": "新手引导与教学序列（Skill 自检样例）",
+  "createdAt": "2026-12-17",
+  "accessMethod": "mcp",
+  "selection": { "strategy": "flow-first", "targetGameTypes": ["casual", "puzzle"] },
+  "references": [
+    { "ref": "antpixelpuzzle/SCR-004", "role": "primary", "reason": "5 步教学序列 state 全覆盖，模态弹窗结构完整" },
+    { "ref": "antpixelpuzzle/SCR-004/STATE-004-05", "role": "supporting", "reason": "教学收尾转标记式引导的实读截图" },
+    { "ref": "antpixelpuzzle/SCR-002", "role": "supporting", "reason": "玩法屏气泡引导（关键词高亮 + 指向）" },
+    { "ref": "antpixelpuzzle/PAT-008", "role": "counter-example", "reason": "LOCKED 态无引导——教学投入与门控引导不对等的反例" }
+  ],
+  "limitations": ["单游戏样本（C 级）", "plop-toys 并行重组中缺席", "无遥测数据，转化效果未验证"]
+}

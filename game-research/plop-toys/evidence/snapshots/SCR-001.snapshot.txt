@@ -1,7 +1,7 @@
 [p1 "Plop"]
 root
   container
-    application "Clover. Tap each petal or sweep around. Space pops a petal." [ref=1]
+    application "Jelly. Hold, let go, then squeeze again. Hold Space, then release." [ref=1]
       canvas
     canvas
     image "plop"
@@ -15,18 +15,18 @@ root
       button "Zoom" [ref=5, loc=css:button[aria-label="Zoom"]]
         canvas
         text "Zoom"
-    button "Level 0, Sunny, 0 of 8 petals. Tap the petals. Tap each petal or sweep around.. What levels unlock" [ref=6]
+    button "Level 1, Cherry, 55%. Again · 55%. Hold, let go, then squeeze again.. What levels unlock" [ref=6]
       canvas
       container
         container
-          text "Level 0"
-          text "Jelly next"
-        text "Tap the petals"
+          text "Level 1"
+          text "Meadow next"
+        text "Again · 55%"
       image
     container "Choose a toy"
-      button "Clover · Tap each petal or sweep around." [ref=7, loc=css:button[aria-label="Clover · Tap each petal or sweep around."]]
+      button "Clover · Finish the lap to play any toy." [ref=7, loc=css:button[aria-label="Clover · Finish the lap to play any toy."]]
         image
-      button "Jelly · Level 1" [ref=8, loc=css:button[aria-label="Jelly · Level 1"]]
+      button "Jelly · Hold, let go, then squeeze again." [ref=8, loc=css:button[aria-label="Jelly · Hold, let go, then squeeze again."]]
         image
       button "Meadow · Level 2" [ref=9, loc=css:button[aria-label="Meadow · Level 2"]]
         image
@@ -39,5 +39,5 @@ root
     container
       button "How to play" [ref=13, loc=css:button[aria-label="How to play"]]
         text "?"
-      button "Refill the petals" [ref=14, loc=css:button[aria-label="Refill the petals"]]
+      button "Reset the jelly" [ref=14, loc=css:button[aria-label="Reset the jelly"]]
         canvas

@@ -1,40 +1,14 @@
 {
   "gameId": "antpixelpuzzle",
   "source": "GameLibrary/蚂蚁搬家 (antpixelpuzzle.com capture)",
-  "capturedAt": "2026-12-16",
+  "capturedAt": "2026-12-17",
   "tool": "ego-browser",
   "environment": {
     "viewport": {
-      "width": 1486,
-      "height": 699
+      "width": 390,
+      "height": 844
     },
-    "dpr": 1
-  },
-  "classification": {
-    "genre": [
-      "puzzle",
-      "casual"
-    ],
-    "gameplay": [
-      "color-matching",
-      "pixel-art",
-      "level-progression"
-    ]
-  },
-  "technology": {
-    "engine": "unknown",
-    "renderers": [
-      "dom",
-      "canvas2d"
-    ],
-    "platform": [
-      "web"
-    ]
-  },
-  "interaction": {
-    "inputModes": [
-      "pointer-click"
-    ]
+    "dpr": 2
   },
   "screens": [
     "SCR-001",
@@ -53,7 +27,7 @@
       "reason": "需要实际通关第 1 关，本次采集未到达"
     },
     {
-      "entry": "提示💡消耗后的提示内容",
+      "entry": "提示消耗后的提示内容",
       "reason": "避免消耗次数影响采集"
     },
     {
@@ -61,5 +35,33 @@
       "reason": "仅采到教学弹窗，需通关到达"
     }
   ],
-  "interactionMode": "hybrid"
+  "interactionMode": "hybrid",
+  "classification": {
+    "genre": [
+      "puzzle",
+      "casual"
+    ],
+    "gameplay": [
+      "level-select",
+      "pixel-coloring",
+      "daily-challenge"
+    ]
+  },
+  "technology": {
+    "engine": "unknown",
+    "renderers": [
+      "canvas2d",
+      "dom"
+    ],
+    "platform": [
+      "web",
+      "wechat-mini-game"
+    ]
+  },
+  "interaction": {
+    "inputModes": [
+      "pointer-click",
+      "pointer-drag"
+    ]
+  }
 }

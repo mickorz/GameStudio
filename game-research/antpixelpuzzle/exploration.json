@@ -6,14 +6,16 @@
       "screen": "SCR-001",
       "element": "NO.01 太阳蛋（唯一解锁关）",
       "status": "explored",
-      "result": "SCR-002"
+      "result": "SCR-002",
+      "note": "竖屏 2 列布局（ACT-102）"
     },
     {
       "id": "ENT-002",
       "screen": "SCR-001",
       "element": "每日一关卡片",
       "status": "explored",
-      "result": "SCR-003"
+      "result": "SCR-003",
+      "note": "竖屏全宽条（ACT-105）"
     },
     {
       "id": "ENT-003",
@@ -21,7 +23,7 @@
       "element": "NO.02+ LOCKED 卡片",
       "status": "explored",
       "result": "SCR-001",
-      "note": "disabled 按钮，点击被阻止（ACT-013），通过 DOM 证据确认不可交互"
+      "note": "disabled 按钮点击被阻止，DOM 证据确认不可交互"
     },
     {
       "id": "ENT-004",
@@ -29,10 +31,18 @@
       "element": "背景音乐开关",
       "status": "skipped",
       "reason": "仅音效开关，无新界面"
+    },
+    {
+      "id": "ENT-005",
+      "screen": "SCR-001",
+      "element": "微信扫码卡",
+      "status": "explored",
+      "result": "SCR-001",
+      "note": "竖屏布局位置变化：桌面侧边卡 → 移动顶部横条"
     }
   ],
   "metrics": {
     "explorationCoverage": 1,
-    "successRate": 0.75
+    "successRate": 0.8
   }
 }

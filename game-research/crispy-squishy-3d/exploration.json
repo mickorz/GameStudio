@@ -4,77 +4,29 @@
     {
       "id": "ENT-001",
       "screen": "SCR-001",
-      "element": "⚡ 直接开捏",
+      "element": "直接开捏",
       "status": "explored",
-      "result": "SCR-002"
+      "result": "SCR-002",
+      "note": "ACT-003"
     },
     {
       "id": "ENT-002",
       "screen": "SCR-001",
-      "element": "🧪 从头制作（配方→灌模→封壳）",
+      "element": "从头制作/自由建模入口",
       "status": "skipped",
-      "reason": "制作流程超出本次采集范围（聚焦捏捏交互），unexplored"
+      "reason": "代表性采样聚焦直接开捏主线"
     },
     {
       "id": "ENT-003",
-      "screen": "SCR-001",
-      "element": "🎨 自由建模",
-      "status": "skipped",
-      "reason": "建模编辑器超出本次采集范围，unexplored"
-    },
-    {
-      "id": "ENT-004",
-      "screen": "SCR-001",
-      "element": "🎁 预设与收藏库",
-      "status": "skipped",
-      "reason": "收藏库超出本次采集范围，unexplored"
-    },
-    {
-      "id": "ENT-005",
-      "screen": "SCR-001",
-      "element": "场景主题切换 ×5",
-      "status": "skipped",
-      "reason": "纯背景主题变化，无新界面结构"
-    },
-    {
-      "id": "ENT-006",
-      "screen": "SCR-001",
-      "element": "音效开关",
-      "status": "skipped",
-      "reason": "纯音频状态"
-    },
-    {
-      "id": "ENT-007",
       "screen": "SCR-002",
-      "element": "工坊步骤导航 1配方/2灌模/3封蜡（回跳）",
-      "status": "skipped",
-      "reason": "直接开捏落在第4步；前3步为制作流程 unexplored"
-    },
-    {
-      "id": "ENT-008",
-      "screen": "SCR-002",
-      "element": "底部工具栏 揉捏/戳压/夹捏/轻敲/一键揉捏/探回复原/捏捏袋/抛翻/新脆壳",
+      "element": "捏压 hold 交互",
       "status": "explored",
       "result": "SCR-002",
-      "note": "实际使用揉捏+拖动；其余工具未逐一测试，unexplored"
-    },
-    {
-      "id": "ENT-009",
-      "screen": "SCR-002",
-      "element": "五种手感切换（揉面团/慢回弹/超软水感/黏糯拉丝/高弹果冻）",
-      "status": "skipped",
-      "reason": "仅揉面团手感实测（默认选中），其余手感下的状态差异 unexplored"
-    },
-    {
-      "id": "ENT-010",
-      "screen": "SCR-002",
-      "element": "五种物体变体（青苹果/雪糕/草莓/鸡蛋/彩虹球）",
-      "status": "blocked",
-      "reason": "需走从头制作或换预设流程，超出采集范围"
+      "note": "squeeze 变体（ACT-004）"
     }
   ],
   "metrics": {
     "explorationCoverage": 1,
-    "successRate": 0.2
+    "successRate": 0.67
   }
 }

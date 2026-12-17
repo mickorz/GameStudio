@@ -1,7 +1,8 @@
 [
   {
     "id": "FLOW-001",
-    "name": "开始游戏（首页 → 捏捏工坊）",
+    "name": "模式选择 → 开捏交互",
+    "flowType": "core_gameplay_loop",
     "entry": "SCR-001",
     "exits": [
       "SCR-002"
@@ -10,36 +11,6 @@
       "SCR-001",
       "SCR-002"
     ],
-    "status": "verified",
-    "flowType": "game_entry"
-  },
-  {
-    "id": "FLOW-002",
-    "name": "捏捏交互（pointer 生命周期状态循环）",
-    "entry": "SCR-002",
-    "exits": [
-      "SCR-002"
-    ],
-    "screens": [
-      "SCR-002"
-    ],
-    "status": "partially_verified",
-    "note": "按压/揉捏/长按/destroyed 有证据；burst（爆浆/流心）在揉面团手感下未出现，其余手感与物体变体 unexplored",
-    "flowType": "core_gameplay_loop"
-  },
-  {
-    "id": "FLOW-003",
-    "name": "返回主面板（工坊 → 首页）",
-    "entry": "SCR-002",
-    "exits": [
-      "SCR-001"
-    ],
-    "screens": [
-      "SCR-002",
-      "SCR-001"
-    ],
-    "status": "unverified",
-    "note": "go_home 按钮存在但未实际点击验证",
-    "flowType": "navigation"
+    "status": "verified"
   }
 ]

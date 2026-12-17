@@ -1,11 +1,43 @@
-SCR-001 Home / Level Select DOM 观测摘要（round-02, ego-browser page.evaluate）
-viewport 1486x699 dpr1
-canvasCount: 846（每个蚂蚁/像素块一个 canvas，DOM+canvas 混合结构）
-顶层结构: LINK#x2, STYLE, DIV#app, SCRIPT#x2, INS(广告), IFRAME
-可交互元素（rect 相对 viewport）:
-- BUTTON#musicBtn 背景音乐开关 [953,328,117,29]
-- BUTTON#dailyCard 每日一关 第48期芝麻汤圆 未挑战 开始 [296,377,880,91]
-- BUTTON NO.01 太阳蛋 入门（解锁，金色描边）[296,542,165,216]
-- BUTTON NO.02 LOCKED 西瓜角 普通 [474,542,165,216]
-- BUTTON NO.03~NO.840 LOCKED（839 张，全部 disabled=true）
-- 统计: LOCKED 839 / unlocked 1（DOM 实测关卡总数 840，index.html 宣传文案为 720 关，来源差异 unverified）
+[p1 "蚂蚁搬画 · 免费在线像素解谜小游戏"]
+root
+  container [ref=1]
+    container
+      heading
+        text "ANT PIXEL PUZZLE"
+        text "蚂蚁搬画 · 免费在线像素解谜小游戏"
+      text "每一关是一幅铺满方块的像素画。点一盒颜色，放出同色的蚁群，看它们沿着画框排队行军，从边缘开始一口一口把画啃光，再把方块扛回蚁穴。"
+      button "在微信里玩「蚂蚁搬画」，查看说明" [ref=2, loc=css:button[aria-label="在微信里玩「蚂蚁搬画」，查看说明"]]
+        image
+        container
+          text "微信扫一扫"
+          text "手机上玩「蚂蚁搬画」"
+    canvas
+    container
+      heading
+        text "今日菜单"
+      container
+        button "背景音乐开关" [ref=3, loc=css:button[aria-label="背景音乐开关"]]
+          text "♫ 背景音乐：开"
+        text "0 / 2520 ★"
+    container
+      button "每日一关 第 49 期 南京鸭血粉丝汤 进阶" [ref=4, loc=css:button[aria-label="每日一关 第 49 期 南京鸭血粉丝汤 进阶"]]
+        canvas
+        container
+          text "每日一关 · 第 49 期"
+          text "南京鸭血粉丝汤"
+          text "未挑战"
+        text "开始"
+      container
+        text "第一章 · 小吃街"
+        text "1–20"
+      button [ref=5]
+        canvas
+        container
+          text "NO.01"
+          text "★★★"
+        svg_root
+      button [ref=6]
+        canvas
+        container
+          text "NO.02"
+          text "LOCKED"

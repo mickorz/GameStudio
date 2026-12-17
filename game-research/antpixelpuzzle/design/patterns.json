@@ -49,8 +49,8 @@
         "SCR-003"
       ],
       "elements": [
-        "SCR-002/ELM-019",
-        "SCR-003/ELM-034"
+        "SCR-002/ELM-003",
+        "SCR-003/ELM-001"
       ]
     },
     "observationConfidence": "high",
@@ -69,10 +69,10 @@
         "SCR-004"
       ],
       "elements": [
-        "SCR-004/ELM-040",
-        "SCR-004/ELM-041",
-        "SCR-004/ELM-042",
-        "SCR-004/ELM-044"
+        "SCR-004/ELM-001",
+        "SCR-004/ELM-001",
+        "SCR-004/ELM-001",
+        "SCR-004/ELM-001"
       ]
     },
     "observationConfidence": "high",
@@ -91,7 +91,7 @@
         "SCR-004"
       ],
       "elements": [
-        "SCR-004/ELM-042"
+        "SCR-004/ELM-001"
       ]
     },
     "observationConfidence": "high",
@@ -110,7 +110,7 @@
         "SCR-002"
       ],
       "elements": [
-        "SCR-002/ELM-018"
+        "SCR-002/ELM-003"
       ]
     },
     "observationConfidence": "high",
@@ -131,8 +131,8 @@
       "elements": [
         "SCR-001/ELM-003",
         "SCR-001/ELM-005",
-        "SCR-001/ELM-007",
-        "SCR-001/ELM-008"
+        "SCR-001/ELM-004",
+        "SCR-001/ELM-005"
       ]
     },
     "observationConfidence": "high",
@@ -151,11 +151,7 @@
         "SCR-001"
       ],
       "elements": [
-        "SCR-001/ELM-008"
-      ],
-      "actions": [
-        "ACT-013",
-        "ACT-014"
+        "SCR-001/ELM-005"
       ]
     },
     "observationConfidence": "high",

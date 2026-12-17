@@ -1,13 +1,54 @@
-SCR-001 Home DOM 观测摘要（round-01, ego-browser page.evaluate）
-viewport 1499x714 dpr1
-WebGL: 单个全屏 canvas 1873x892（Three.js 场景），DOM UI 叠加其上
-top 结构: DIV#app 单根
-交互元素:
-- BUTTON#btn-theme-menu 切换场景 [1284,22,106,40]
-- BUTTON#btn-audio 音效 [1398,22,79,40]
-- BUTTON#home-quick-play ⚡直接开捏 [344,514,261,91]
-- BUTTON#home-start-craft 🧪从头制作 [619,514,261,91]
-- BUTTON#home-open-modeler 🎨自由建模 [894,514,261,91]
-- 场景主题按钮 x5: ☕胡桃工坊/🌙静谧星夜/🍵抹茶茶室/🌸甜品奶油/🏛️极简石台
-- BUTTON#btn-gallery 🎁预设与收藏库 [1025,636,129,35]
-文本: 脆皮捏捏工坊 3D / 拖动背景可 360° 欣赏 / 想怎么玩脆皮捏捏？/ 3D 真实弹塑性物理 · 自由建模雕刻 · 咔嚓 ASMR 音效
+[p1 "脆皮捏捏工坊 3D · Crispy Squishy Atelier"]
+root
+  container "3D 脆皮捏捏互动工作台"
+    canvas
+  container
+    container
+      text "🐾"
+      text "脆皮捏捏工坊 3D"
+    container
+      button [ref=1, loc=role:button[name="☕ 切换场景"]]
+        text "☕ 切换场景"
+      button [ref=2, loc=role:button[name="🔊 音效"]]
+        text "🔊 音效"
+  text "✨ 拖动背景可 360° 欣赏当前捏捏"
+  container
+    container
+      heading
+        text "想怎么玩脆皮捏捏？"
+      paragraph
+        text "3D 真实弹塑性物理 · 自由建模雕刻 · 咔嚓 ASMR 音效"
+    container
+      button [ref=3, loc=role:button[name="⚡ 直接开捏 跳过制作，挑选经典手感马上开捏 →"]]
+        text "⚡"
+        container
+          text "直接开捏"
+          text "跳过制作，挑选经典手感马上开捏"
+        text "→"
+      button [ref=4, loc=role:button[name="🧪 从头制作 调配方 → 灌模 → 融蜡封壳 → 揉捏 →"]]
+        text "🧪"
+        container
+          text "从头制作"
+          text "调配方 → 灌模 → 融蜡封壳 → 揉捏"
+        text "→"
+      button [ref=5, loc=role:button[name="🎨 自由建模 3D 积木 · 自由多边形 · 挖空专属造型 →"]]
+        text "🎨"
+        container
+          text "自由建模"
+          text "3D 积木 · 自由多边形 · 挖空专属造型"
+        text "→"
+    container
+      container
+        text "场景"
+        button [ref=6, loc=role:button[name="☕ 胡桃工坊"]]
+          text "☕ 胡桃工坊"
+        button [ref=7, loc=role:button[name="🌙 静谧星夜"]]
+          text "🌙 静谧星夜"
+        button [ref=8, loc=role:button[name="🍵 抹茶茶室"]]
+          text "🍵 抹茶茶室"
+        button [ref=9, loc=role:button[name="🌸 甜品奶油"]]
+          text "🌸 甜品奶油"
+        button [ref=10, loc=role:button[name="🏛️ 极简石台"]]
+          text "🏛️ 极简石台"
+      button [ref=11, loc=role:button[name="🎁 预设与收藏库"]]
+        text "🎁 预设与收藏库"

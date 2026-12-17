@@ -1,51 +1,65 @@
 {
   "gameId": "crispy-squishy-3d",
-  "source": "game-clone standalone (B站 toy-sdk build)",
-  "capturedAt": "2026-12-16",
+  "source": "GameLibrary/crispy-squishy-3d（本地构建，B 站小游戏平台，vendor 含 toy-sdk；http://localhost:8445/）",
+  "capturedAt": "2026-12-17",
   "tool": "ego-browser",
-  "interactionMode": "hybrid",
   "environment": {
     "viewport": {
-      "width": 1486,
-      "height": 699
+      "width": 390,
+      "height": 844
     },
-    "dpr": 1
+    "dpr": 2
   },
   "classification": {
     "genre": [
       "casual",
-      "simulation"
+      "toy",
+      "3d"
     ],
     "gameplay": [
-      "creative-sandbox",
-      "squishy-interaction"
+      "squishy-press",
+      "mode-select",
+      "scene-switch"
     ]
   },
   "technology": {
     "engine": "three.js",
     "renderers": [
-      "dom",
-      "webgl"
+      "webgl",
+      "dom"
     ],
     "platform": [
-      "web"
+      "web",
+      "bili-mini-game"
     ]
   },
   "interaction": {
     "inputModes": [
       "pointer-click",
-      "pointer-drag",
-      "pointer-hold"
+      "pointer-hold",
+      "pointer-drag"
     ]
   },
+  "interactionMode": "hybrid",
   "screens": [
     "SCR-001",
     "SCR-002"
   ],
   "flows": [
-    "FLOW-001",
-    "FLOW-002",
-    "FLOW-003"
+    "FLOW-001"
   ],
-  "unexplored": []
+  "unexplored": [
+    {
+      "entry": "从头制作完整流程（配方→灌模→封蜡）",
+      "reason": "代表性采样聚焦直接开捏主线，制作三步流程未逐屏采集"
+    },
+    {
+      "entry": "自由建模模式",
+      "reason": "同上"
+    },
+    {
+      "entry": "成品库/收藏系统",
+      "reason": "入口已记录，内页未展开"
+    }
+  ]
 }

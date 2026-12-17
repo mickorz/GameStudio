@@ -1,6 +1,64 @@
-SCR-002 Gameplay NO.01 DOM 观测摘要（round-03/04, ego-browser page.evaluate）
-HUD: backBtn ◀ [479,10,45,36] / hintBtn 提示2 [802,12,74,33] / speedBtn 1x [886,12,66,33] / soundBtn [962,10,45,36]
-玩法区: 像素画布 20x20（米色画框）+ 蚁巢洞口 + 引导气泡 + 数字盒子两排（颜色=蚂蚁色 数字=剩余量）
-盒子集合（点击91后）: 64, 8, 22, 91, 29, 38, 4（前排耗尽后排顶上 = 最前排机制 DOM 证据）
-底部快捷关卡栏: 第3/4/8/10关 灰显 disabled
-overlay: LINK#x2, STYLE, DIV#app, INS(广告), IFRAME
+[p1 "蚂蚁搬画 · 免费在线像素解谜小游戏"]
+root
+  container
+    container
+      button "返回菜单" [ref=7, loc=css:button[aria-label="返回菜单"]]
+        text "◀"
+      container
+        container
+          text "第1关"
+          text "·入门"
+        text "太阳蛋"
+      container
+        text "剩余"
+        text "256"
+      button "提示" [ref=8, loc=css:button[aria-label="提示"]]
+        text "💡"
+        text "提示"
+        text "2"
+      button "切换速度" [ref=9, loc=css:button[aria-label="切换速度"]]
+        text "▶ 1×"
+      button "声音开关" [ref=10, loc=css:button[aria-label="声音开关"]]
+        text "♪"
+    canvas
+    container
+      button "64 只蚂蚁" [ref=11, loc=css:button[aria-label="64 只蚂蚁"]]
+        text "64"
+      container
+        button "8 只蚂蚁" [ref=12, loc=css:button[aria-label="8 只蚂蚁"]]
+          text "8"
+        button "22 只蚂蚁" [ref=13, loc=css:button[aria-label="22 只蚂蚁"]]
+          text "22"
+      container
+        button "91 只蚂蚁" [ref=14, loc=css:button[aria-label="91 只蚂蚁"]]
+          text "91"
+        button "29 只蚂蚁" [ref=15, loc=css:button[aria-label="29 只蚂蚁"]]
+          text "29"
+      container
+        button "38 只蚂蚁" [ref=16, loc=css:button[aria-label="38 只蚂蚁"]]
+          text "38"
+        button "4 只蚂蚁" [ref=17, loc=css:button[aria-label="4 只蚂蚁"]]
+          text "4"
+      svg_root
+    container
+      button [ref=18, loc=role:button[name="+1 第3关"]]
+        text "+1"
+        text "第3关"
+        svg_root
+      button [ref=19, loc=role:button[name="✋ 第4关"]]
+        text "✋"
+        text "第4关"
+        svg_root
+      button [ref=20, loc=role:button[name="第8关"]]
+        svg_root
+        text "第8关"
+        svg_root
+      button [ref=21, loc=role:button[name="第10关"]]
+        svg_root
+        text "第10关"
+        svg_root
+  svg_root
+  svg_root
+  text "点"
+  text "最前排"
+  text "的盒子，放出同色的蚂蚁"

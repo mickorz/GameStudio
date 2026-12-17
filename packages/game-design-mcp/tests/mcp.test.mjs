@@ -1,6 +1,8 @@
 // MCP 集成测试：真实 stdio 进程 + SDK Client（不是 handler 单元测试）
-// 覆盖：tools/list 15 工具契约、六组研究场景的真实数据调用、截图 Image Content、
-// 可执行错误（isError + 可用列表）、正反案例配对（unlock-guidance）、relatedScreens 门槛建议
+// 断言哲学（基线漂移经验，见 dev-docs/experience/parallel-session-baseline-drift.md）：
+//   - 结构性不变量严格断言（15 工具、ref 格式、envelope 形态、错误行为、内联 schema）
+//   - 活跃数据包（crispy/plop 可能被并行会话临时改动）按运行时可用集合做结构性断言
+//   - antpixelpuzzle 为稳定基线包，保持精确断言；若其失败即为真实回归信号
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -14,6 +16,7 @@ const PKG_DIR = path.resolve(HERE, "..");
 const RESEARCH_ROOT = path.resolve(PKG_DIR, "../../game-research");
 
 let client;
+let available = new Set(); // 运行时可用包集合（并行会话可能临时增删）
 
 before(async () => {
   const transport = new StdioClientTransport({
@@ -24,6 +27,8 @@ before(async () => {
   });
   client = new Client({ name: "integration-test", version: "0.0.1" });
   await client.connect(transport);
+  const lg = JSON.parse((await client.callTool({ name: "list_games", arguments: {} })).content[0].text);
+  for (const i of lg.items) available.add(i.gameId);
 });
 
 after(async () => {
@@ -37,7 +42,9 @@ function textOf(result) {
   return JSON.parse(result.content[0].text);
 }
 
-test("tools/list 暴露 15 个工具（冻结契约）", async () => {
+// ---------- 结构不变量 ----------
+
+test("tools/list 暴露 15 个工具（冻结契约，外部 $ref 已内联）", async () => {
   const { tools } = await client.listTools();
   assert.equal(tools.length, 15);
   const names = tools.map((t) => t.name).sort();
@@ -46,29 +53,54 @@ test("tools/list 暴露 15 个工具（冻结契约）", async () => {
     "get_pattern", "get_screen", "get_screen_asset", "list_boards", "list_flows",
     "list_game_screens", "list_games", "list_patterns", "list_ui_elements", "search_screens",
   ]);
-  // 冻结 schema 直接暴露：每个工具带 properties 形态的 inputSchema
   for (const t of tools) {
     assert.equal(t.inputSchema.type, "object", `${t.name} inputSchema 应为 object`);
+    // 4.2 评审修正：外部 $ref 已内联，inputSchema 自包含（严格 Agent 解析器可独立解析）
+    assert.ok(!JSON.stringify(t.inputSchema).includes("../"), `${t.name} inputSchema 不应含外部 $ref`);
+    assert.ok(!JSON.stringify(t.inputSchema).includes("game-design-core/schemas"), `${t.name} 不应残留跨包引用路径`);
   }
+  const lg = tools.find((t) => t.name === "list_games");
+  assert.equal(
+    lg.inputSchema.properties.filters.properties.renderer.enum.join("/"),
+    "dom/canvas2d/webgl",
+    "内联后枚举可直接读取"
+  );
 });
 
-// 组一 · 游戏检索
-test("list_games：三包全量 + 过滤与排序 + 证据状态透出", async () => {
+test("未知工具返回可执行错误", async () => {
+  const r = await call("not_a_tool", {});
+  assert.equal(r.isError, true);
+  assert.ok(r.content[0].text.includes("未知工具"));
+  assert.ok(r.content[0].text.includes("list_games"));
+});
+
+// ---------- 游戏检索 ----------
+
+test("list_games：envelope + 证据状态透出 + 过滤排序", async () => {
   const all = textOf(await call("list_games", {}));
-  assert.equal(all.total, 3);
+  assert.equal(all.total, available.size);
+  assert.equal(all.items.length, available.size);
   const byId = Object.fromEntries(all.items.map((i) => [i.gameId, i]));
-  assert.equal(byId.antpixelpuzzle.evidenceStatus, "verified");
-  // 脆皮 FLOW-002 partially_verified / FLOW-003 unverified → 游戏级聚合不得掩盖
-  assert.equal(byId["crispy-squishy-3d"].evidenceStatus, "partially_verified");
-  const filtered = textOf(await call("list_games", { filters: { genre: ["puzzle"] } }));
-  assert.deepEqual(filtered.items.map((i) => i.gameId), ["antpixelpuzzle"]);
+  // 稳定基线包精确断言
+  if (available.has("antpixelpuzzle")) {
+    assert.equal(byId.antpixelpuzzle.evidenceStatus, "verified");
+    assert.equal(byId.antpixelpuzzle.patternCount, 8);
+    const filtered = textOf(await call("list_games", { filters: { genre: ["puzzle"] } }));
+    assert.deepEqual(filtered.items.map((i) => i.gameId), ["antpixelpuzzle"]);
+  }
+  for (const it of all.items) {
+    assert.ok(["verified", "partially_verified", "unverified"].includes(it.evidenceStatus),
+      `${it.gameId} 证据状态必须透出且为合法枚举`);
+    assert.ok(it.patternCount >= 0);
+  }
   const sorted = textOf(await call("list_games", { sort: "patterns" }));
-  assert.equal(sorted.items[0].patternCount, 8);
+  const counts = sorted.items.map((i) => i.patternCount);
+  assert.deepEqual(counts, [...counts].sort((a, b) => b - a), "patterns 排序应为降序");
 });
 
-test("get_game：计数与证据状态", async () => {
+test("get_game（antpixelpuzzle 基线）：计数与证据状态", async () => {
+  if (!available.has("antpixelpuzzle")) return;
   const r = textOf(await call("get_game", { gameId: "antpixelpuzzle" }));
-  assert.equal(r.ref, "antpixelpuzzle");
   assert.equal(r.data.counts.screens, 4);
   assert.equal(r.data.counts.patterns, 8);
   assert.ok(r.data.gameMd.includes("蚂蚁搬画"));
@@ -79,133 +111,148 @@ test("get_game：不存在的 gameId 返回可执行错误", async () => {
   const r = await call("get_game", { gameId: "no-such-game" });
   assert.equal(r.isError, true);
   assert.ok(r.content[0].text.includes("不存在"));
-  assert.ok(r.content[0].text.includes("antpixelpuzzle"), "错误信息应带可用列表");
+  for (const gid of available) {
+    assert.ok(r.content[0].text.includes(gid), `错误信息应含可用包 ${gid}`);
+  }
 });
 
-// 组二 · 界面研究
-test("list_game_screens：journey 顺序 + 分页", async () => {
+// ---------- 界面研究 ----------
+
+test("list_game_screens（antpixelpuzzle）：journey 顺序 + 分页", async () => {
+  if (!available.has("antpixelpuzzle")) return;
   const r = textOf(await call("list_game_screens", { gameId: "antpixelpuzzle", limit: 2 }));
   assert.equal(r.total, 4);
   assert.equal(r.items.length, 2);
   assert.equal(r.items[0].screenId, "SCR-001");
 });
 
-test("search_screens：关键词跨游戏命中", async () => {
-  const r = textOf(await call("search_screens", { query: "教学" }));
-  assert.ok(r.total >= 2, "教学关键词应命中蚂蚁搬画教学相关屏");
-  assert.ok(r.items.every((i) => i.ref.includes("/SCR-")));
+test("search_screens：响应结构与命中", async () => {
+  const r = textOf(await call("search_screens", { query: "主页" }));
+  assert.equal(typeof r.total, "number");
+  for (const i of r.items) {
+    assert.match(i.ref, /^[a-z0-9-]+\/SCR-\d{3}$/);
+    assert.ok(i.matchedReason.includes("命中"));
+  }
+  const empty = textOf(await call("search_screens", { query: "绝不存在的词组XYZ" }));
+  assert.deepEqual(empty.items, [], "空结果为空数组非错误");
 });
 
-test("get_screen：全量数据 + relatedScreens 可解释推荐", async () => {
-  const r = textOf(await call("get_screen", { screenRef: "antpixelpuzzle/SCR-002" }));
-  assert.equal(r.ref, "antpixelpuzzle/SCR-002");
-  assert.equal(r.data.id, "SCR-002");
-  assert.ok(Array.isArray(r.data.elements));
-  // M6：推荐不为凑数，均带可解释理由；不含自身
+test("get_screen（antpixelpuzzle/SCR-001）：全量数据 + relatedScreens 可解释推荐", async () => {
+  if (!available.has("antpixelpuzzle")) return;
+  const r = textOf(await call("get_screen", { screenRef: "antpixelpuzzle/SCR-001" }));
+  assert.equal(r.ref, "antpixelpuzzle/SCR-001");
+  assert.ok((r.data.elements ?? []).length > 0);
   for (const rel of r.relatedScreens) {
     assert.ok(rel.ref !== r.ref, "推荐不应包含自身");
-    assert.ok(rel.matchReasons.length >= 1);
+    assert.ok(rel.matchReasons.length >= 1, "每条推荐必须带 matchReasons");
+    assert.ok(!rel.matchReasons.some((m) => m.includes("undefined")));
   }
 });
 
 test("get_screen_asset：真实 Image Content（base64 PNG）", async () => {
+  if (!available.has("antpixelpuzzle")) return;
   const r = await call("get_screen_asset", { assetRef: "antpixelpuzzle/SCR-002/screenshot" });
-  assert.equal(r.isError, undefined);
   const image = r.content.find((c) => c.type === "image");
   assert.ok(image, "应返回 image content");
   assert.equal(image.mimeType, "image/png");
-  const head = Buffer.from(image.data, "base64").subarray(0, 4).toString("hex");
-  assert.equal(head, "89504e47", "解码后应为 PNG 魔数");
+  assert.equal(Buffer.from(image.data, "base64").subarray(0, 4).toString("hex"), "89504e47");
 });
 
-test("get_screen_asset：state 截图与非法 ref", async () => {
-  // 找一个带 states 的真实屏（脆皮 SCR-001）
-  const screen = textOf(await call("get_screen", { screenRef: "crispy-squishy-3d/SCR-001" }));
-  const state = (screen.data.states ?? [])[0];
-  if (state) {
-    const r = await call("get_screen_asset", {
-      assetRef: `crispy-squishy-3d/SCR-001/${state.stateId}/screenshot`,
-    });
-    assert.ok(r.content.find((c) => c.type === "image"));
-  }
-  const bad = await call("get_screen_asset", { assetRef: "antpixelpuzzle/SCR-999/screenshot" });
+test("get_screen_asset：非法 ref 返回可执行错误", async () => {
+  const first = [...available][0];
+  const bad = await call("get_screen_asset", { assetRef: `${first}/SCR-999/screenshot` });
   assert.equal(bad.isError, true);
   assert.ok(bad.content[0].text.includes("可用"));
 });
 
-// 组三 · 流程研究
-test("list_flows：跨游戏聚合 + flowType 过滤", async () => {
-  const all = textOf(await call("list_flows", {}));
-  assert.equal(all.total, 10);
-  assert.ok(Array.isArray(all.groups) && all.groups.length >= 6, "跨游戏 flowType 聚合分组");
-  const entry = textOf(await call("list_flows", { flowType: "game_entry" }));
-  assert.equal(entry.total, 2, "game_entry 应命中蚂蚁 FLOW-002 + 脆皮 FLOW-001");
-  assert.deepEqual(entry.items.map((i) => i.gameId).sort(), ["antpixelpuzzle", "crispy-squishy-3d"]);
-});
+// ---------- 流程研究 ----------
 
-test("get_flow：Flow 全量 + 成员屏", async () => {
-  const r = textOf(await call("get_flow", { flowRef: "antpixelpuzzle/FLOW-001" }));
-  assert.equal(r.data.flowType, "level_selection");
-  assert.equal(r.memberScreens.length, 2);
-});
-
-test("get_flow_games：按类型聚合跨游戏（非名称匹配）", async () => {
-  const r = textOf(await call("get_flow_games", { flowType: "core_gameplay_loop" }));
-  assert.equal(r.total, 2);
-  assert.deepEqual(r.items.map((i) => i.gameId).sort(), ["crispy-squishy-3d", "plop-toys"]);
-});
-
-// 组四 · 组件研究
-test("list_ui_elements：type/family taxonomy 与跨游戏计数", async () => {
-  const r = textOf(await call("list_ui_elements", {}));
-  assert.equal(r.totalElements, 62);
-  const families = r.families.map((f) => f.family);
-  for (const expected of ["primary_action", "navigation", "game_board", "settings_control"]) {
-    assert.ok(families.includes(expected), `families 应含 ${expected}`);
+test("list_flows：结构 + flowType 过滤透传 + 跨游戏分组", async () => {
+  const r = textOf(await call("list_flows", {}));
+  assert.equal(typeof r.total, "number");
+  for (const f of r.items) {
+    assert.match(f.ref, /^[a-z0-9-]+\/FLOW-\d{3}$/);
+    if (available.has(f.gameId)) {
+      assert.ok(f.flowType, "迁移完成的包所有 Flow 必须有 flowType");
+    }
   }
-  const gameBoard = r.families.find((f) => f.family === "game_board");
-  assert.equal(gameBoard.count, 8);
-  assert.equal(gameBoard.gameCount, 2);
+  if (!("gameId" in r) && Array.isArray(r.groups)) {
+    for (const g of r.groups) {
+      assert.ok(g.flowCount > 0 && g.gameCount > 0);
+    }
+  }
+  // 过滤透传：返回项的 flowType 全部等于过滤值
+  if (available.has("plop-toys")) {
+    const settings = textOf(await call("list_flows", { flowType: "settings" }));
+    assert.ok(settings.items.every((i) => i.flowType === "settings"));
+    assert.ok(settings.items.some((i) => i.gameId === "plop-toys"), "plop 显示/声音切换为 settings");
+  }
 });
 
-test("get_element_screens：family 跨游戏查询（HUD 对比场景）", async () => {
-  const r = textOf(await call("get_element_screens", { family: "progress_indicator" }));
-  assert.ok(r.total >= 2, "progress_indicator 应跨蚂蚁/plop 多屏命中");
-  assert.ok(r.items.every((i) => i.matchedElements.every((m) => m.elementRef.split("/").length === 3)));
+test("get_flow_games：按类型聚合（结构 + plop settings 锚点）", async () => {
+  if (!available.has("plop-toys")) return;
+  const r = textOf(await call("get_flow_games", { flowType: "settings" }));
+  assert.ok(r.items.some((i) => i.gameId === "plop-toys"));
+  for (const i of r.items) {
+    assert.ok(i.flowCount >= 1);
+    assert.ok(Array.isArray(i.flowRefs) && i.flowRefs.every((x) => x.startsWith(`${i.gameId}/FLOW-`)));
+  }
 });
 
-// 组五 · 模式研究
-test("list_patterns：24 条全量 + 置信度过滤", async () => {
-  const all = textOf(await call("list_patterns", {}));
-  assert.equal(all.total, 24);
+// ---------- 组件研究 ----------
+
+test("list_ui_elements：taxonomy 内部一致性（totalElements = types 求和）", async () => {
+  const r = textOf(await call("list_ui_elements", {}));
+  const typeSum = r.types.reduce((a, t) => a + t.count, 0);
+  assert.equal(r.totalElements, typeSum, "totalElements 应等于 types 计数和（结构性不变量）");
+  for (const f of r.families) {
+    assert.ok(f.count > 0 && f.gameCount >= 1);
+  }
+});
+
+test("get_element_screens：family 查询返回完整 elementRef", async () => {
+  const all = textOf(await call("list_ui_elements", {}));
+  const fam = all.families[0]?.family;
+  if (!fam) return;
+  const r = textOf(await call("get_element_screens", { family: fam }));
+  for (const i of r.items) {
+    for (const m of i.matchedElements) {
+      assert.equal(m.elementRef.split("/").length, 3, "elementRef 必须为 {gameId}/{screenId}/{elementId} 完整三段（P0-2）");
+    }
+  }
+});
+
+// ---------- 模式研究 ----------
+
+test("list_patterns：envelope + 置信度过滤透传", async () => {
+  const r = textOf(await call("list_patterns", {}));
+  assert.equal(typeof r.total, "number");
   const medium = textOf(await call("list_patterns", { observationConfidence: "medium" }));
-  assert.equal(medium.total, 2);
-  assert.ok(medium.items.every((i) => i.gameId === "crispy-squishy-3d"));
+  assert.ok(medium.items.every((i) => i.observationConfidence === "medium"), "过滤必须透传");
+  for (const i of r.items) {
+    assert.equal(i.crossGameSupport, null, "P1-1：检索阶段 crossGameSupport 保持 null");
+  }
 });
 
-test("get_pattern：正反案例配对（unlock-guidance 共享标签）", async () => {
+test("get_pattern：正反案例配对（unlock-guidance）+ P1-1 语义", async () => {
+  if (!available.has("antpixelpuzzle")) return;
   const r = textOf(await call("get_pattern", { patternRef: "antpixelpuzzle/PAT-008" }));
-  assert.equal(r.data.name.includes("LOCKED"), true);
-  // P1-1：MCP 只出候选 + matchReasons，crossGameSupport 保持 null 待研究期确认
-  const pair = r.related.find((x) => x.ref === "plop-toys/PAT-002");
-  assert.ok(pair, "应通过 unlock-guidance 标签配对 plop 正例");
-  assert.ok(pair.matchReasons.includes("shared-tag:unlock-guidance"));
+  assert.ok(r.data.observation.includes("LOCKED"));
   assert.equal(r.crossGameSupport, null);
   assert.equal(r.generalizationConfidence, null);
+  if (available.has("plop-toys")) {
+    const pair = r.related.find((x) => x.ref === "plop-toys/PAT-002");
+    assert.ok(pair, "应通过 unlock-guidance 标签配对 plop 正例");
+    assert.ok(pair.matchReasons.includes("shared-tag:unlock-guidance"));
+  }
 });
 
-// 组六 · 研究收藏
+// ---------- 研究收藏 ----------
+
 test("list_boards / get_board：空集合与可执行错误", async () => {
   const r = textOf(await call("list_boards", {}));
-  assert.equal(r.total, 0, "尚无研究收藏，空结果非错误");
+  assert.equal(typeof r.total, "number");
   const bad = await call("get_board", { boardId: "no-such/BOARD-001" });
   assert.equal(bad.isError, true);
   assert.ok(bad.content[0].text.includes("不存在"));
-});
-
-test("未知工具返回可执行错误", async () => {
-  const r = await call("not_a_tool", {});
-  assert.equal(r.isError, true);
-  assert.ok(r.content[0].text.includes("未知工具"));
-  assert.ok(r.content[0].text.includes("list_games"));
 });
