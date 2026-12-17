@@ -1,44 +1,37 @@
 [
   {
     "id": "FLOW-001",
-    "name": "玩具解锁与切换链",
+    "name": "玩具解锁与切换链（竖屏）",
+    "flowType": "core_gameplay_loop",
     "entry": "SCR-001",
     "exits": [
-      "SCR-002",
       "SCR-003",
-      "SCR-004",
-      "SCR-005",
-      "SCR-006"
+      "SCR-004"
     ],
     "screens": [
       "SCR-001",
-      "SCR-002",
       "SCR-003",
-      "SCR-004",
-      "SCR-005",
-      "SCR-006"
+      "SCR-004"
     ],
-    "status": "verified",
-    "flowType": "navigation"
+    "status": "partially_verified"
   },
   {
     "id": "FLOW-002",
     "name": "Pop 升级环（8 瓣一圈）",
+    "flowType": "core_gameplay_loop",
     "entry": "SCR-001",
     "exits": [
-      "SCR-001",
-      "SCR-003"
+      "SCR-001"
     ],
     "screens": [
-      "SCR-001",
-      "SCR-003"
+      "SCR-001"
     ],
-    "status": "verified",
-    "flowType": "core_gameplay_loop"
+    "status": "verified"
   },
   {
     "id": "FLOW-003",
-    "name": "显示与声音模式切换",
+    "name": "显示模式切换（夜间/专注）",
+    "flowType": "settings",
     "entry": "SCR-001",
     "exits": [
       "SCR-001"
@@ -46,20 +39,6 @@
     "screens": [
       "SCR-001"
     ],
-    "status": "verified",
-    "flowType": "settings"
-  },
-  {
-    "id": "FLOW-004",
-    "name": "Garden 终局（拉环音乐盒 + 说明模态）",
-    "entry": "SCR-006",
-    "exits": [
-      "SCR-006"
-    ],
-    "screens": [
-      "SCR-006"
-    ],
-    "status": "verified",
-    "flowType": "custom"
+    "status": "verified"
   }
 ]

@@ -90,7 +90,7 @@ export default function ScreenDeck({
             <img
               src={s.imagePath}
               alt={`${alt} - ${s.name}`}
-              className="aspect-[16/10] w-full object-cover object-top select-none"
+              className="aspect-[9/19.5] w-full object-cover object-top select-none"
               draggable={false}
               loading={i === 0 ? "eager" : "lazy"}
             />

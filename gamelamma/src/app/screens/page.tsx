@@ -56,7 +56,7 @@ export default async function ScreensPage({
             href={`/games/${s.game_id}/screens/${s.screen_id}`}
             className="group block overflow-hidden rounded-[1.25rem] border border-sep bg-ink-soft shadow-catalog-card transition-colors duration-200 ease-spring hover:border-sep-strong hover:bg-surface-raised"
           >
-            <div className="aspect-[16/10] overflow-hidden bg-ink">
+            <div className="aspect-[9/19.5] overflow-hidden bg-ink">
               {s.image_path ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

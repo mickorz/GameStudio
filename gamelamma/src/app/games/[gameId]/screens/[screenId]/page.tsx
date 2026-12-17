@@ -55,7 +55,7 @@ export default async function ScreenDetail({
       {/* 标注叠层（P1 T9） */}
       <div className="mt-5">
         {screen.image_path ? (
-          <ScreenOverlay imageUrl={screen.image_path} alt={screen.name} elements={elements} />
+          <div className="mx-auto max-w-md"><ScreenOverlay imageUrl={screen.image_path} alt={screen.name} elements={elements} /></div>
         ) : (
           <div className="flex aspect-[16/10] items-center justify-center rounded-[1.25rem] border border-sep bg-ink-soft text-sm text-label-tertiary">
             截图缺失（ingest 已 WARN 记录）

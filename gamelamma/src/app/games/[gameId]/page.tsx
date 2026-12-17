@@ -151,7 +151,7 @@ export default async function GameDetail({
                   <Link
                     key={t.screen_id}
                     href={`/games/${gameId}/screens/${t.screen_id}`}
-                    className="h-[64px] w-[52px] overflow-hidden rounded-lg border border-sep bg-ink"
+                    className="h-[72px] w-[40px] overflow-hidden rounded-lg border border-sep bg-ink"
                     title={t.name}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -243,9 +243,9 @@ export default async function GameDetail({
                 <Link
                   key={s.screen_id}
                   href={`/games/${gameId}/screens/${s.screen_id}`}
-                  className="group w-[252px] shrink-0 overflow-hidden rounded-[18px] border border-sep bg-ink-soft shadow-catalog-card transition-colors duration-200 ease-spring hover:border-sep-strong hover:bg-surface-raised"
+                  className="group w-[148px] shrink-0 overflow-hidden rounded-[18px] border border-sep bg-ink-soft shadow-catalog-card transition-colors duration-200 ease-spring hover:border-sep-strong hover:bg-surface-raised"
                 >
-                  <div className="aspect-[16/10] overflow-hidden bg-ink">
+                  <div className="aspect-[9/19.5] overflow-hidden bg-ink">
                     {s.image_path ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -283,7 +283,7 @@ export default async function GameDetail({
                 href={`/games/${gameId}/screens/${s.screen_id}`}
                 className="group block overflow-hidden rounded-[18px] border border-sep bg-ink-soft shadow-catalog-card transition-colors duration-200 ease-spring hover:border-sep-strong hover:bg-surface-raised"
               >
-                <div className="aspect-[16/10] overflow-hidden bg-ink">
+                <div className="aspect-[9/19.5] overflow-hidden bg-ink">
                   {s.image_path && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={s.image_path} alt={s.name} className="h-full w-full object-cover object-top" loading="lazy" />

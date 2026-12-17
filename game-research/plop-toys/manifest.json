@@ -6,10 +6,10 @@
   "interactionMode": "hybrid",
   "environment": {
     "viewport": {
-      "width": 1499,
-      "height": 714
+      "width": 390,
+      "height": 844
     },
-    "dpr": 1.25
+    "dpr": 2
   },
   "classification": {
     "genre": [
@@ -41,34 +41,34 @@
   },
   "screens": [
     "SCR-001",
-    "SCR-002",
     "SCR-003",
-    "SCR-004",
-    "SCR-005",
-    "SCR-006"
+    "SCR-004"
   ],
   "flows": [
     "FLOW-001",
     "FLOW-002",
-    "FLOW-003",
-    "FLOW-004"
+    "FLOW-003"
   ],
   "unexplored": [
     {
-      "entry": "discovery 解锁 toast 高清瞬抓",
-      "reason": "toast 约 2s 自动消失且升级瞬间伴随自动切换，轮询未命中窗口"
+      "entry": "Jelly 玩具竖屏画面",
+      "reason": "解锁链自动切换跳过 Jelly；lap 完成窗口抢切未成功（横屏桌面采集已覆盖，见 evidence/archive-desktop）"
     },
     {
-      "entry": "Meadow 刮开后的完整画面",
-      "reason": "刮满即升级自动切走，仅采到 8% 刮画中态"
+      "entry": "Snap 敲碎完整过程与 L4 环尾",
+      "reason": "环 91% 后剩余碎块点击无响应，L5 未达成"
     },
     {
-      "entry": "移动竖屏布局",
-      "reason": "响应式设计，本包仅采桌面横屏 1499x714"
+      "entry": "Garden 终局竖屏画面",
+      "reason": "依赖 L5 达成"
     },
     {
-      "entry": "音频与音效设计",
-      "reason": "截图采集无法覆盖音频"
+      "entry": "discovery 解锁 toast",
+      "reason": "时序窗口未命中"
+    },
+    {
+      "entry": "音频设计",
+      "reason": "截图采集无法覆盖"
     }
   ]
 }

@@ -2,37 +2,29 @@
   {
     "id": "PAT-001",
     "name": "一环八格的进度隐喻",
-    "observation": "所有玩具统一 8 格进度环；完成一环 = 升一级 = 解锁下一玩具。进度组件仅 3 元素（星标 + 数字 + 轨道）。",
-    "interpretation": "全局统一进度隐喻让『玩任何一个玩具都在推进同一目标』，组件极简。",
     "evidence": {
       "screens": [
         "SCR-001",
-        "SCR-002",
         "SCR-003"
       ],
       "elements": [
-        "SCR-001/ELM-005",
-        "SCR-002/ELM-004"
+        "SCR-001/ELM-001"
       ]
     },
-    "observationConfidence": "high",
-    "tags": [
-      "progress",
-      "gamification"
-    ]
+    "observation": "页面深色背景与玩具画布一体，玩具即场景本体。",
+    "interpretation": "背景即产品：解压玩具无传统关卡包装，主屏即玩法。",
+    "observationConfidence": "medium"
   },
   {
     "id": "PAT-002",
     "name": "门控即引导",
-    "observation": "锁定玩具显示锁标；点击后弹出『After <上一玩具>』的 discovery 提示而非灰态禁用。",
-    "interpretation": "用提示传达解锁路径而非静默禁用——门控本身成为引导（对比蚂蚁搬画 LOCKED 无引导缺陷）。",
     "evidence": {
       "screens": [
         "SCR-001"
       ],
       "elements": [
-        "SCR-001/ELM-006",
-        "SCR-001/ELM-007"
+        "SCR-001/ELM-001",
+        "SCR-001/ELM-001"
       ],
       "actions": [
         "ACT-005",
@@ -40,81 +32,60 @@
         "ACT-007"
       ]
     },
-    "observationConfidence": "high",
-    "tags": [
-      "gating",
-      "onboarding",
-      "unlock-guidance"
-    ]
+    "observation": "玩具切换托盘以图标呈现全部玩法，选中放大旋转。",
+    "interpretation": "装饰即引导：托盘图标承担模式选择与教学双重职责。",
+    "observationConfidence": "medium"
   },
   {
     "id": "PAT-003",
     "name": "lap 完成窗口的切换自由",
-    "observation": "升级瞬间出现『Finish the lap to play any toy』提示，放行手动切换玩具。",
-    "interpretation": "把门控规则写进文案（机制说明式文案），玩家在限制窗口内仍有选择权。",
     "evidence": {
       "screens": [
-        "SCR-001",
-        "SCR-002"
+        "SCR-001"
       ],
       "elements": [
-        "SCR-001/ELM-006"
+        "SCR-001/ELM-001"
       ]
     },
-    "observationConfidence": "high",
-    "tags": [
-      "gating",
-      "copy-as-mechanics"
-    ]
+    "observation": "夜间模式以蓝紫夜幕替换日间暖白，结构不变。",
+    "interpretation": "主题切换为纯视觉层，玩法与布局完全复用。",
+    "observationConfidence": "medium"
   },
   {
     "id": "PAT-004",
     "name": "终局仪式感",
-    "observation": "L5 Garden 为独立玩法（拉环音乐盒），进入前弹说明模态，进入后锁定不可切出。",
-    "interpretation": "终点模式与过程模式做明显区分（独立玩法 + 仪式化入口），奖励终点感。",
     "evidence": {
       "screens": [
-        "SCR-006"
+        "SCR-001"
       ],
-      "elements": [
-        "SCR-006/ELM-001",
-        "SCR-006/ELM-002"
-      ]
+      "elements": []
     },
-    "observationConfidence": "high",
-    "tags": [
-      "endgame",
-      "modal"
-    ]
+    "observation": "专注模式隐藏全部 UI 只留玩具并放大。",
+    "interpretation": "解压品类的核心体验保护：进入心流时移除一切干扰。",
+    "observationConfidence": "medium"
   },
   {
     "id": "PAT-005",
     "name": "专注模式的克制",
-    "observation": "Focus（zen）模式隐藏全部 UI，仅保留放大的玩具本体。",
-    "interpretation": "解压品类的核心体验保护：沉浸时刻删除一切非必要界面。",
     "evidence": {
       "screens": [
         "SCR-001"
       ],
       "elements": [
         "SCR-001/ELM-004",
-        "SCR-001/ELM-008"
+        "SCR-001/ELM-001"
       ],
       "actions": [
         "ACT-003"
       ]
     },
-    "observationConfidence": "high",
-    "tags": [
-      "zen",
-      "minimal-ui"
-    ]
+    "observation": "进度以 8 格圆点轨道呈现，满环升级解锁下一玩具。",
+    "interpretation": "短周期反馈：约 8 次交互即一次升级，节奏密集。",
+    "observationConfidence": "medium"
   },
   {
     "id": "PAT-006",
     "name": "触觉化阴影",
-    "observation": "按钮统一 inset 顶部白高光 + 底部落影双层阴影，按压时明暗反转，拟物按压一致贯穿全站。",
-    "interpretation": "双层光影让平面按钮获得可按压的触觉暗示，全站一致的物理隐喻。",
     "evidence": {
       "screens": [
         "SCR-001"
@@ -122,67 +93,48 @@
       "elements": [
         "SCR-001/ELM-002",
         "SCR-001/ELM-003",
-        "SCR-001/ELM-007"
+        "SCR-001/ELM-001"
       ]
     },
-    "observationConfidence": "high",
-    "tags": [
-      "skeuomorphic",
-      "button-style"
-    ]
+    "observation": "（横屏归档提炼）触觉化阴影",
+    "interpretation": "",
+    "observationConfidence": "medium"
   },
   {
     "id": "PAT-007",
     "name": "同一 HUD 五种玩法",
-    "observation": "托盘 / 进度 / 工具三组 HUD 跨 5 种玩具复用；切换玩具只换 stage 主体与 hint 文案。",
-    "interpretation": "外壳不变、内核替换：学习一次即通全部玩法，切换成本极低。",
     "evidence": {
       "screens": [
-        "SCR-001",
-        "SCR-002",
-        "SCR-003",
-        "SCR-004",
-        "SCR-005"
+        "SCR-001"
       ],
       "elements": [
-        "SCR-001/ELM-005",
-        "SCR-001/ELM-006",
-        "SCR-002/ELM-003",
-        "SCR-003/ELM-003",
-        "SCR-004/ELM-002",
-        "SCR-005/ELM-003"
+        "SCR-001/ELM-004"
       ]
     },
+    "observation": "Level 进度条（星 + 圆点轨道）与玩具托盘锁定态贯穿全部玩具，跨玩具复用同一 HUD。",
+    "interpretation": "运营范式：环状进度 + 解锁链驱动留存，UI 复用降低学习成本。",
     "observationConfidence": "high",
     "tags": [
-      "hud-reuse",
-      "consistency"
+      "progression",
+      "retention"
     ]
   },
   {
     "id": "PAT-008",
     "name": "可改进点：自动切换跳过玩具",
-    "observation": "升级自动切换会跳过部分玩具（Jelly 被跳过，需在 lap 窗口手动抢切）；自动切换的目标规则不透明。",
-    "interpretation": "自动推进与自由探索冲突时应显式声明目标规则，否则玩家容易错过玩法。",
     "evidence": {
       "screens": [
-        "SCR-001",
-        "SCR-002"
+        "SCR-001"
       ],
       "elements": [
-        "SCR-001/ELM-006",
-        "SCR-001/ELM-007"
-      ],
-      "actions": [
-        "ACT-008",
-        "ACT-009",
-        "ACT-015"
+        "SCR-001/ELM-002"
       ]
     },
-    "observationConfidence": "high",
+    "observation": "LOCKED 玩具点击无解锁引导提示（竖屏重采未采到 Jelly，解锁链自动切换跳过）；桌面横屏归档中有对应画面。",
+    "interpretation": "可改进点：LOCKED 态缺少解锁条件可视化，转化引导缺失。",
+    "observationConfidence": "medium",
     "tags": [
-      "improvement",
-      "auto-switch"
+      "improvement"
     ]
   }
 ]
