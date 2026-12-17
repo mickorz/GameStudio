@@ -8,12 +8,29 @@ export const DB_PATH =
 
 const SCHEMA_PATH = path.join(process.cwd(), "schema.sql");
 
-/** 建库建表（ingest 与首次启动用；幂等，schema.sql 全部 IF NOT EXISTS） */
+// Schema 版本：表结构变更时递增；旧库是可重建投影，版本不符时自动清表重建（ingest 会重灌）
+const SCHEMA_VERSION = 2;
+const KNOWN_TABLES = [
+  "elements", "explorations", "flows", "screens", "design_docs", "patterns",
+  "games", "ingest_status",
+];
+
+/** 建库建表（ingest 与首次启动用）；旧版本库自动重建 */
 export function initDb(): Database.Database {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const db = new Database(DB_PATH);
   db.pragma("journal_mode = WAL");
-  db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
+  const current = db.pragma("user_version", { simple: true }) as number;
+  if (current !== SCHEMA_VERSION) {
+    if (current > 0) {
+      console.log(
+        `[db] schema 版本 ${current} → ${SCHEMA_VERSION}，旧投影库自动重建（重新 ingest 即可）`
+      );
+      db.exec(KNOWN_TABLES.map((t) => `DROP TABLE IF EXISTS ${t}`).join("; "));
+    }
+    db.exec(fs.readFileSync(SCHEMA_PATH, "utf8"));
+    db.pragma(`user_version = ${SCHEMA_VERSION}`);
+  }
   return db;
 }
 

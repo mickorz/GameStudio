@@ -16,7 +16,7 @@ const ALIGN_RULES = [
   { id: "container", desc: "内容容器 1440px + px-5/8", archive: "max-w-[1440px] px-5 sm:px-8", marks: ["max-w-[1440px]", "px-5", "sm:px-8"] },
   { id: "nav-height", desc: "导航高度 62/80px", archive: "h-[62px] lg:h-20", marks: ["h-[62px]", "lg:h-20"] },
   { id: "nav-link", desc: "导航链接 clamp 字号 + medium 字重", archive: "text-[clamp(13.5px,1.15vw,16px)] font-medium tracking-[-0.01em]", marks: ["text-[clamp(13.5px,1.15vw,16px)]", "tracking-[-0.01em]"] },
-  { id: "hero-title", desc: "Hero 标题 48/72/88px medium 紧字距", archive: "text-[48px] sm:text-[72px] lg:text-[88px] leading-[1.0] tracking-[-0.035em]", marks: ["text-[48px]", "sm:text-[72px]", "lg:text-[88px]", "tracking-[-0.035em]"] },
+  { id: "hero-title", desc: "Hero 标题 48/72/84px medium 紧字距（appllama 88px，中文 84px 本地化微调）", archive: "text-[48px] sm:text-[72px] lg:text-[88px] leading tracking-[-0.035em]", marks: ["text-[48px]", "sm:text-[72px]", "lg:text-[84px]", "tracking-[-0.035em]"] },
   { id: "cta", desc: "主/次 CTA 按钮", archive: "btn-accent h-14 / btn-glass h-14", marks: ["btn-accent", "btn-glass"] },
   { id: "grid", desc: "卡片网格 lg 3 列 gap-y-12", archive: "lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12", marks: ["lg:grid-cols-3", "lg:gap-y-12"] },
   { id: "card", desc: "卡片 20px 圆角 + catalog 阴影 + hover 抬升", archive: "rounded-[1.25rem] border-sep hover:bg-surface-raised", marks: ["rounded-[1.25rem]", "shadow-catalog-card", "hover:bg-surface-raised"] },

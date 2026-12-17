@@ -40,14 +40,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               ))}
             </nav>
             <div className="ml-auto flex items-center gap-3">
-              {/* 搜索（P2 T13 接通） */}
+              {/* 搜索（P2 T13 接通；胶囊样式对齐 appllama） */}
               <form action="/search" className="flex">
-                <input
-                  type="search"
-                  name="q"
-                  placeholder="搜索游戏 / 屏幕 / 元素"
-                  className="w-44 rounded-[10px] border border-sep bg-field px-3 py-2 text-[13.5px] text-label-primary placeholder:text-label-tertiary/60 focus:border-brand/50 focus:outline-none"
-                />
+                <button
+                  type="submit"
+                  className="flex h-10 w-[210px] cursor-text items-center gap-2 rounded-full border border-sep bg-field px-4 text-[13.5px] text-label-tertiary transition-colors hover:border-sep-strong"
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+                  </svg>
+                  搜索
+                  <svg viewBox="0 0 24 24" className="ml-auto h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="1.6" fill="currentColor" stroke="none"/><path d="m5 17 4-4 3 3 4-5 3 4" strokeLinejoin="round"/></svg>
+                  <span className="rounded border border-sep px-1.5 font-mono text-[10px] text-label-tertiary">/</span>
+                </button>
               </form>
               {/* 米色 CTA（对齐 appllama Get started；真实动作=GitHub 仓库） */}
               <a
