@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { marked } from "marked";
 import StatCard from "@/components/StatCard";
 import TagNav from "@/components/TagNav";
-import { getGame, listScreens, listFlows, listExplorations, screenElementCounts } from "@/lib/queries";
+import { getGame, listScreens, listFlows, listExplorations, screenElementCounts, hasDesignDoc } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +19,8 @@ export default async function GameDetail({
 
   const game = getGame(gameId);
   if (!game) notFound();
+
+  const designExists = hasDesignDoc(gameId);
 
   const screens = listScreens(gameId);
   const flows = listFlows(gameId);
@@ -92,6 +94,18 @@ export default async function GameDetail({
         <StatCard label="交互模式" value={game.interaction_mode ?? "-"} sub="interaction" />
         <StatCard label="采集日期" value={game.captured_at ?? "-"} sub="captured at" />
       </div>
+
+      {/* 设计规范入口（有 design.md 时显示，P1 T11） */}
+      {designExists && (
+        <div className="mt-4">
+          <Link
+            href={`/games/${gameId}/design`}
+            className="inline-flex items-center gap-2 rounded-lg border border-divider bg-ink-soft px-4 py-2 text-sm text-brand transition-colors hover:border-brand/40"
+          >
+            查看设计规范（调色板 / 排版 / 设计模式）
+          </Link>
+        </div>
+      )}
 
       {/* flow 标签导航（清单 B3，筛选驱动） */}
       <div className="mt-6">

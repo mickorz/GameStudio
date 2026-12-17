@@ -138,6 +138,19 @@ export function screenElementCounts(gameId: string): Map<string, number> {
   }
 }
 
+/** 是否存在设计规范（详情页入口显隐） */
+export function hasDesignDoc(gameId: string): boolean {
+  const db = getDb();
+  try {
+    return (
+      (db.prepare("SELECT COUNT(*) c FROM design_docs WHERE game_id=?").get(gameId) as { c: number })
+        .c > 0
+    );
+  } finally {
+    db.close();
+  }
+}
+
 /** 单屏完整数据（屏 + 元素标注） */
 export function getScreenWithElements(
   gameId: string,
