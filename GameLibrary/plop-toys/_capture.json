@@ -1,0 +1,23 @@
+{
+ "source": "https://plop.toys/",
+ "platform": "standalone",
+ "engine": {
+  "id": "canvas",
+  "name": "原生 Canvas（自研 Plop 引擎，多 canvas）",
+  "evidence": [
+   "html: petal.js/play.js/engine.js/models.js 等自研脚本",
+   "canvas 多个 829x829/1873x892/112x112"
+  ]
+ },
+ "engineProbe": {
+  "id": "canvas",
+  "evidence": [
+   "html:canvas"
+  ]
+ },
+ "strategy": "static-download",
+ "files": 228,
+ "bytes": 6637889,
+ "notes": "直链单页游戏 plop.toys：Cloudflare 挡 Node/curl（403），用 ego 浏览器 page.fetch 同源下载（index.html + 全部 JS + art 213 张 webp + 字体）；静态资源递归落盘，无外部依赖；/api/play-counts 运行时接口离线会静默失败（不影响游戏）",
+ "verified": ""
+}

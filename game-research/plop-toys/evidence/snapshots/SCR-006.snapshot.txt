@@ -1,0 +1,53 @@
+[p1 "Plop"]
+root
+  container
+    canvas
+    canvas
+    image "plop"
+    button "Nightfall" [ref=2, loc=css:button[aria-label="Nightfall"]]
+      canvas
+    button "Mute" [ref=3, loc=css:button[aria-label="Mute"]]
+      canvas
+    button "Focus mode" [ref=4, loc=css:button[aria-label="Focus mode"]]
+      canvas
+    button "Zoom" [ref=5, loc=css:button[aria-label="Zoom"]]
+      canvas
+      text "Zoom"
+    button "Level 5, Buttercup, 5 of 12 notes. Pull the ring down. Pull the ring down, then let go.. What levels unlock" [ref=6]
+      canvas
+      text "Level 5"
+      text "Clover next"
+      text "Pull the ring down"
+      image
+    container "Choose a toy"
+      button "Clover · Finish the lap to play any toy." [ref=7, loc=css:button[aria-label="Clover · Finish the lap to play any toy."]]
+        image
+      button "Jelly · Finish the lap to play any toy." [ref=8, loc=css:button[aria-label="Jelly · Finish the lap to play any toy."]]
+        image
+      button "Meadow · Finish the lap to play any toy." [ref=9, loc=css:button[aria-label="Meadow · Finish the lap to play any toy."]]
+        image
+      button "Slice · Finish the lap to play any toy." [ref=10, loc=css:button[aria-label="Slice · Finish the lap to play any toy."]]
+        image
+      button "Snap · Finish the lap to play any toy." [ref=11, loc=css:button[aria-label="Snap · Finish the lap to play any toy."]]
+        image
+      button "Garden · Pull the ring down, then let go." [ref=12, loc=css:button[aria-label="Garden · Pull the ring down, then let go."]]
+        image
+    button "How to play" [ref=13, loc=css:button[aria-label="How to play"]]
+      text "?"
+    image
+    text "Jelly"
+    text "Finish the lap to play any toy."
+  dialog_modal "Garden" [ref=15]
+    button "Close" [ref=16, loc=css:button[aria-label="Close"]]
+      canvas
+    heading
+      text "Garden"
+    container
+      button "Play" [ref=17, loc=css:button[aria-label="Play"]]
+        image
+      paragraph
+        text "Pull the ring down, then let go."
+      button [ref=18]
+        text "Sound & controls"
+      button [ref=19]
+        text "Play"

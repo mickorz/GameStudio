@@ -1,0 +1,16 @@
+{
+  "gameId": "plop-toys",
+  "source": "E:/WorkProjects/webbuild-kb/workspace/game-clone/standalone/plop-toys（本地构建，http://localhost:8442/）",
+  "capturedAt": "2026-12-16",
+  "tool": "ego-browser",
+  "interactionMode": "hybrid",
+  "environment": { "viewport": { "width": 1499, "height": 714 }, "dpr": 1.25 },
+  "screens": ["SCR-001", "SCR-002", "SCR-003", "SCR-004", "SCR-005", "SCR-006"],
+  "flows": ["FLOW-001", "FLOW-002", "FLOW-003", "FLOW-004"],
+  "unexplored": [
+    { "entry": "discovery 解锁 toast 高清瞬抓", "reason": "toast 约 2s 自动消失且升级瞬间伴随自动切换，轮询未命中窗口" },
+    { "entry": "Meadow 刮开后的完整画面", "reason": "刮满即升级自动切走，仅采到 8% 刮画中态" },
+    { "entry": "移动竖屏布局", "reason": "响应式设计，本包仅采桌面横屏 1499x714" },
+    { "entry": "音频与音效设计", "reason": "截图采集无法覆盖音频" }
+  ]
+}

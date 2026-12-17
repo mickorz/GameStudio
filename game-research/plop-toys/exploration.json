@@ -1,0 +1,96 @@
+{
+  "entryScreen": "SCR-001",
+  "entries": [
+    {
+      "id": "ENT-001",
+      "screen": "SCR-001",
+      "element": "Nightfall 夜间模式",
+      "status": "explored",
+      "result": "SCR-001",
+      "note": "state 变体 dark（ACT-002）"
+    },
+    {
+      "id": "ENT-002",
+      "screen": "SCR-001",
+      "element": "Sound 静音开关",
+      "status": "explored",
+      "result": "SCR-001",
+      "note": "state 变体 muted（ACT-004）"
+    },
+    {
+      "id": "ENT-003",
+      "screen": "SCR-001",
+      "element": "Focus mode 专注模式",
+      "status": "explored",
+      "result": "SCR-001",
+      "note": "state 变体 zen（ACT-003）"
+    },
+    {
+      "id": "ENT-004",
+      "screen": "SCR-001",
+      "element": "玩具 pick 手动切换",
+      "status": "explored",
+      "result": "SCR-002",
+      "note": "门控规则实测：未完成 lap 时提示 Finish the lap to play any toy（ACT-005~007）；lap 完成瞬间窗口可切（ACT-015）"
+    },
+    {
+      "id": "ENT-005",
+      "screen": "SCR-001",
+      "element": "pop 玩法（点击/划动/Space pop 花瓣）",
+      "status": "explored",
+      "result": "SCR-001",
+      "note": "8 瓣一环，fill 13% 步进，满 100% 升级（ACT-008）"
+    },
+    {
+      "id": "ENT-006",
+      "screen": "SCR-001",
+      "element": "升级解锁链",
+      "status": "explored",
+      "result": "SCR-006",
+      "note": "L1 解锁 Jelly 不切换 → L2 自动切 Meadow → L3 Slice → L4 Snap → L5 Garden（ACT-009~012）"
+    },
+    {
+      "id": "ENT-007",
+      "screen": "SCR-006",
+      "element": "Garden 拉环 + 说明模态",
+      "status": "explored",
+      "result": "SCR-006",
+      "note": "Level 5 环满弹说明 dialog，可关闭（ACT-013）"
+    },
+    {
+      "id": "ENT-008",
+      "screen": "SCR-001",
+      "element": "清档重置（localStorage plop* 删除 + reload）",
+      "status": "explored",
+      "result": "SCR-001",
+      "note": "回 Level 0 重新解锁链（ACT-014）"
+    },
+    {
+      "id": "ENT-009",
+      "screen": "SCR-002",
+      "element": "Jelly hold 挤压",
+      "status": "explored",
+      "result": "SCR-002",
+      "note": "按住拖拽即时形变，state 变体 squeezed"
+    },
+    {
+      "id": "ENT-010",
+      "screen": "SCR-005",
+      "element": "Snap tap 碎块",
+      "status": "explored",
+      "result": "SCR-005",
+      "note": "55%→82%→100% 过程采样（ACT-012）"
+    },
+    {
+      "id": "ENT-011",
+      "screen": "SCR-001",
+      "element": "discovery 解锁 toast 高清瞬抓",
+      "status": "failed",
+      "reason": "toast 显示约 2s 且升级瞬间自动切换玩具，轮询未命中窗口"
+    }
+  ],
+  "metrics": {
+    "explorationCoverage": 0.91,
+    "successRate": 0.91
+  }
+}

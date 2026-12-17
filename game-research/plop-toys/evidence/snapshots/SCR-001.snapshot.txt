@@ -1,0 +1,43 @@
+[p1 "Plop"]
+root
+  container
+    application "Clover. Tap each petal or sweep around. Space pops a petal." [ref=1]
+      canvas
+    canvas
+    image "plop"
+    container
+      button "Nightfall" [ref=2, loc=css:button[aria-label="Nightfall"]]
+        canvas
+      button "Mute" [ref=3, loc=css:button[aria-label="Mute"]]
+        canvas
+      button "Focus mode" [ref=4, loc=css:button[aria-label="Focus mode"]]
+        canvas
+      button "Zoom" [ref=5, loc=css:button[aria-label="Zoom"]]
+        canvas
+        text "Zoom"
+    button "Level 0, Sunny, 0 of 8 petals. Tap the petals. Tap each petal or sweep around.. What levels unlock" [ref=6]
+      canvas
+      container
+        container
+          text "Level 0"
+          text "Jelly next"
+        text "Tap the petals"
+      image
+    container "Choose a toy"
+      button "Clover · Tap each petal or sweep around." [ref=7, loc=css:button[aria-label="Clover · Tap each petal or sweep around."]]
+        image
+      button "Jelly · Level 1" [ref=8, loc=css:button[aria-label="Jelly · Level 1"]]
+        image
+      button "Meadow · Level 2" [ref=9, loc=css:button[aria-label="Meadow · Level 2"]]
+        image
+      button "Slice · Level 3" [ref=10, loc=css:button[aria-label="Slice · Level 3"]]
+        image
+      button "Snap · Level 4" [ref=11, loc=css:button[aria-label="Snap · Level 4"]]
+        image
+      button "Garden · Level 5" [ref=12, loc=css:button[aria-label="Garden · Level 5"]]
+        image
+    container
+      button "How to play" [ref=13, loc=css:button[aria-label="How to play"]]
+        text "?"
+      button "Refill the petals" [ref=14, loc=css:button[aria-label="Refill the petals"]]
+        canvas

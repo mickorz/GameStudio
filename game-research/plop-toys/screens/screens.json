@@ -1,0 +1,694 @@
+[
+  {
+    "id": "SCR-001",
+    "name": "Home / Pop 玩具（Clover 默认）",
+    "type": "home",
+    "screenshot": "img/SCR-001-home.png",
+    "viewport": {
+      "width": 1499,
+      "height": 714,
+      "dpr": 1.25
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001",
+      "FLOW-002",
+      "FLOW-003"
+    ],
+    "states": [
+      {
+        "stateId": "STATE-001-01",
+        "state": "special",
+        "label": "夜间模式（暗紫夜幕，UI 变深色暖黄）",
+        "sequence": 1,
+        "screenshot": "img/SCR-001-home-dark.png",
+        "note": "body.dark，过渡 0.81s"
+      },
+      {
+        "stateId": "STATE-001-02",
+        "state": "special",
+        "label": "专注模式（zen，隐藏全部 UI，玩具放大）",
+        "sequence": 2,
+        "screenshot": "img/SCR-001-home-zen.png",
+        "note": "body.zen"
+      },
+      {
+        "stateId": "STATE-001-03",
+        "state": "special",
+        "label": "静音（喇叭图标 off 态）",
+        "sequence": 3,
+        "screenshot": "img/SCR-001-home-muted.png",
+        "note": "aria-pressed=false"
+      }
+    ],
+    "elements": [
+      {
+        "id": "ELM-001",
+        "type": "image",
+        "name": "Plop 手写 logo（倾斜 -2deg）",
+        "position": "top-left",
+        "bounds": {
+          "x": 0.0324,
+          "y": 0.0365,
+          "width": 0.0705,
+          "height": 0.0751
+        },
+        "style": {
+          "textColor": "#42291e"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-002",
+        "type": "button",
+        "name": "Nightfall 夜间切换",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.772,
+          "y": 0.039,
+          "width": 0.0334,
+          "height": 0.07
+        },
+        "style": {
+          "shape": "round",
+          "backgroundColor": "#fffdf9"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-003",
+        "type": "toggle",
+        "name": "Sound 静音开关",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.8164,
+          "y": 0.039,
+          "width": 0.0334,
+          "height": 0.07
+        },
+        "style": {
+          "shape": "round"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-004",
+        "type": "toggle",
+        "name": "Focus mode 专注模式（zen）",
+        "position": "top-right",
+        "bounds": {
+          "x": 0.8607,
+          "y": 0.039,
+          "width": 0.0334,
+          "height": 0.07
+        },
+        "style": {
+          "shape": "round"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-005",
+        "type": "progress",
+        "name": "Level 进度（星标 + Leveltxt + 8 格进度条，填满升一级）",
+        "position": "bottom-left",
+        "bounds": {
+          "x": 0.033,
+          "y": 0.8581,
+          "width": 0.1589,
+          "height": 0.07
+        },
+        "style": {
+          "backgroundColor": "#fffdf9",
+          "fillColor": "#ffad12",
+          "shape": "pill"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-006",
+        "type": "list",
+        "name": "玩具托盘 tray（6 个 pick：Clover/Jelly/Meadow/Slice/Snap/Garden）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.3543,
+          "y": 0.8357,
+          "width": 0.2916,
+          "height": 0.1148
+        },
+        "style": {
+          "backgroundColor": "#fff",
+          "shape": "pill"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-007",
+        "type": "button",
+        "name": "Pick 玩具钮（选中放大旋转 -7deg，未解锁 sealed + 锁标）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.3623,
+          "y": 0.8497,
+          "width": 0.0414,
+          "height": 0.0868
+        },
+        "style": {
+          "shape": "circle"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-002"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-008",
+        "type": "other",
+        "name": "Stage 舞台（canvas 花瓣玩具：点击/划动/Space 键 pop 花瓣）",
+        "position": "center",
+        "bounds": {
+          "x": 0.3411,
+          "y": 0.1107,
+          "width": 0.3179,
+          "height": 0.6674
+        },
+        "style": {
+          "backgroundColor": "#fffefc"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-001"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#432b20",
+      "accent": "#ffad12",
+      "background": "#fffefc",
+      "surface": "#fffdf9",
+      "night": "#242941"
+    },
+    "transitions": [
+      {
+        "trigger": "pop 满 8 瓣（lap 完成）",
+        "target": "SCR-001",
+        "verified": true,
+        "evidence": [
+          "ACT-008"
+        ],
+        "note": "升级 Level 1 解锁 Jelly，停留本屏"
+      },
+      {
+        "trigger": "lap 完成瞬间点击 Jelly pick（窗口放行）",
+        "target": "SCR-002",
+        "verified": true,
+        "evidence": [
+          "ACT-015"
+        ]
+      },
+      {
+        "trigger": "第二环完成 Level 2（自动切换新解锁）",
+        "target": "SCR-003",
+        "verified": true,
+        "evidence": [
+          "ACT-009"
+        ]
+      },
+      {
+        "trigger": "点击 Nightfall / Focus / Sound",
+        "target": "SCR-001",
+        "verified": true,
+        "evidence": [
+          "ACT-002",
+          "ACT-003",
+          "ACT-004"
+        ],
+        "note": "state 变体"
+      }
+    ],
+    "samplingNote": "桌面横屏 1499x714 dpr1.25；移动竖屏布局未采样"
+  },
+  {
+    "id": "SCR-002",
+    "name": "Jelly 玩具（握压果冻）",
+    "type": "gameplay",
+    "screenshot": "img/SCR-002-jelly.png",
+    "viewport": {
+      "width": 1499,
+      "height": 714,
+      "dpr": 1.25
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001"
+    ],
+    "states": [
+      {
+        "stateId": "STATE-002-01",
+        "state": "special",
+        "label": "Jelly 被挤压变形（按住拖拽）",
+        "sequence": 1,
+        "screenshot": "img/SCR-002-jelly-squeezed.png",
+        "note": "hold 交互即时形变"
+      }
+    ],
+    "elements": [
+      {
+        "id": "ELM-001",
+        "type": "other",
+        "name": "Jelly 主体（canvas 果冻，hold 按住拖拽挤压）",
+        "position": "center",
+        "bounds": {
+          "x": 0.3411,
+          "y": 0.1107,
+          "width": 0.3179,
+          "height": 0.6674
+        },
+        "interaction": {
+          "type": "hold",
+          "target": "SCR-002"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-002",
+        "type": "text",
+        "name": "玩法提示（Hold, let go, then squeeze again.）",
+        "position": "top-center",
+        "bounds": {
+          "x": 0.35,
+          "y": 0.06,
+          "width": 0.3,
+          "height": 0.04
+        },
+        "style": {
+          "textColor": "#89715e"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-003",
+        "type": "list",
+        "name": "玩具托盘（Jelly 高亮选中）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.3543,
+          "y": 0.8357,
+          "width": 0.2916,
+          "height": 0.1148
+        },
+        "style": {
+          "backgroundColor": "#fff",
+          "shape": "pill"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-004",
+        "type": "progress",
+        "name": "Level 进度（Jelly 环）",
+        "position": "bottom-left",
+        "bounds": {
+          "x": 0.033,
+          "y": 0.8581,
+          "width": 0.1589,
+          "height": 0.07
+        },
+        "style": {
+          "fillColor": "#ffad12"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#432b20",
+      "accent": "#ffad12",
+      "background": "#fffefc"
+    },
+    "transitions": [],
+    "samplingNote": "Jelly 解锁链自动切换会跳过本屏；需在 lap 完成窗口手动抢切（见 exploration ENT-008）"
+  },
+  {
+    "id": "SCR-003",
+    "name": "Meadow 玩具（划动揭画）",
+    "type": "gameplay",
+    "screenshot": "img/SCR-003-meadow.png",
+    "viewport": {
+      "width": 1499,
+      "height": 714,
+      "dpr": 1.25
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001"
+    ],
+    "states": [],
+    "elements": [
+      {
+        "id": "ELM-001",
+        "type": "other",
+        "name": "Meadow 主体（canvas 遮盖画，swipe 刮开）",
+        "position": "center",
+        "bounds": {
+          "x": 0.3411,
+          "y": 0.1107,
+          "width": 0.3179,
+          "height": 0.6674
+        },
+        "interaction": {
+          "type": "drag",
+          "target": "SCR-003"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-002",
+        "type": "text",
+        "name": "玩法提示（Swipe to uncover the picture.）",
+        "position": "top-center",
+        "bounds": {
+          "x": 0.35,
+          "y": 0.06,
+          "width": 0.3,
+          "height": 0.04
+        },
+        "style": {
+          "textColor": "#89715e"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-003",
+        "type": "list",
+        "name": "玩具托盘（Meadow 高亮）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.3543,
+          "y": 0.8357,
+          "width": 0.2916,
+          "height": 0.1148
+        },
+        "style": {
+          "shape": "pill"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#432b20",
+      "accent": "#ffad12",
+      "background": "#fffefc"
+    },
+    "transitions": [
+      {
+        "trigger": "swipe 刮满一环（Level 3 自动切 Slice）",
+        "target": "SCR-004",
+        "verified": true,
+        "evidence": [
+          "ACT-010"
+        ]
+      }
+    ],
+    "samplingNote": "刮画进行到 8% 采样；完整画面内容未采（刮满即升级切走）"
+  },
+  {
+    "id": "SCR-004",
+    "name": "Slice 玩具（划线切片）",
+    "type": "gameplay",
+    "screenshot": "img/SCR-004-slice.png",
+    "viewport": {
+      "width": 1499,
+      "height": 714,
+      "dpr": 1.25
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001"
+    ],
+    "states": [],
+    "elements": [
+      {
+        "id": "ELM-001",
+        "type": "other",
+        "name": "Slice 主体（canvas，划线切割）",
+        "position": "center",
+        "bounds": {
+          "x": 0.3523,
+          "y": 0.1342,
+          "width": 0.2955,
+          "height": 0.6203
+        },
+        "interaction": {
+          "type": "drag",
+          "target": "SCR-004"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-002",
+        "type": "list",
+        "name": "玩具托盘（Slice 高亮）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.3543,
+          "y": 0.8357,
+          "width": 0.2916,
+          "height": 0.1148
+        },
+        "style": {
+          "shape": "pill"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#432b20",
+      "accent": "#ffad12",
+      "background": "#fffefc"
+    },
+    "transitions": [
+      {
+        "trigger": "划满一环（Level 4 自动切 Snap）",
+        "target": "SCR-005",
+        "verified": true,
+        "evidence": [
+          "ACT-011"
+        ]
+      }
+    ],
+    "samplingNote": "划线探测到 fill 38%~100%；切片物理细节未逐帧采集"
+  },
+  {
+    "id": "SCR-005",
+    "name": "Snap 玩具（敲碎巧克力）",
+    "type": "gameplay",
+    "screenshot": "img/SCR-005-snap.png",
+    "viewport": {
+      "width": 1499,
+      "height": 714,
+      "dpr": 1.25
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001"
+    ],
+    "states": [
+      {
+        "stateId": "STATE-005-01",
+        "state": "special",
+        "label": "敲碎进行中（fill 55%）",
+        "sequence": 1,
+        "screenshot": "img/SCR-005-snap-cracked.png",
+        "note": "tap 各碎块"
+      },
+      {
+        "stateId": "STATE-005-02",
+        "state": "special",
+        "label": "进度 82%（临完成）",
+        "sequence": 2,
+        "screenshot": "img/SCR-005-snap-progress.png",
+        "note": ""
+      }
+    ],
+    "elements": [
+      {
+        "id": "ELM-001",
+        "type": "other",
+        "name": "Snap 主体（canvas 巧克力块，tap 碎块开裂）",
+        "position": "center",
+        "bounds": {
+          "x": 0.3523,
+          "y": 0.1342,
+          "width": 0.2955,
+          "height": 0.6203
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-005"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-002",
+        "type": "text",
+        "name": "玩法提示（Tap each piece to crack it.）",
+        "position": "top-center",
+        "bounds": {
+          "x": 0.35,
+          "y": 0.06,
+          "width": 0.3,
+          "height": 0.04
+        },
+        "style": {
+          "textColor": "#89715e"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-003",
+        "type": "list",
+        "name": "玩具托盘（Snap 高亮）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.3543,
+          "y": 0.8357,
+          "width": 0.2916,
+          "height": 0.1148
+        },
+        "style": {
+          "shape": "pill"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#432b20",
+      "accent": "#ffad12",
+      "background": "#fffefc"
+    },
+    "transitions": [
+      {
+        "trigger": "敲碎一环（Level 5 延迟自动切 Garden）",
+        "target": "SCR-006",
+        "verified": true,
+        "evidence": [
+          "ACT-012"
+        ]
+      }
+    ],
+    "samplingNote": ""
+  },
+  {
+    "id": "SCR-006",
+    "name": "Garden 终局（拉环音乐盒花园）",
+    "type": "gameplay",
+    "screenshot": "img/SCR-006-garden.png",
+    "viewport": {
+      "width": 1499,
+      "height": 714,
+      "dpr": 1.25
+    },
+    "overlayOf": null,
+    "flows": [
+      "FLOW-001",
+      "FLOW-004"
+    ],
+    "states": [
+      {
+        "stateId": "STATE-006-01",
+        "state": "special",
+        "label": "Garden 说明模态（Pull the ring down, then let go）",
+        "sequence": 1,
+        "screenshot": "img/SCR-006-garden-complete-dialog.png",
+        "note": "dialog#box：玩法说明 + Sound & controls + Space pulls the ring"
+      }
+    ],
+    "elements": [
+      {
+        "id": "ELM-001",
+        "type": "other",
+        "name": "Garden 主体（canvas 拉环音乐盒）",
+        "position": "center",
+        "bounds": {
+          "x": 0.3714,
+          "y": 0.1652,
+          "width": 0.2573,
+          "height": 0.5402
+        },
+        "interaction": {
+          "type": "drag",
+          "target": "SCR-006"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-002",
+        "type": "dialog",
+        "name": "说明模态 dialog#box（Garden 玩法 + 按键说明 + Play 按钮）",
+        "position": "center",
+        "bounds": {
+          "x": 0.28,
+          "y": 0.18,
+          "width": 0.44,
+          "height": 0.64
+        },
+        "style": {
+          "backgroundColor": "#fffefc",
+          "shape": "rounded-36px",
+          "note": "backdrop 模糊 #5b34182e"
+        },
+        "interaction": {
+          "type": "click",
+          "target": "SCR-006"
+        },
+        "source": "dom"
+      },
+      {
+        "id": "ELM-003",
+        "type": "list",
+        "name": "玩具托盘（Garden 高亮）",
+        "position": "bottom-center",
+        "bounds": {
+          "x": 0.3543,
+          "y": 0.8357,
+          "width": 0.2916,
+          "height": 0.1148
+        },
+        "style": {
+          "shape": "pill"
+        },
+        "source": "dom"
+      }
+    ],
+    "colors": {
+      "primary": "#432b20",
+      "accent": "#ffd244",
+      "background": "#fffefc"
+    },
+    "transitions": [
+      {
+        "trigger": "完成拉环（环满弹说明模态）",
+        "target": "SCR-006",
+        "verified": true,
+        "evidence": [
+          "ACT-013"
+        ]
+      }
+    ],
+    "samplingNote": "Garden 为终局模式（Level 5 封顶）；进入后 pick 手动切换无响应，无法切回其他玩具（本包限制）"
+  }
+]
