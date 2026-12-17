@@ -24,6 +24,10 @@ const ALIGN_RULES = [
   { id: "token-surface", desc: "卡片底/hover token 同值", archive: "--color-surface:33 32 32 / raised:50 49 49", marks: ["rgb(33 32 32)", "rgb(50 49 49)"] },
   { id: "token-sep", desc: "分隔线 token（白基色低透明）", archive: "--color-sep:247 245 243", marks: ["rgb(247 245 243"] },
   { id: "ease-spring", desc: "弹性缓动", archive: "cubic-bezier(.32,.72,0,1)", marks: ["cubic-bezier(.32,.72,0,1)"] },
+  { id: "ticket-hero", desc: "详情页磨砂玻璃撕票卡（AppHero 复刻）", archive: "AppHero_doc radius 28px + face 170deg 白光渐变 + perf 撕线 + 双层投影", marks: ["ticket-hero", "ticket-perf", "ticket-notch", "ticket-ring"] },
+  { id: "gate-fields", desc: "栅栏字段（fieldLabel uppercase .145em + numeral .86）", archive: "AppHero_fieldLabel 10.5px/600/.145em + AppHero_numeral lh.86", marks: ["gate-label", "gate-numeral"] },
+  { id: "rank-chip", desc: "rank 徽章 pill", archive: "AppHero_rankChip chip-bg/chip-rule", marks: ["rank-chip"] },
+  { id: "screens-rail", desc: "详情页资产流横滑轨道", archive: "screens rail 横向滚动", marks: ["overflow-x-auto"] },
 ];
 
 // 已知豁免（有意保留的差异，注明理由）
