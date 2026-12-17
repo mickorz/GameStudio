@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/list_games.schema.json",
+  "title": "list_games",
+  "description": "工具 1/15：游戏列表与多维过滤（M1）。实现约束见 GAME_DESIGN_MCP_SPEC.md 第四节。",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "query": { "type": "string", "description": "关键词（name 等不分大小写包含匹配，多词 AND）" },
+        "filters": {
+          "type": "object",
+          "properties": {
+            "genre": { "type": "array", "items": { "type": "string" } },
+            "gameplay": { "type": "array", "items": { "type": "string" } },
+            "engine": { "type": "string" },
+            "renderer": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/renderer" },
+            "inputMode": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        },
+        "sort": { "enum": ["screens", "patterns"], "description": "按数量降序；默认 gameId+采集顺序，无商业表现排序" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+        "offset": { "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "description": "{ items: GameSummary[], total, limit, offset }",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string" },
+              "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+              "genre": { "type": "array", "items": { "type": "string" } },
+              "gameplay": { "type": "array", "items": { "type": "string" } },
+              "engine": { "type": ["string", "null"] },
+              "renderers": { "type": "array", "items": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/renderer" } },
+              "inputModes": { "type": "array", "items": { "type": "string" } },
+              "screenCount": { "type": "integer" },
+              "patternCount": { "type": "integer" },
+              "evidenceStatus": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/evidenceStatus" }
+            },
+            "required": ["ref", "gameId"]
+          }
+        },
+        "total": { "type": "integer" },
+        "limit": { "type": "integer" },
+        "offset": { "type": "integer" }
+      },
+      "required": ["items", "total", "limit", "offset"]
+    }
+  },
+  "required": ["input", "output"]
+}

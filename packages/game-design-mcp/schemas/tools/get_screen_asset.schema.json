@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/get_screen_asset.schema.json",
+  "title": "get_screen_asset",
+  "description": "工具 15/15：截图资产读取（F1 正式计入；M5/M8）。MCP 参数不接受任意文件路径，媒体读取只走 assetRef。",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "assetRef": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/SCR-\\d{3}(/STATE-\\d{3}-\\d{2})?/screenshot$",
+          "description": "{gameId}/{screenId}/screenshot 或 {gameId}/{screenId}/{stateId}/screenshot"
+        }
+      },
+      "required": ["assetRef"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "description": "映射为 MCP Image Content：{ type: 'image', data(base64), mimeType }。不返回本机绝对路径（对远程 Agent 无意义）。",
+      "properties": {
+        "type": { "const": "image" },
+        "data": { "type": "string", "contentEncoding": "base64" },
+        "mimeType": { "enum": ["image/png", "image/jpeg", "image/webp", "image/gif"] }
+      },
+      "required": ["type", "data", "mimeType"]
+    }
+  },
+  "required": ["input", "output"],
+  "securityNote": "读取路径由 screens.json 登记信息解析，经 resolveMedia 四层防护（段校验/gameId 格式/resolve 前缀/realpath 防符号链接逃逸），越界一律拒绝。"
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/get_element_screens.schema.json",
+  "title": "get_element_screens",
+  "description": "工具 10/15：使用指定元素家族/类型的 Screen 列表（family 与 type 至少提供一个）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "family": { "type": "string" },
+        "type": { "type": "string" }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["family"] },
+        { "required": ["type"] }
+      ]
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string" },
+              "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+              "screenId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/scrId" },
+              "screenName": { "type": "string" },
+              "matchedElements": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "elementRef": { "type": "string" },
+                    "elementId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/elmId" },
+                    "name": { "type": "string" }
+                  },
+                  "required": ["elementRef", "elementId"]
+                }
+              }
+            },
+            "required": ["ref", "gameId", "screenId", "screenName", "matchedElements"]
+          }
+        },
+        "total": { "type": "integer", "description": "命中 Screen 总数" }
+      },
+      "required": ["items", "total"]
+    }
+  },
+  "required": ["input", "output"]
+}

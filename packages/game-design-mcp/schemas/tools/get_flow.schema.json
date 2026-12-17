@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/get_flow.schema.json",
+  "title": "get_flow",
+  "description": "工具 7/15：Flow 全量 + 成员 Screen（journey 顺序）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "flowRef": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/FLOW-\\d{3}$",
+          "description": "Flow ref：{gameId}/{flowId}"
+        }
+      },
+      "required": ["flowRef"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "ref": { "type": "string" },
+        "data": { "$ref": "../../../game-design-core/schemas/flow.schema.json" },
+        "memberScreens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string" },
+              "screenId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/scrId" },
+              "name": { "type": "string" }
+            },
+            "required": ["ref", "screenId", "name"]
+          }
+        }
+      },
+      "required": ["ref", "data", "memberScreens"]
+    }
+  },
+  "required": ["input", "output"]
+}

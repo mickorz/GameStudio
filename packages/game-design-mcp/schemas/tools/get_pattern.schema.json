@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/get_pattern.schema.json",
+  "title": "get_pattern",
+  "description": "工具 12/15：Pattern 全量（observation/interpretation/evidence/observationConfidence + 跨游戏支持计数）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "patternRef": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/PAT-\\d{3}$",
+          "description": "Pattern ref：{gameId}/{patternId}"
+        }
+      },
+      "required": ["patternRef"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "ref": { "type": "string" },
+        "data": { "$ref": "../../../game-design-core/schemas/pattern.schema.json#/definitions/pattern" },
+        "crossGameSupport": {
+          "type": "integer",
+          "description": "F2：独立支持游戏数（含本游戏）"
+        },
+        "supportingPatternRefs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "其他游戏中同 tag/name 匹配的 Pattern ref 列表"
+        }
+      },
+      "required": ["ref", "data", "crossGameSupport", "supportingPatternRefs"]
+    }
+  },
+  "required": ["input", "output"]
+}

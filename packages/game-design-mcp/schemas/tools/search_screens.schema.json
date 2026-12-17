@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/search_screens.schema.json",
+  "title": "search_screens",
+  "description": "工具 4/15：跨游戏 Screen 检索（关键词 + 过滤；v1 无分词语义检索）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "query": { "type": "string", "minLength": 1, "description": "匹配 name/元素名/samplingNote，不分大小写包含，多词 AND" },
+        "filters": {
+          "type": "object",
+          "properties": {
+            "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+            "type": { "type": "string" },
+            "elementFamily": { "type": "string" },
+            "state": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+        "offset": { "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string" },
+              "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+              "screenId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/scrId" },
+              "name": { "type": "string" },
+              "type": { "type": "string" },
+              "matchedReason": { "type": "string", "description": "命中说明（命中的字段与词）" }
+            },
+            "required": ["ref", "gameId", "screenId", "name"]
+          }
+        },
+        "total": { "type": "integer" },
+        "limit": { "type": "integer" },
+        "offset": { "type": "integer" }
+      },
+      "required": ["items", "total", "limit", "offset"]
+    }
+  },
+  "required": ["input", "output"]
+}

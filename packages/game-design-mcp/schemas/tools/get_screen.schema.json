@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/get_screen.schema.json",
+  "title": "get_screen",
+  "description": "工具 5/15：Screen 全量 + 同类推荐（M6 确定性多维度匹配，matchReasons 可解释）。支持 screen_ref 握手：粘贴 crispy-squishy-3d/SCR-002 直接定位。",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "screenRef": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/SCR-\\d{3}$",
+          "description": "Screen ref：{gameId}/{screenId}"
+        }
+      },
+      "required": ["screenRef"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "ref": { "type": "string" },
+        "data": { "$ref": "../../../game-design-core/schemas/screen.schema.json#/definitions/screen" },
+        "relatedScreens": {
+          "type": "array",
+          "description": "确定性推荐（flowType/elementFamily/gameplay 高优先，inputModes/renderers 中，screenType 低）；资料不足返回空数组，不凑数",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string" },
+              "name": { "type": "string" },
+              "matchReasons": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            },
+            "required": ["ref", "name", "matchReasons"]
+          }
+        },
+        "evidenceStatus": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/evidenceStatus" }
+      },
+      "required": ["ref", "data", "relatedScreens", "evidenceStatus"]
+    }
+  },
+  "required": ["input", "output"]
+}

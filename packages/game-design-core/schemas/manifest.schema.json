@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-core/schemas/manifest.schema.json",
+  "title": "GameManifest",
+  "description": "资料包清单（M1 四维独立建模；SPEC v0.2.1）。v0.3 新增 classification/technology/interaction，Batch 4.1-B 完成迁移后为必需。",
+  "type": "object",
+  "properties": {
+    "gameId": { "$ref": "./common.schema.json#/definitions/gameId" },
+    "source": { "type": "string" },
+    "capturedAt": { "type": "string", "format": "date" },
+    "tool": { "const": "ego-browser" },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "viewport": {
+          "type": "object",
+          "properties": {
+            "width": { "type": "number" },
+            "height": { "type": "number" }
+          },
+          "additionalProperties": false
+        },
+        "dpr": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "classification": {
+      "type": "object",
+      "description": "玩法分类（开放枚举数组，游戏可同时具备多特征）",
+      "properties": {
+        "genre": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "gameplay": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      },
+      "required": ["genre", "gameplay"],
+      "additionalProperties": false
+    },
+    "technology": {
+      "type": "object",
+      "description": "engine=\"unknown\" 合法：禁止从 Canvas 推断引擎",
+      "properties": {
+        "engine": { "type": "string", "minLength": 1 },
+        "renderers": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/renderer" }, "minItems": 1 },
+        "platform": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      },
+      "required": ["engine", "renderers", "platform"],
+      "additionalProperties": false
+    },
+    "interaction": {
+      "type": "object",
+      "description": "输入方式（开放枚举，如 pointer-click/pointer-drag/pointer-hold/keyboard）",
+      "properties": {
+        "inputModes": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      },
+      "required": ["inputModes"],
+      "additionalProperties": false
+    },
+    "interactionMode": {
+      "type": "string",
+      "enum": ["dom", "canvas", "hybrid"],
+      "description": "deprecated：v0.2 兼容别名，由 interaction.inputModes 取代"
+    },
+    "screens": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/scrId" } },
+    "flows": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/flowId" } },
+    "unexplored": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entry": { "type": "string" },
+          "reason": { "type": "string" }
+        },
+        "required": ["entry"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["gameId", "tool", "screens", "flows", "unexplored"],
+  "additionalProperties": false
+}

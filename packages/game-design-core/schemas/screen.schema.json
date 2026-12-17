@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-core/schemas/screen.schema.json",
+  "title": "ScreenEntry / ScreenElement / ScreenState / ScreenTransition",
+  "description": "screens/screens.json 数组元素契约（M3 三层分类；SPEC v0.2.1）。element.family/layer 为 v0.3 新增，4.1-B 迁移后必需。",
+  "definitions": {
+    "element": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "./common.schema.json#/definitions/elmId" },
+        "type": {
+          "type": "string",
+          "description": "实际元素类型（开放枚举：button/text/progress/dialog/image/list/toggle/ad/canvas-region/other...）"
+        },
+        "family": {
+          "type": "string",
+          "description": "设计组件家族（开放枚举：primary_action/hud/floating_toolbar/progress_indicator/world_label/inventory_slot/...）"
+        },
+        "layer": { "$ref": "./common.schema.json#/definitions/elementLayer" },
+        "name": { "type": "string" },
+        "position": { "type": "string" },
+        "bounds": { "$ref": "./common.schema.json#/definitions/relativeBounds" },
+        "style": { "type": "object" },
+        "source": { "$ref": "./common.schema.json#/definitions/elementSource" }
+      },
+      "required": ["id"],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "stateId": { "$ref": "./common.schema.json#/definitions/stateId" },
+        "state": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "sequence": { "type": "number" },
+        "screenshot": { "type": "string", "minLength": 1, "description": "相对 screens/ 目录的路径" },
+        "note": { "type": "string" }
+      },
+      "required": ["stateId", "state", "sequence", "screenshot"],
+      "additionalProperties": false
+    },
+    "transition": {
+      "type": "object",
+      "description": "verified=true 时 evidence 必须指向 actions.jsonl 真实记录，且 fromScreen/resultScreen 与所属 Screen/target 一致",
+      "properties": {
+        "trigger": { "type": "string", "minLength": 1 },
+        "target": {
+          "anyOf": [
+            { "$ref": "./common.schema.json#/definitions/scrId" },
+            { "const": "UNKNOWN" }
+          ]
+        },
+        "verified": { "type": "boolean" },
+        "evidence": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/actId" } },
+        "note": { "type": "string" }
+      },
+      "required": ["trigger", "target", "verified"],
+      "additionalProperties": false
+    },
+    "screen": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "./common.schema.json#/definitions/scrId" },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1, "description": "Screen 用途（开放枚举：home/level_select/gameplay/overlay/tutorial/settings/result/loading...）" },
+        "screenshot": { "type": "string", "minLength": 1, "description": "相对 screens/ 目录的主截图路径" },
+        "viewport": {
+          "type": "object",
+          "properties": {
+            "width": { "type": "number" },
+            "height": { "type": "number" },
+            "dpr": { "type": "number" }
+          },
+          "additionalProperties": false
+        },
+        "overlayOf": {
+          "anyOf": [
+            { "$ref": "./common.schema.json#/definitions/scrId" },
+            { "type": "null" }
+          ]
+        },
+        "flows": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/flowId" } },
+        "states": { "type": "array", "items": { "$ref": "#/definitions/state" } },
+        "transitions": { "type": "array", "items": { "$ref": "#/definitions/transition" } },
+        "colors": {
+          "type": "object",
+          "description": "观察配色：语义名 → 6 位 HEX（开放键名）",
+          "additionalProperties": { "$ref": "./common.schema.json#/definitions/hexColor" }
+        },
+        "elements": { "type": "array", "items": { "$ref": "#/definitions/element" } }
+      },
+      "required": ["id", "name", "screenshot"],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/screen"
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/list_patterns.schema.json",
+  "title": "list_patterns",
+  "description": "工具 11/15：Pattern 摘要列表（M4/F2：过滤字段为 observationConfidence，不再有单一 confidence）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+        "observationConfidence": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/observationConfidence" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+        "offset": { "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string" },
+              "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+              "patternId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/patId" },
+              "name": { "type": "string" },
+              "observationConfidence": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/observationConfidence" },
+              "crossGameSupport": {
+                "type": "integer",
+                "description": "F2：支持该模式的独立游戏数（跨游戏聚合模式按 name/tag 匹配计算；同一游戏多 Screen 不重复计数）"
+              }
+            },
+            "required": ["ref", "gameId", "patternId", "name", "observationConfidence"]
+          }
+        },
+        "total": { "type": "integer" },
+        "limit": { "type": "integer" },
+        "offset": { "type": "integer" }
+      },
+      "required": ["items", "total", "limit", "offset"]
+    }
+  },
+  "required": ["input", "output"]
+}

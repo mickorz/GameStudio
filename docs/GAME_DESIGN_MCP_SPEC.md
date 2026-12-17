@@ -1,6 +1,6 @@
 # GAME_DESIGN_MCP_SPEC — GameStudio 设计资料 MCP 接口规范
 
-> 版本：0.2.0-draft（Batch 4.0 修订版，按评审 Action Items M1~M8 修订；冻结后进入 4.1 编码）
+> 版本：0.2.1（Batch 4.1-A 契约冻结版；0.2.0-draft 冻结后按评审 F1/F2 收口）
 > 数据源：`game-research/<gameId>/` 资料包（game-design-capture 产物）
 > 性质：**只读检索层**。不生成设计文档、不修改 Golden Sample 原始证据、不承担设计决策。
 
@@ -81,7 +81,7 @@ v1 不实现，数据结构文档中标注 reserved。
 
 ### Pattern Schema（M4）
 
-`<gameId>/design/patterns.json`（新必需文件）：
+`<gameId>/design/patterns.json`（新必需文件，4.1-B 完成迁移后强制）：
 
 ```json
 [
@@ -91,11 +91,23 @@ v1 不实现，数据结构文档中标注 reserved。
     "observation": "盒子颜色=蚂蚁色=像素色，三重一致",
     "interpretation": "颜色承担玩法识别功能，降低认知负担",
     "evidence": { "screens": ["SCR-002"], "elements": ["ELM-019"] },
-    "confidence": "high",
-    "games": ["antpixelpuzzle"]
+    "observationConfidence": "high",
+    "tags": ["color-coding", "onboarding"]
   }
 ]
 ```
+
+可信度语义分离（F2）——观察可信度、适用性、泛化能力是三个不同阶段的概念，
+不得合并为一个 `confidence` 字段：
+
+| 字段 | 所属阶段 | 含义 |
+| --- | --- | --- |
+| `observationConfidence` | 采集期（patterns.json，本包内） | 观察事实可信度（截图/DOM 证据充分 → high） |
+| `crossGameSupport` | 检索期（MCP `list_patterns` 聚合计算） | 支持该模式的独立游戏数（按 name/tag 聚合；同一游戏多个 Screen 不重复计数） |
+| `applicability` / `generalizationConfidence` | 研究期（Research Skill 产出） | 对当前目标游戏的适用程度 / 跨游戏泛化能力（≥3 独立游戏 → high） |
+
+patterns.json 是单游戏包内文件，**不再携带 `games` 字段**（跨游戏归属由 MCP 聚合层
+计算并随检索结果透出）；`tags` 为可选开放标签，用于跨游戏聚合匹配。
 
 编码前置迁移任务：两个 Golden Sample 的 design.md 模式节 →
 patterns.json（蚂蚁搬画 8 条 + 脆皮捏捏 8 条），逐条核对 evidence。
@@ -138,7 +150,7 @@ Research 的核心依赖视觉分析，MCP 必须让 Agent **真正看到截图*
    远程 Agent 无意义）。
 4. 所有资产读取限制在 `game-research/<gameId>/` 内（见第八节安全边界）。
 
-## 四、工具契约（14 个只读工具，M7）
+## 四、工具契约（15 个只读工具，M7；F1 正式计数）
 
 每个工具的输入/输出 JSON Schema 在 Batch 4.1-A（数据模型冻结）中
 以独立 schema 文件交付。此处为契约摘要。
@@ -158,7 +170,8 @@ Research 的核心依赖视觉分析，MCP 必须让 Agent **真正看到截图*
 | 11 | `list_patterns` | `gameId?`, `confidence?` | Pattern 摘要数组 |
 | 12 | `get_pattern` | `patternRef` | Pattern 全量（observation/interpretation/evidence/confidence） |
 | 13 | `list_boards` | 无 | 研究收藏板列表（`game-design/projects/*/research/boards/`） |
-| 14 | `get_board` | `boardId` | Board 全量 |
+| 14 | `get_board` | `boardId`（`<projectId>/BOARD-NNN`） | Board 全量 |
+| 15 | `get_screen_asset` | `assetRef`（`{gameId}/{screenId}/[/{stateId}]/screenshot`） | 截图资产（MCP Image Content，base64） |
 
 **统一返回结构**：
 - 列表：`{ items: [], total, limit, offset }`
@@ -221,9 +234,9 @@ GAMESTUDIO_ROOT
 - 资料包自动发现：`game-research/` 下 validateGamePackage() PASS 的目录。
 - 启动报告：可用 gameId 列表 + 跳过的损坏资料包及原因。
 
-## 九、验收标准（Batch 4.1-D）
+## 九、验收标准（Batch 4.1-C 实现，4.1-E 联合验收）
 
-- [ ] 14 个工具实现，两个 Golden Sample 全工具遍历可用
+- [ ] 15 个工具实现，两个 Golden Sample 全工具遍历可用
 - [ ] screen_ref 握手 + assetRef 媒体读取（Image Content 实际可看）
 - [ ] relatedScreens 带可解释 matchReasons
 - [ ] patterns.json 迁移完成（16 条，逐条核对 evidence）

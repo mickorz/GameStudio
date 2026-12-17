@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/list_game_screens.schema.json",
+  "title": "list_game_screens",
+  "description": "工具 3/15：单游戏 Screen 列表（journey 顺序），可按 flow/type 过滤",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+        "flowId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/flowId" },
+        "type": { "type": "string" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+        "offset": { "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "required": ["gameId"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Screen 摘要（journey 顺序）",
+            "properties": {
+              "ref": { "type": "string" },
+              "screenId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/scrId" },
+              "name": { "type": "string" },
+              "type": { "type": "string" },
+              "stateCount": { "type": "integer" },
+              "elementCount": { "type": "integer" },
+              "flows": { "type": "array", "items": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/flowId" } }
+            },
+            "required": ["ref", "screenId", "name"]
+          }
+        },
+        "total": { "type": "integer" },
+        "limit": { "type": "integer" },
+        "offset": { "type": "integer" }
+      },
+      "required": ["items", "total", "limit", "offset"]
+    }
+  },
+  "required": ["input", "output"]
+}

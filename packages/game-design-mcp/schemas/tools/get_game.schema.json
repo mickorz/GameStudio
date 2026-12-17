@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/get_game.schema.json",
+  "title": "get_game",
+  "description": "工具 2/15：游戏全量信息（manifest + game.md + 计数 + 未探索清单 + 证据状态）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" }
+      },
+      "required": ["gameId"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "description": "{ ref, data: { manifest, gameMd, counts, unexplored }, evidenceStatus }",
+      "properties": {
+        "ref": { "type": "string" },
+        "data": {
+          "type": "object",
+          "properties": {
+            "manifest": { "$ref": "../../../game-design-core/schemas/manifest.schema.json" },
+            "gameMd": { "type": ["string", "null"] },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "screens": { "type": "integer" },
+                "flows": { "type": "integer" },
+                "elements": { "type": "integer" },
+                "patterns": { "type": "integer" },
+                "explorationEntries": { "type": "integer" },
+                "actions": { "type": "integer" }
+              }
+            },
+            "unexplored": { "type": "array", "items": { "type": "object" } }
+          },
+          "required": ["manifest", "counts", "unexplored"]
+        },
+        "evidenceStatus": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/evidenceStatus" }
+      },
+      "required": ["ref", "data", "evidenceStatus"]
+    }
+  },
+  "required": ["input", "output"]
+}

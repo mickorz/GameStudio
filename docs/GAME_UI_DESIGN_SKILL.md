@@ -1,6 +1,6 @@
 # GAME_UI_DESIGN_SKILL — 游戏 UI 设计 Skill 设计稿
 
-> 版本：0.2.0-draft（Batch 4.0 修订版，按评审 D1~D8 修订）
+> 版本：0.2.1（Batch 4.1-A 契约冻结版；0.2.0-draft 后按评审 F4~F6 收口）
 > 落地形态：`.agents/skills/game-ui-design/`（Batch 4.3 编码时转正式 skill）
 > 对标：Appllama `appllama-app-design-skill`（build 能力）
 > 依赖：game-ui-research 的研究报告（强制输入）+ GameStudio MCP
@@ -135,9 +135,10 @@ Canvas 自绘 UI。
 
 ## 九、Definition of Done（每 Screen 清单，游戏版，D5/D6）
 
-- [ ] 研究参考分级达标（D5）：A 级 10+ Screen 且 ≥3 游戏（跨游戏充分）；
-      B 级 5~9 Screen 且 ≥2 游戏（有限对照）；C 级 <5 Screen 或单游戏
-      （单样本参考，显式标注局限）。State 截图不重复计为独立 Screen。
+- [ ] 研究参考分级达标（D5，顺序判定——先判 A，再判 B，其余一律 C）：
+      A 级 = ≥10 Screen 且 ≥3 游戏（跨游戏充分）；不满足 A 时 B 级 = ≥5 Screen
+      且 ≥2 游戏（有限对照，如 10 Screen/2 游戏归 B）；其余一律 C 级（单样本参考，
+      显式标注局限）。State 截图不重复计为独立 Screen。
       未达标时结论标注级别与局限，不引入低相关资料凑数
 - [ ] 分层声明：DOM overlay / 世界空间 / WebGL 场景的边界与渲染顺序
 - [ ] 输入归属：pointer/key 事件的消费者逐个声明，穿透规则明确
@@ -149,7 +150,10 @@ Canvas 自绘 UI。
       UI 开销计入预算；最终在真实运行中测量，不凭空填写 drawcall 上限
 - [ ] 点击热区按目标平台定义：触屏 ≥44px（或等比）；桌面鼠标按平台
       规范单独定义；对比度在明暗主题下均通过
-- [ ] TRACEABILITY：每个设计决策引用 pattern_ref/screen_ref
+- [ ] TRACEABILITY（F6，按 disposition 分级要求）：每个决策至少一条 basis；
+      adopted/modified/rejected 决策必须引用 pattern_ref 或 screen_ref；
+      original/assumption 决策标注 disposition 并引用 requirement/constraint/
+      tech-limit/research-note 类 basis（原创设计可追溯但不强制 pattern 引用）
 
 ## 十、产物契约（game-design/projects/<new-game>/）
 
@@ -184,17 +188,23 @@ Canvas 自绘 UI。
 
 - `disposition` 枚举：`adopted`（采用参考）/ `modified`（修改后采用）/
   `rejected`（拒绝参考）/ `original`（自主设计）/ `assumption`（假设）。
-- `basis[].type` 枚举：`pattern` / `requirement` / `constraint` /
-  `tech-limit` / `research-note`。
+- `basis[].type` 枚举：`pattern` / `screen`（显式 screen_ref 引用）/ `requirement` /
+  `constraint` / `tech-limit` / `research-note`。
 - 拒绝参考必须写 rationale——证明研究了但决策不用，与没研究区分。
 
-## 十一、验收标准（Batch 4.3）
+## 十一、验收标准（Batch 4.3；F5 按 Mode 分离）
+
+### Mode A（Design Only）验收
 
 - [ ] 每个设计决策可追溯（TRACEABILITY 无孤儿决策）
-- [ ] 每个 Screen 的 DoD 清单全勾
+- [ ] 每个 Screen 的 DoD 清单全勾（Runtime 项除外——方案尚未进入运行环境）
 - [ ] 产物齐全且相互一致（SCREEN_LIST ↔ SCREEN_DESIGN ↔ DESIGN_TOKENS）
 - [ ] 研究报告中的 pattern 被显式采用或拒绝（拒绝有理由）
-- [ ] Runtime loop 至少完整执行一轮（真实运行截图/录屏）
 - [ ] 设计方案可直接交给代码生成 Skill（D8：**不允许存在未标记的模糊
       内容**——允许存在明确记录的假设、开放问题和待用户确认事项，
       各自用 assumption/open-question/needs-confirm 标记）
+
+### Mode B（Design + Runtime Validation）追加验收
+
+- [ ] Runtime loop 至少完整执行一轮（真实运行截图/录屏，录屏工具实际可用性需单独确认）
+- [ ] 截图/动效对照设计方案逐项复验，停在「找不到缺陷」而非「看起来还行」

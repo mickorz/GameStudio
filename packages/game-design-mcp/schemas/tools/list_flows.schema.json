@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/list_flows.schema.json",
+  "title": "list_flows",
+  "description": "工具 6/15：Flow 列表，按 flowType 过滤（M2：按标准分类聚合，不按名称字符串）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+        "flowType": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/flowType" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+        "offset": { "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string" },
+              "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+              "flowId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/flowId" },
+              "name": { "type": "string" },
+              "flowType": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/flowType" },
+              "status": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/flowStatus" },
+              "screenCount": { "type": "integer" }
+            },
+            "required": ["ref", "gameId", "flowId", "name"]
+          }
+        },
+        "groups": {
+          "type": "array",
+          "description": "gameId 省略时的 flowType 跨游戏聚合计数",
+          "items": {
+            "type": "object",
+            "properties": {
+              "flowType": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/flowType" },
+              "flowCount": { "type": "integer" },
+              "gameCount": { "type": "integer" }
+            },
+            "required": ["flowType", "flowCount", "gameCount"]
+          }
+        },
+        "total": { "type": "integer" },
+        "limit": { "type": "integer" },
+        "offset": { "type": "integer" }
+      },
+      "required": ["items", "total", "limit", "offset"]
+    }
+  },
+  "required": ["input", "output"]
+}

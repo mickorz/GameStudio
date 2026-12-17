@@ -1,0 +1,228 @@
+// 资料包仓储（repository）：发现、加载、实体定位、基础检索、fingerprint
+// 只读：任何函数都不写入资料包。MCP（4.1-C）与 GameLamma ingest（4.1-D）共用本模块。
+//
+// 注册规则（M8）：只有 validateGamePackage() PASS 的目录才是合法资料包；
+// 无效包跳过并携带原因清单报告，不阻塞其他包。
+
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { validateGamePackage } from "../validator/index.ts";
+import { GAME_ID_PATTERN } from "../references/index.ts";
+
+// ---------- 发现 ----------
+
+/**
+ * 扫描 researchRoot 下所有含 manifest.json 的目录，逐包校验。
+ * PASS → packages；FAIL → skipped（携带 errors 清单）。异常包（无法读取）同样进入 skipped。
+ */
+export function discoverPackages(researchRoot) {
+  const result = { packages: [], skipped: [] };
+  if (!fs.existsSync(researchRoot)) {
+    throw new Error(`资料包根目录不存在: ${researchRoot}`);
+  }
+  const dirs = fs
+    .readdirSync(researchRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && fs.existsSync(path.join(researchRoot, d.name, "manifest.json")))
+    .map((d) => d.name);
+
+  for (const name of dirs) {
+    const dir = path.join(researchRoot, name);
+    try {
+      const validation = validateGamePackage(dir);
+      let manifest = null;
+      try {
+        manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
+      } catch {
+        // manifest 损坏时 validation.errors 已包含解析失败原因
+      }
+      const gameId = manifest?.gameId ?? name;
+      if (validation.ok) {
+        result.packages.push({ dir, gameId, manifest, validation });
+      } else {
+        result.skipped.push({ dir, gameId, reasons: validation.errors });
+      }
+    } catch (e) {
+      result.skipped.push({ dir, gameId: name, reasons: [e.message] });
+    }
+  }
+  return result;
+}
+
+// ---------- 加载 ----------
+
+function readJson(file, what) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new Error(`${what} 读取失败: ${e.message}`);
+  }
+}
+
+/** 加载单个游戏的全部结构化数据（game.md 保留原文）。gameId 不存在时抛可执行错误。 */
+export function loadGame(researchRoot, gameId) {
+  if (!GAME_ID_PATTERN.test(gameId)) {
+    throw new Error(`gameId 格式非法（应为小写字母数字连字符）: ${gameId}`);
+  }
+  const dir = path.join(researchRoot, gameId);
+  if (!fs.existsSync(path.join(dir, "manifest.json"))) {
+    const available = discoverPackages(researchRoot).packages.map((p) => p.gameId);
+    throw new Error(`gameId '${gameId}' 不存在或资料包无效。可用: ${available.join(", ") || "(无)"}`);
+  }
+  const screensFile = path.join(dir, "screens", "screens.json");
+  const flowsFile = path.join(dir, "flows", "flows.json");
+  const patternsFile = path.join(dir, "design", "patterns.json");
+  const gameMdFile = path.join(dir, "game.md");
+  const designMdFile = path.join(dir, "design", "design.md");
+
+  return {
+    dir,
+    gameId,
+    manifest: readJson(path.join(dir, "manifest.json"), "manifest.json"),
+    screens: fs.existsSync(screensFile) ? readJson(screensFile, "screens.json") : [],
+    flows: fs.existsSync(flowsFile) ? readJson(flowsFile, "flows.json") : [],
+    exploration: fs.existsSync(path.join(dir, "exploration.json"))
+      ? readJson(path.join(dir, "exploration.json"), "exploration.json")
+      : { entries: [] },
+    patterns: fs.existsSync(patternsFile) ? readJson(patternsFile, "patterns.json") : [],
+    actions: readActions(path.join(dir, "evidence", "actions.jsonl")),
+    gameMd: fs.existsSync(gameMdFile) ? fs.readFileSync(gameMdFile, "utf8") : null,
+    designMd: fs.existsSync(designMdFile) ? fs.readFileSync(designMdFile, "utf8") : null,
+  };
+}
+
+/** actions.jsonl → 记录数组（空文件返回空数组，文件缺失返回 null 由调用方决定语义） */
+export function readActions(actionsFile) {
+  if (!fs.existsSync(actionsFile)) return null;
+  return fs
+    .readFileSync(actionsFile, "utf8")
+    .split("\n")
+    .filter((l) => l.trim().length > 0)
+    .map((l) => JSON.parse(l));
+}
+
+// ---------- 实体定位 ----------
+
+export function getScreen(game, screenId) {
+  const screen = game.screens.find((s) => s.id === screenId);
+  if (!screen) {
+    throw new Error(`screen '${screenId}' 不存在于 '${game.gameId}'。可用: ${game.screens.map((s) => s.id).join(", ")}`);
+  }
+  return screen;
+}
+
+export function getFlow(game, flowId) {
+  const flow = game.flows.find((f) => f.id === flowId);
+  if (!flow) {
+    throw new Error(`flow '${flowId}' 不存在于 '${game.gameId}'。可用: ${game.flows.map((f) => f.id).join(", ")}`);
+  }
+  return flow;
+}
+
+export function getPattern(game, patternId) {
+  const pattern = game.patterns.find((p) => p.id === patternId);
+  if (!pattern) {
+    throw new Error(
+      `pattern '${patternId}' 不存在于 '${game.gameId}'。可用: ${game.patterns.map((p) => p.id).join(", ") || "(patterns.json 未迁移)"}`
+    );
+  }
+  return pattern;
+}
+
+/** 跨 Screen 查找元素（返回 { screen, element }，找不到抛可执行错误） */
+export function getElement(game, elementId) {
+  for (const screen of game.screens) {
+    const element = (screen.elements ?? []).find((el) => el.id === elementId);
+    if (element) return { screen, element };
+  }
+  throw new Error(`element '${elementId}' 不存在于 '${game.gameId}'`);
+}
+
+/** Flow 的成员 Screen 列表（按 screens.json journey 顺序） */
+export function flowMemberScreens(game, flow) {
+  return (flow.screens ?? [])
+    .map((sid) => game.screens.find((s) => s.id === sid))
+    .filter(Boolean);
+}
+
+// ---------- 证据状态聚合（SPEC M7：检索结果不得隐藏证据状态） ----------
+
+/**
+ * 聚合规则（确定性，不模糊合并底层字段）：
+ *   全部 verified → verified；无任何 verified 但有 partially → partially；
+ *   其余（含混合）→ partially_verified；全无证据强度 → unverified。
+ * verified 类：verified/true/high；partially 类：partially_verified/medium。
+ */
+const isVerifiedish = (s) => s === "verified" || s === true || s === "high";
+const isPartiallyish = (s) => s === "partially_verified" || s === "medium";
+export function evidenceStatus(statuses) {
+  const list = [...statuses];
+  if (list.length === 0) return "unverified";
+  if (list.every(isVerifiedish)) return "verified";
+  if (list.some(isVerifiedish) || list.some(isPartiallyish)) return "partially_verified";
+  return "unverified";
+}
+
+/** 游戏级证据状态：flows.status + screens 是否存在 verified transitions 的聚合 */
+export function gameEvidenceStatus(game) {
+  const statuses = game.flows.map((f) => f.status);
+  for (const s of game.screens) {
+    for (const tr of s.transitions ?? []) {
+      if (tr.verified === true) statuses.push("verified");
+    }
+  }
+  return evidenceStatus(statuses);
+}
+
+// ---------- 基础检索 ----------
+
+/** 通用分页（SPEC 第六节：limit 默认 10 最大 50 + offset，返回 total） */
+export function paginate(items, { limit = 10, offset = 0 } = {}) {
+  const l = Math.min(Math.max(0, Math.floor(limit)), 50);
+  const o = Math.max(0, Math.floor(offset));
+  return { items: items.slice(o, o + l), total: items.length, limit: l, offset: o };
+}
+
+/**
+ * 游戏 manifest 摘要（M1 多维元数据，deprecated 字段兼容读取）。
+ * interactionModes 优先取 interaction.inputModes，缺失时回退 interactionMode 别名。
+ */
+export function gameSummary(manifest) {
+  return {
+    gameId: manifest.gameId,
+    genre: manifest.classification?.genre ?? [],
+    gameplay: manifest.classification?.gameplay ?? [],
+    engine: manifest.technology?.engine ?? null,
+    renderers: manifest.technology?.renderers ?? [],
+    inputModes: manifest.interaction?.inputModes ?? [],
+    interactionModeDeprecated: manifest.interactionMode ?? null,
+  };
+}
+
+// ---------- fingerprint（GameLamma ingest 失效检测用，4.1-D） ----------
+
+function* walkFiles(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) yield* walkFiles(full);
+    else if (entry.isFile()) yield full;
+  }
+}
+
+/**
+ * 资料包内容指纹：对全部文件（相对路径归一化 + 内容 sha256）再取总 sha256。
+ * 任何文件新增/删除/修改都会改变指纹；与平台路径分隔符无关。
+ * 用途：ingest 增量导入与失效记录清理（评审问题 3）。
+ */
+export function computeFingerprint(pkgDir) {
+  const hash = createHash("sha256");
+  const entries = [];
+  for (const file of walkFiles(pkgDir)) {
+    const rel = path.relative(pkgDir, file).split(path.sep).join("/");
+    const contentHash = createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+    entries.push(`${rel}:${contentHash}`);
+  }
+  entries.sort();
+  hash.update(entries.join("\n"));
+  return hash.digest("hex");
+}

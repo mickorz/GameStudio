@@ -1,0 +1,9 @@
+{
+  "name": "@gamestudio/game-design-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "GameStudio 设计资料 MCP（只读检索层）：4.1-A 仅冻结工具契约 schema，server 实现于 4.1-C",
+  "exports": {
+    "./schemas/*": "./schemas/*"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-core/schemas/common.schema.json",
+  "title": "GameStudio 资料包公共定义",
+  "description": "ID 模式、ref 格式与公共枚举（SPEC v0.2.1，Batch 4.1-A 冻结）",
+  "definitions": {
+    "gameId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "资料包 id（小写字母数字连字符），同时是 Game ref"
+    },
+    "scrId": { "type": "string", "pattern": "^SCR-\\d{3}$" },
+    "stateId": { "type": "string", "pattern": "^STATE-\\d{3}-\\d{2}$", "description": "STATE-<screen>-<seq>" },
+    "elmId": { "type": "string", "pattern": "^ELM-\\d{3}$" },
+    "flowId": { "type": "string", "pattern": "^FLOW-\\d{3}$" },
+    "patId": { "type": "string", "pattern": "^PAT-\\d{3}$" },
+    "actId": { "type": "string", "pattern": "^ACT-.+$" },
+    "boardId": {
+      "type": "string",
+      "pattern": "^BOARD-\\d{3}$",
+      "description": "boardId 本体；完整引用格式为 <projectId>/BOARD-NNN（projectId 作用域，跨项目唯一）"
+    },
+    "boardRef": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*/BOARD-\\d{3}$"
+    },
+    "hexColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "relativeBounds": {
+      "type": "object",
+      "description": "0~1 相对坐标（相对整屏）",
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "width": { "type": "number", "minimum": 0, "maximum": 1 },
+        "height": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["x", "y", "width", "height"],
+      "additionalProperties": false
+    },
+    "flowType": {
+      "type": "string",
+      "enum": [
+        "game_entry", "core_gameplay_loop", "level_selection", "tutorial",
+        "pause_resume", "result", "retry", "settings", "navigation",
+        "interaction_feedback", "custom"
+      ],
+      "description": "Flow 标准分类（M2）；跨游戏 Flow 聚合按此字段查询"
+    },
+    "elementLayer": {
+      "type": "string",
+      "enum": ["dom_overlay", "webgl_scene", "canvas2d", "hybrid"],
+      "description": "Element 渲染层（M3，闭枚举）；锚点空间与渲染层是两个维度"
+    },
+    "elementSource": {
+      "type": "string",
+      "enum": ["visual", "dom", "estimated"]
+    },
+    "renderer": {
+      "type": "string",
+      "enum": ["dom", "canvas2d", "webgl"],
+      "description": "呈现技术（M1，闭枚举），与玩家输入无关"
+    },
+    "flowStatus": {
+      "type": "string",
+      "enum": ["verified", "partially_verified", "unverified"]
+    },
+    "evidenceStatus": {
+      "type": "string",
+      "enum": ["verified", "partially_verified", "unverified"],
+      "description": "聚合表达（M7）；底层保留原始 status/verified/observationConfidence，不合并模糊"
+    },
+    "observationConfidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low"],
+      "description": "观察事实可信度（F2）；泛化能力与适用性由研究期字段表达，不得混用"
+    },
+    "actionStatus": {
+      "type": "string",
+      "enum": ["success", "failed", "uncertain", "blocked"]
+    },
+    "explorationStatus": {
+      "type": "string",
+      "enum": ["pending", "explored", "blocked", "skipped", "failed"]
+    },
+    "boardRole": {
+      "type": "string",
+      "enum": ["primary", "supporting", "counter-example"]
+    },
+    "accessMethod": {
+      "type": "string",
+      "enum": ["mcp", "direct-file"],
+      "description": "访问方式（R4）：两者证据质量相同，仅访问通道不同"
+    }
+  }
+}

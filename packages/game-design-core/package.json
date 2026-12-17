@@ -1,0 +1,13 @@
+{
+  "name": "@gamestudio/game-design-core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "GameStudio 设计资料共享契约与能力：Schema / Validator / Repository / Ref / Taxonomy / Media（GameLamma 与 MCP 共用）",
+  "exports": {
+    ".": "./index.ts",
+    "./schemas/*": "./schemas/*"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}

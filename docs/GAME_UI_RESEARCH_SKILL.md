@@ -1,10 +1,11 @@
 # GAME_UI_RESEARCH_SKILL — 游戏设计研究 Skill 设计稿
 
-> 版本：0.2.0-draft（Batch 4.0 修订版，按评审 R1~R5 修订）
+> 版本：0.2.1（Batch 4.1-A 契约冻结版；0.2.0-draft 后按评审 F3 收口）
 > 落地形态：`.agents/skills/game-ui-research/`（Batch 4.2 编码时转正式 skill）
 > 对标：Appllama `appllama-usage`（研究引擎）
-> 依赖：GameStudio MCP（GAME_DESIGN_MCP_SPEC.md），未连接 MCP 时降级为
-> 直接读 `game-research/` 目录（证据基础弱化，纪律不弱化）
+> 依赖：GameStudio MCP（GAME_DESIGN_MCP_SPEC.md）；未连接 MCP 时以 direct-file
+> 方式直接读 `game-research/` 目录——访问方式不同，证据质量相同（见第六节 R4），
+> 纪律不弱化
 
 ## 一、能力陈述
 
@@ -119,11 +120,14 @@ game-design/projects/<new-game>/research/
     └── <topic>.json        收藏板（board schema 见下）
 ```
 
-**Board Schema（R3）**：boards/<topic>.json 保存 ref 与研究依据，不只存 ref：
+**Board Schema（R3）**：boards/<topic>.json 保存 ref 与研究依据，不只存 ref。
+`boardId` 格式为 `<projectId>/BOARD-NNN`（projectId 作用域，跨项目唯一，
+避免不同设计项目都生成 BOARD-001 后无法唯一定位）：
 
 ```json
 {
-  "boardId": "BOARD-001",
+  "boardId": "coral-restoration/BOARD-001",
+  "projectId": "coral-restoration",
   "topic": "3D Casual Game UI",
   "createdAt": "2026-12-16",
   "accessMethod": "mcp",

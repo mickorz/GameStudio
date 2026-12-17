@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/get_board.schema.json",
+  "title": "get_board",
+  "description": "工具 14/15：Board 全量（boardId 带 projectId 作用域：<projectId>/BOARD-NNN）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/boardRef",
+          "description": "如 coral-restoration/BOARD-001"
+        }
+      },
+      "required": ["boardId"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "ref": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/boardRef" },
+        "data": { "$ref": "../../../game-design-core/schemas/board.schema.json" }
+      },
+      "required": ["ref", "data"]
+    }
+  },
+  "required": ["input", "output"]
+}

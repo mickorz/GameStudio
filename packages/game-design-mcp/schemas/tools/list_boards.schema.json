@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/list_boards.schema.json",
+  "title": "list_boards",
+  "description": "工具 13/15：研究收藏板列表（game-design/projects/*/research/boards/）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "projectId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 },
+        "offset": { "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/boardRef" },
+              "boardId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/boardRef" },
+              "projectId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+              "topic": { "type": "string" },
+              "createdAt": { "type": "string" },
+              "accessMethod": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/accessMethod" },
+              "referenceCount": { "type": "integer" }
+            },
+            "required": ["ref", "boardId", "projectId", "topic"]
+          }
+        },
+        "total": { "type": "integer" },
+        "limit": { "type": "integer" },
+        "offset": { "type": "integer" }
+      },
+      "required": ["items", "total", "limit", "offset"]
+    }
+  },
+  "required": ["input", "output"]
+}

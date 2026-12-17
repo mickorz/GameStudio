@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-core/schemas/board.schema.json",
+  "title": "Board",
+  "description": "研究收藏板（R3；SPEC v0.2.1）。boardId 携带 projectId 作用域：<projectId>/BOARD-NNN，跨项目唯一。",
+  "type": "object",
+  "properties": {
+    "boardId": {
+      "$ref": "./common.schema.json#/definitions/boardRef",
+      "description": "格式 <projectId>/BOARD-NNN（projectId 作用域，避免不同设计项目均生成 BOARD-001 后无法唯一定位）"
+    },
+    "projectId": { "$ref": "./common.schema.json#/definitions/gameId" },
+    "topic": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "string", "format": "date" },
+    "accessMethod": {
+      "$ref": "./common.schema.json#/definitions/accessMethod",
+      "description": "mcp / direct-file：访问方式不同，证据质量相同（R4）"
+    },
+    "selection": {
+      "type": "object",
+      "properties": {
+        "strategy": { "type": "string", "minLength": 1, "description": "选择策略，如 flow-first / gameplay-match" },
+        "targetGameTypes": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["strategy"],
+      "additionalProperties": false
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "保存 ref 与研究依据，不只存 ref（R3）",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "实体 ref（如 crispy-squishy-3d/SCR-002），格式见 references 模块"
+          },
+          "role": { "$ref": "./common.schema.json#/definitions/boardRole" },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "required": ["ref", "role", "reason"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "样本局限显式记录（如「目前只有一个相关 3D 样本」）"
+    }
+  },
+  "required": ["boardId", "projectId", "topic", "createdAt", "accessMethod", "selection", "references"],
+  "additionalProperties": false
+}

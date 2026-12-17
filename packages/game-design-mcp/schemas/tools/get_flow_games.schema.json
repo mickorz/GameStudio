@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-mcp/schemas/tools/get_flow_games.schema.json",
+  "title": "get_flow_games",
+  "description": "工具 8/15：含指定 flowType 的游戏列表（跨游戏 Flow 聚合入口）",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "flowType": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/flowType" }
+      },
+      "required": ["flowType"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string" },
+              "gameId": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/gameId" },
+              "flowCount": { "type": "integer", "description": "该游戏内此 flowType 的 Flow 数" },
+              "flowRefs": { "type": "array", "items": { "type": "string" } },
+              "evidenceStatus": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/evidenceStatus" }
+            },
+            "required": ["ref", "gameId", "flowCount"]
+          }
+        },
+        "total": { "type": "integer" }
+      },
+      "required": ["items", "total"]
+    }
+  },
+  "required": ["input", "output"]
+}

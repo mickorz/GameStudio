@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-core/schemas/pattern.schema.json",
+  "title": "Pattern",
+  "description": "design/patterns.json 数组元素契约（M4 + F2 可信度语义分离；SPEC v0.2.1）。Batch 4.1-B 完成迁移后为必需文件。",
+  "definitions": {
+    "pattern": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "./common.schema.json#/definitions/patId" },
+        "name": { "type": "string", "minLength": 1 },
+        "observation": { "type": "string", "minLength": 1, "description": "观察到什么（事实描述）" },
+        "interpretation": { "type": "string", "description": "设计解读（推断，与观察分开标注）" },
+        "evidence": {
+          "type": "object",
+          "description": "证据必须指向包内真实实体（validator 交叉校验）",
+          "properties": {
+            "screens": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/scrId" }, "minItems": 1 },
+            "elements": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/elmId" } },
+            "actions": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/actId" } }
+          },
+          "required": ["screens"],
+          "additionalProperties": false
+        },
+        "observationConfidence": {
+          "$ref": "./common.schema.json#/definitions/observationConfidence",
+          "description": "观察事实可信度（采集期字段）"
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "开放标签，用于 MCP 跨游戏聚合匹配（crossGameSupport 计算）"
+        }
+      },
+      "required": ["id", "name", "observation", "evidence", "observationConfidence"],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/pattern",
+  "semanticNote": "F2：废弃单一 confidence 字段。观察可信度（observationConfidence，采集期）/ 跨游戏支持数（crossGameSupport，MCP 聚合计算）/ 适用性与泛化能力（applicability、generalizationConfidence，Research Skill 研究期判定）三者不得合并。"
+}

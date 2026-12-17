@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "game-design-core/schemas/exploration.schema.json",
+  "title": "ExplorationFile",
+  "description": "exploration.json 契约（探索入口记录 + 覆盖率；SPEC v0.2.1）",
+  "type": "object",
+  "properties": {
+    "entryScreen": { "$ref": "./common.schema.json#/definitions/scrId" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^ENT-.+$" },
+          "screen": { "$ref": "./common.schema.json#/definitions/scrId" },
+          "element": { "type": "string", "description": "入口元素 id 或描述" },
+          "status": { "$ref": "./common.schema.json#/definitions/explorationStatus" },
+          "result": {
+            "anyOf": [
+              { "$ref": "./common.schema.json#/definitions/scrId" },
+              { "const": "UNKNOWN" }
+            ],
+            "description": "explored 时的结果 Screen（UNKNOWN 表示到达未知界面）"
+          },
+          "note": { "type": "string" },
+          "reason": { "type": "string", "description": "blocked/skipped 必填" }
+        },
+        "required": ["id", "status"],
+        "additionalProperties": false
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "必须与 entries 实际状态计算结果一致（validator 交叉校验）",
+      "properties": {
+        "explorationCoverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "successRate": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["explorationCoverage", "successRate"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["entryScreen", "entries", "metrics"],
+  "additionalProperties": false
+}
