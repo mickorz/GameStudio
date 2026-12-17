@@ -7,6 +7,7 @@ import type {
   DesignDocRow,
   GameCoverage,
   ScreenElement,
+  ElementRow,
 } from "@/lib/types";
 
 // 站点只读查询（全部 force-dynamic 调用，无缓存）
@@ -146,6 +147,129 @@ export function hasDesignDoc(gameId: string): boolean {
       (db.prepare("SELECT COUNT(*) c FROM design_docs WHERE game_id=?").get(gameId) as { c: number })
         .c > 0
     );
+  } finally {
+    db.close();
+  }
+}
+
+// ---------- P2 全局聚合查询 ----------
+
+export interface AllScreenItem extends ScreenRow {
+  game_title: string;
+  element_count: number;
+}
+
+/** 全站界面流（screens JOIN games + 元素计数） */
+export function listAllScreens(gameId?: string, limit = 200): AllScreenItem[] {
+  const db = getDb();
+  try {
+    const rows = db
+      .prepare(
+        `SELECT s.*, g.title AS game_title,
+                (SELECT COUNT(*) FROM elements e WHERE e.game_id = s.game_id AND e.screen_id = s.screen_id) AS element_count
+         FROM screens s JOIN games g ON g.game_id = s.game_id
+         ${gameId ? "WHERE s.game_id = ?" : ""}
+         ORDER BY g.captured_at DESC, s.game_id, s.screen_id
+         LIMIT ?`
+      )
+      .all(...(gameId ? [gameId, limit] : [limit])) as AllScreenItem[];
+    return rows;
+  } finally {
+    db.close();
+  }
+}
+
+export interface AllFlowItem extends FlowRow {
+  game_title: string;
+}
+
+/** 全站流程索引（flows JOIN games） */
+export function listAllFlows(limit = 200): AllFlowItem[] {
+  const db = getDb();
+  try {
+    return db
+      .prepare(
+        `SELECT f.*, g.title AS game_title
+         FROM flows f JOIN games g ON g.game_id = f.game_id
+         ORDER BY g.captured_at DESC, f.game_id, f.flow_id
+         LIMIT ?`
+      )
+      .all(limit) as AllFlowItem[];
+  } finally {
+    db.close();
+  }
+}
+
+/** 元素族统计（按 type 分组计数） */
+export function elementTypeStats(): { type: string; count: number }[] {
+  const db = getDb();
+  try {
+    return db
+      .prepare(
+        "SELECT COALESCE(type, '未分类') AS type, COUNT(*) AS count FROM elements GROUP BY type ORDER BY count DESC"
+      )
+      .all() as { type: string; count: number }[];
+  } finally {
+    db.close();
+  }
+}
+
+export interface ElementListRow extends ElementRow {
+  game_title: string;
+  screen_name: string;
+}
+
+/** 某元素族的成员列表（含所属游戏/屏） */
+export function listElementsByType(type: string, limit = 200): ElementListRow[] {
+  const db = getDb();
+  try {
+    return db
+      .prepare(
+        `SELECT e.*, g.title AS game_title, s.name AS screen_name
+         FROM elements e
+         JOIN screens s ON s.game_id = e.game_id AND s.screen_id = e.screen_id
+         JOIN games g ON g.game_id = e.game_id
+         ${type === "未分类" ? "WHERE e.type IS NULL OR e.type = ''" : "WHERE e.type = ?"}
+         ORDER BY e.game_id, e.screen_id, e.element_id
+         LIMIT ?`
+      )
+      .all(...(type === "未分类" ? [limit] : [type, limit])) as ElementListRow[];
+  } finally {
+    db.close();
+  }
+}
+
+export interface SearchResult {
+  games: { game_id: string; title: string; genre: string | null }[];
+  screens: { game_id: string; screen_id: string; name: string; game_title: string }[];
+  elements: { game_id: string; screen_id: string; element_id: string; name: string | null; game_title: string }[];
+}
+
+/** 全站搜索（P2 T13）：游戏/屏幕/元素三组 LIKE，各限 10 条 */
+export function search(q: string): SearchResult {
+  const like = `%${q}%`;
+  const db = getDb();
+  try {
+    const games = db
+      .prepare(
+        "SELECT game_id, title, genre FROM games WHERE title LIKE ? OR genre LIKE ? OR game_id LIKE ? LIMIT 10"
+      )
+      .all(like, like, like) as SearchResult["games"];
+    const screens = db
+      .prepare(
+        `SELECT s.game_id, s.screen_id, s.name, g.title AS game_title
+         FROM screens s JOIN games g ON g.game_id = s.game_id
+         WHERE s.name LIKE ? OR s.screen_id LIKE ? LIMIT 10`
+      )
+      .all(like, like) as SearchResult["screens"];
+    const elements = db
+      .prepare(
+        `SELECT e.game_id, e.screen_id, e.element_id, e.name, g.title AS game_title
+         FROM elements e JOIN games g ON g.game_id = e.game_id
+         WHERE e.name LIKE ? LIMIT 10`
+      )
+      .all(like) as SearchResult["elements"];
+    return { games, screens, elements };
   } finally {
     db.close();
   }
