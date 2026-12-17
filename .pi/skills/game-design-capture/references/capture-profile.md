@@ -8,7 +8,7 @@
 | 项目 | 规范 |
 | --- | --- |
 | Viewport | 同一资料包保持一致（首屏确定后记录到 manifest，之后不改） |
-| 横竖屏 | 按游戏实际方向确定（竖屏游戏 390x844 / 横屏 844x390，或游戏原生比例） |
+| 横竖屏 | 按游戏实际方向确定（竖屏游戏 390x844 / 横屏 844x390，或游戏原生比例）。**判定流程见 capture-flow.md 阶段 0 步骤 2：先 390x844 探测响应式再定，禁止直接默认视口截图**；判定依据记入 manifest `environment.viewportDecision` |
 | DPR | 记录 devicePixelRatio；同一资料包内保持一致 |
 | 格式 | PNG（无压缩损失） |
 | 位置 | `screens/img/SCR-<序号>-<slug>.png`；状态变体 `SCR-<序号>-<slug>-<state>.png` |

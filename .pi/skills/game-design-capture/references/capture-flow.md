@@ -30,8 +30,16 @@
 1. 本地构建：在游戏目录起静态服务器（如 `npx serve -p <port>` 或
    `python -m http.server`），记录 URL。单文件 HTML 也可直接 `file://` 打开
    （注意部分游戏依赖 http 协议的 fetch，优先起服务器）。
-2. 按 `capture-profile.md` 确定采集环境（viewport / 横竖屏 / DPR），
-   并记录到 manifest。
+2. **方向判定（强制，禁止直接用默认视口截图）**——按 `capture-profile.md` 确定采集环境：
+   a. 先以**手机竖屏视口 390×844（dpr 2, mobile）**加载游戏并 reload 一次（CDP
+      `Emulation.setDeviceMetricsOverride` 会被 reload 重置，须先 reload 再设置）。
+   b. 检测响应式布局：`document.documentElement.scrollWidth <= innerWidth`（无横向溢出）
+      且核心交互元素落在视口内 → 有移动竖屏布局 → **竖屏采集**。
+   c. 有横向溢出/核心元素不可达 → 改测桌面横屏（844×390 或默认视口）确认可用 →
+      **横屏采集**，并在 manifest 记录 `"viewportDecision": "desktop-only"`。
+   d. 判定结果与依据（断点命中情况/溢出检测结果）写入 manifest
+      `environment.viewportDecision`，禁止不作判定直接截图。
+   e. 判定完成后视口与 DPR 冻结，全程不再更改。
 3. 建立 `game-research/<game-id>/` 目录骨架：
    ```
    game-research/<game-id>/
