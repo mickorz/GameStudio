@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/get_flow.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/get_flow.schema.json",
   "title": "get_flow",
   "description": "工具 7/15：Flow 全量 + 成员 Screen（journey 顺序）",
   "type": "object",

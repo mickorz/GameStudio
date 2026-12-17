@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/list_patterns.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/list_patterns.schema.json",
   "title": "list_patterns",
   "description": "工具 11/15：Pattern 摘要列表（M4/F2：过滤字段为 observationConfidence，不再有单一 confidence）",
   "type": "object",
@@ -29,8 +29,8 @@
               "name": { "type": "string" },
               "observationConfidence": { "$ref": "../../../game-design-core/schemas/common.schema.json#/definitions/observationConfidence" },
               "crossGameSupport": {
-                "type": "integer",
-                "description": "F2：支持该模式的独立游戏数（跨游戏聚合模式按 name/tag 匹配计算；同一游戏多 Screen 不重复计数）"
+                "type": ["integer", "null"],
+                "description": "P1-1：确认支持同一设计规律的独立游戏数（研究期确认后回填；MCP 检索阶段为 null——标签重合只是候选相关，不代表同一规律已验证）"
               }
             },
             "required": ["ref", "gameId", "patternId", "name", "observationConfidence"]

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-core/schemas/board.schema.json",
+  "$id": "https://gamestudio.dev/game-design-core/schemas/board.schema.json",
   "title": "Board",
   "description": "研究收藏板（R3；SPEC v0.2.1）。boardId 携带 projectId 作用域：<projectId>/BOARD-NNN，跨项目唯一。",
   "type": "object",

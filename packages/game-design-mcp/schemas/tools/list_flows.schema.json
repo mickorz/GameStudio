@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/list_flows.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/list_flows.schema.json",
   "title": "list_flows",
   "description": "工具 6/15：Flow 列表，按 flowType 过滤（M2：按标准分类聚合，不按名称字符串）",
   "type": "object",

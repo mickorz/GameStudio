@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/list_ui_elements.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/list_ui_elements.schema.json",
   "title": "list_ui_elements",
   "description": "工具 9/15：Element type/family taxonomy + 跨游戏计数（M3 三层分类）",
   "type": "object",

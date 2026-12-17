@@ -70,6 +70,10 @@ export const SCREEN_TYPES_KNOWN = [
   "loading",
 ] as const;
 
+/** 采集观测模式（P1-2 必需保留）：dom/hybrid 驱动 DOM snapshot 证据要求；与 INPUT_MODES 正交 */
+export const CAPTURE_MODES = ["dom", "canvas", "hybrid"] as const;
+export type CaptureMode = (typeof CAPTURE_MODES)[number];
+
 /** 证据状态（M7：检索结果不得隐藏证据状态；聚合规则见 repository.evidenceStatus）。 */
 export const EVIDENCE_STATUSES = ["verified", "partially_verified", "unverified"] as const;
 export type EvidenceStatus = (typeof EVIDENCE_STATUSES)[number];

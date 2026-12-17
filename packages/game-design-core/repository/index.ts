@@ -59,7 +59,11 @@ function readJson(file, what) {
   }
 }
 
-/** 加载单个游戏的全部结构化数据（game.md 保留原文）。gameId 不存在时抛可执行错误。 */
+/**
+ * 加载单个游戏的全部结构化数据（game.md 保留原文）。
+ * P0-3：所有读取必须先通过 validateGamePackage——损坏包即使存在 manifest.json 也不可读；
+ * gameId 不存在或校验失败时抛可执行错误（含可用列表/失败原因）。
+ */
 export function loadGame(researchRoot, gameId) {
   if (!GAME_ID_PATTERN.test(gameId)) {
     throw new Error(`gameId 格式非法（应为小写字母数字连字符）: ${gameId}`);
@@ -68,6 +72,12 @@ export function loadGame(researchRoot, gameId) {
   if (!fs.existsSync(path.join(dir, "manifest.json"))) {
     const available = discoverPackages(researchRoot).packages.map((p) => p.gameId);
     throw new Error(`gameId '${gameId}' 不存在或资料包无效。可用: ${available.join(", ") || "(无)"}`);
+  }
+  const validation = validateGamePackage(dir);
+  if (!validation.ok) {
+    const preview = validation.errors.slice(0, 5).join("；");
+    const more = validation.errors.length > 5 ? `（共 ${validation.errors.length} 个问题）` : "";
+    throw new Error(`资料包 '${gameId}' 校验失败，不能读取: ${preview}${more}`);
   }
   const screensFile = path.join(dir, "screens", "screens.json");
   const flowsFile = path.join(dir, "flows", "flows.json");
@@ -129,13 +139,18 @@ export function getPattern(game, patternId) {
   return pattern;
 }
 
-/** 跨 Screen 查找元素（返回 { screen, element }，找不到抛可执行错误） */
-export function getElement(game, elementId) {
-  for (const screen of game.screens) {
-    const element = (screen.elements ?? []).find((el) => el.id === elementId);
-    if (element) return { screen, element };
+/** 在指定 Screen 内查找元素（P0-2：同一 ELM id 可能出现在多个 Screen，无 screenId 作用域的查找有歧义） */
+export function getElement(game, screenId, elementId) {
+  const screen = game.screens.find((s) => s.id === screenId);
+  if (!screen) {
+    throw new Error(`screen '${screenId}' 不存在于 '${game.gameId}'。可用: ${game.screens.map((s) => s.id).join(", ")}`);
   }
-  throw new Error(`element '${elementId}' 不存在于 '${game.gameId}'`);
+  const element = (screen.elements ?? []).find((el) => el.id === elementId);
+  if (!element) {
+    const available = (screen.elements ?? []).map((el) => el.id).join(", ") || "(无)";
+    throw new Error(`element '${elementId}' 不存在于 ${game.gameId}/${screenId}。可用: ${available}`);
+  }
+  return { screen, element };
 }
 
 /** Flow 的成员 Screen 列表（按 screens.json journey 顺序） */

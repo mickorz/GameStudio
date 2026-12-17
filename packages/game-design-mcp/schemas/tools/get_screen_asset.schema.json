@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/get_screen_asset.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/get_screen_asset.schema.json",
   "title": "get_screen_asset",
   "description": "工具 15/15：截图资产读取（F1 正式计入；M5/M8）。MCP 参数不接受任意文件路径，媒体读取只走 assetRef。",
   "type": "object",

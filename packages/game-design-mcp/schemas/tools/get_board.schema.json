@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/get_board.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/get_board.schema.json",
   "title": "get_board",
   "description": "工具 14/15：Board 全量（boardId 带 projectId 作用域：<projectId>/BOARD-NNN）",
   "type": "object",

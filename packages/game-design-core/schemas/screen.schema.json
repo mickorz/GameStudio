@@ -1,13 +1,16 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-core/schemas/screen.schema.json",
+  "$id": "https://gamestudio.dev/game-design-core/schemas/screen.schema.json",
   "title": "ScreenEntry / ScreenElement / ScreenState / ScreenTransition",
   "description": "screens/screens.json 数组元素契约（M3 三层分类；SPEC v0.2.1）。element.family/layer 为 v0.3 新增，4.1-B 迁移后必需。",
   "definitions": {
     "element": {
       "type": "object",
       "properties": {
-        "id": { "$ref": "./common.schema.json#/definitions/elmId" },
+        "id": {
+          "$ref": "./common.schema.json#/definitions/elmId",
+          "description": "ELM-NNN，同一 Screen 内唯一；跨 Screen 允许重复（P0-2），正式引用必须带 screenId 作用域"
+        },
         "type": {
           "type": "string",
           "description": "实际元素类型（开放枚举：button/text/progress/dialog/image/list/toggle/ad/canvas-region/other...）"
@@ -21,7 +24,23 @@
         "position": { "type": "string" },
         "bounds": { "$ref": "./common.schema.json#/definitions/relativeBounds" },
         "style": { "type": "object" },
-        "source": { "$ref": "./common.schema.json#/definitions/elementSource" }
+        "source": { "$ref": "./common.schema.json#/definitions/elementSource" },
+        "interaction": {
+          "type": "object",
+          "description": "观测到的交互语义（交互方案生成的关键证据）",
+          "properties": {
+            "type": { "type": "string", "minLength": 1, "description": "交互类型（开放枚举：click/drag/hold/pointer-drag/...）" },
+            "target": {
+              "anyOf": [
+                { "$ref": "./common.schema.json#/definitions/scrId" },
+                { "const": "UNKNOWN" }
+              ]
+            }
+          },
+          "required": ["type", "target"],
+          "additionalProperties": false
+        },
+        "note": { "type": "string", "description": "标注备注（采集期观察说明）" }
       },
       "required": ["id"],
       "additionalProperties": false
@@ -64,6 +83,7 @@
         "name": { "type": "string", "minLength": 1 },
         "type": { "type": "string", "minLength": 1, "description": "Screen 用途（开放枚举：home/level_select/gameplay/overlay/tutorial/settings/result/loading...）" },
         "screenshot": { "type": "string", "minLength": 1, "description": "相对 screens/ 目录的主截图路径" },
+        "samplingNote": { "type": "string", "description": "采样备注（采集期对该屏的观察说明）" },
         "viewport": {
           "type": "object",
           "properties": {

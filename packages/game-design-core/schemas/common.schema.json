@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-core/schemas/common.schema.json",
+  "$id": "https://gamestudio.dev/game-design-core/schemas/common.schema.json",
   "title": "GameStudio 资料包公共定义",
   "description": "ID 模式、ref 格式与公共枚举（SPEC v0.2.1，Batch 4.1-A 冻结）",
   "definitions": {
@@ -90,6 +90,16 @@
       "type": "string",
       "enum": ["mcp", "direct-file"],
       "description": "访问方式（R4）：两者证据质量相同，仅访问通道不同"
+    },
+    "captureMode": {
+      "type": "string",
+      "enum": ["dom", "canvas", "hybrid"],
+      "description": "采集观测模式（P1-2 必需保留）：dom/hybrid 时 evidence/snapshots/ 必须存在 DOM 观测记录；与玩家输入方式（inputModes）语义正交"
+    },
+    "scopedElementRef": {
+      "type": "string",
+      "pattern": "^SCR-\\d{3}/ELM-\\d{3}$",
+      "description": "screen 作用域局部元素引用（P0-2）：Pattern 内部证据使用，避免裸 ELM id 跨屏歧义"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/list_boards.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/list_boards.schema.json",
   "title": "list_boards",
   "description": "工具 13/15：研究收藏板列表（game-design/projects/*/research/boards/）",
   "type": "object",

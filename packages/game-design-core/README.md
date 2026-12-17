@@ -12,7 +12,7 @@ GameStudio 设计资料共享契约与能力包。GameLamma（Web 展示）与 G
 | `taxonomy/` | flowType 枚举、element layer/family、renderers、inputModes 等标准分类 |
 | `validator/` | `validateGamePackage()`：资料包结构 + 证据交叉校验（迁移自 game-design-capture validate.mjs，单一事实源） |
 | `references/` | ref 生成 / 解析 / 格式验证 |
-| `media/` | 媒体安全定位（段校验 + resolve 前缀 + realpath 防符号链接逃逸 + 扩展名白名单）、assetRef 解析 |
+| `media/` | 媒体安全定位（gameId 先行校验 + 段校验 + resolve 前缀 + realpath 双层防逃逸[文件层/资料包目录层] + 扩展名白名单）、assetRef 解析；validator 截图检查复用同一共享解析器 |
 | `repository/` | 资料包发现（PASS 才注册）、加载、实体定位、基础检索、fingerprint |
 
 ## 使用

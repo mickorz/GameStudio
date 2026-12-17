@@ -46,8 +46,8 @@ export interface GameManifest {
   classification?: GameClassification;
   technology?: GameTechnology;
   interaction?: GameInteraction;
-  /** deprecated：v0.2 兼容别名（dom/canvas/hybrid），由 interaction.inputModes 取代 */
-  interactionMode?: string;
+  /** 采集观测模式（P1-2 必需）：dom/hybrid 驱动 DOM snapshot 证据要求；与 interaction.inputModes 语义正交 */
+  interactionMode: string;
   screens: string[];
   flows: string[];
   unexplored: UnexploredEntry[];
@@ -68,7 +68,7 @@ export interface ScreenElementBounds {
  * family 与 layer 为 v0.3 新增，4.1-B 迁移补齐前可选。
  */
 export interface ScreenElement {
-  /** ELM-NNN */
+  /** ELM-NNN（同一 Screen 内唯一；跨 Screen 允许重复，正式引用必须带 screenId 作用域） */
   id: string;
   /** 实际元素类型（开放枚举：button/text/progress/dialog/image/list/toggle/ad/canvas-region/other...） */
   type?: string;
@@ -82,6 +82,18 @@ export interface ScreenElement {
   style?: Record<string, unknown>;
   /** 标注来源：visual / dom / estimated */
   source?: string;
+  /** 观测到的交互语义（交互方案生成的关键证据）：类型 + 交互目标屏 */
+  interaction?: ElementInteraction;
+  /** 标注备注（采集期观察说明） */
+  note?: string;
+}
+
+/** 元素交互语义：如 click → SCR-003、drag → SCR-003、hold → UNKNOWN */
+export interface ElementInteraction {
+  /** 交互类型（开放枚举：click / drag / hold / pointer-drag / ...） */
+  type: string;
+  /** 交互目标 Screen id，未确认时为 "UNKNOWN" */
+  target: string;
 }
 
 /** Screen 状态变体截图 */
@@ -117,6 +129,8 @@ export interface ScreenEntry {
   type?: string;
   /** 相对 screens/ 目录的主截图路径（img/xxx.png） */
   screenshot?: string;
+  /** 采样备注（采集期对该屏的观察说明） */
+  samplingNote?: string;
   viewport?: { width?: number; height?: number; dpr?: number };
   /** 叠层归属（弹窗等覆盖在哪个 Screen 之上） */
   overlayOf?: string | null;
@@ -144,6 +158,8 @@ export interface FlowEntry {
   screens?: string[];
   /** verified / partially_verified / unverified */
   status: string;
+  /** 流程备注（未验证边界、例外情况说明） */
+  note?: string;
 }
 
 // ---------- exploration.json ----------
@@ -183,14 +199,23 @@ export interface ActionRecord {
   /** success / failed / uncertain / blocked */
   status: string;
   note?: string;
+  /** 操作时间戳（ISO 字符串） */
+  ts?: string;
+  /** 元素交互声明的目标描述（自由文本：元素名、卡片名、ELM-NNN 等） */
+  target?: string;
+  /** 操作坐标 */
+  coordinate?: { x: number; y: number };
+  /** 是否为后补证据（初次采集遗漏后补充） */
+  backfilled?: boolean;
   [key: string]: unknown;
 }
 
 // ---------- design/patterns.json ----------
 
-/** Pattern 证据引用（必须指向包内真实实体） */
+/** Pattern 证据引用（screens 全局唯一可直接引用；elements 用 screen 作用域局部引用避免跨屏歧义） */
 export interface PatternEvidence {
   screens: string[];
+  /** screen 作用域局部引用，格式 "SCR-NNN/ELM-NNN"（P0-2：同一 ELM id 可能出现在多个 Screen） */
   elements?: string[];
   actions?: string[];
 }

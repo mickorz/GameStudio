@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/search_screens.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/search_screens.schema.json",
   "title": "search_screens",
   "description": "工具 4/15：跨游戏 Screen 检索（关键词 + 过滤；v1 无分词语义检索）",
   "type": "object",

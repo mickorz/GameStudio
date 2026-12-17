@@ -12,8 +12,9 @@
 // 且 fromScreen/resultScreen 与 transition 所属 Screen/target 一致。
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, resolve, sep } from "node:path";
-import { FLOW_TYPES, ELEMENT_LAYERS, RENDERERS } from "../taxonomy/index.ts";
+import { basename, join, resolve } from "node:path";
+import { FLOW_TYPES, ELEMENT_LAYERS, RENDERERS, CAPTURE_MODES } from "../taxonomy/index.ts";
+import { resolveContainedPath } from "../media/index.ts";
 
 /** 资料包根内必需文件（patterns.json 为 v0.3 新增，暂列迁移 warning） */
 const REQUIRED_FILES = [
@@ -34,7 +35,6 @@ export function validateGamePackage(pkgDir) {
   const errors = [];
   const warnings = [];
   const stats = { screens: 0, flows: 0, elements: 0, explorationEntries: 0, actions: 0, patterns: 0 };
-  const root = resolve(pkgDir) + sep;
 
   if (!existsSync(pkgDir) || !statSync(pkgDir).isDirectory()) {
     return { ok: false, errors: [`目录不存在: ${pkgDir}`], warnings, stats };
@@ -55,7 +55,12 @@ export function validateGamePackage(pkgDir) {
   if (existsSync(manifestPath)) {
     try {
       manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-      if (typeof manifest.gameId !== "string") errors.push("manifest 缺 gameId");
+      if (typeof manifest.gameId !== "string") {
+        errors.push("manifest 缺 gameId");
+      } else if (manifest.gameId !== basename(resolve(pkgDir))) {
+        // P0-3：gameId 必须与目录名一致，防止发现结果与实际读取位置不一致
+        errors.push(`manifest.gameId(${manifest.gameId}) 与目录名(${basename(resolve(pkgDir))}) 不一致`);
+      }
       if (manifest.tool !== "ego-browser") {
         errors.push(`manifest.tool 应为 ego-browser: ${manifest.tool}`);
       }
@@ -63,8 +68,9 @@ export function validateGamePackage(pkgDir) {
       if (!Array.isArray(manifest.flows)) errors.push("manifest 缺 flows 数组");
       if (!Array.isArray(manifest.unexplored)) errors.push("manifest 缺 unexplored 数组");
       const mode = manifest.interactionMode;
-      if (mode !== undefined && !["dom", "canvas", "hybrid"].includes(mode)) {
-        errors.push(`manifest.interactionMode 应为 dom/canvas/hybrid: ${mode}`);
+      // P1-2：interactionMode 为必需的采集观测模式（dom/hybrid 驱动 DOM snapshot 证据要求），不可省略
+      if (!CAPTURE_MODES.includes(mode)) {
+        errors.push(`manifest.interactionMode 应为必需的采集模式 ${CAPTURE_MODES.join("/")}: ${JSON.stringify(mode)}`);
       }
 
       // v0.3 结构化元数据（M1）：缺失记迁移 warning；已存在则按契约硬校验
@@ -99,9 +105,6 @@ export function validateGamePackage(pkgDir) {
         if (!Array.isArray(i.inputModes) || !i.inputModes.every((x) => typeof x === "string")) {
           errors.push("manifest.interaction.inputModes 应为字符串数组");
         }
-      }
-      if (!manifest.interaction && typeof mode === "string") {
-        warnings.push(`manifest.interactionMode("${mode}") 为 deprecated 别名，应迁移为 interaction.inputModes`);
       }
     } catch (e) {
       errors.push(`manifest.json 解析失败: ${e.message}`);
@@ -365,12 +368,18 @@ export function validateGamePackage(pkgDir) {
       }
 
       if (Array.isArray(s.elements)) {
+        // P0-2：同一 Screen 内 Element id 必须唯一（跨屏允许重复）
+        const screenElmIds = new Set();
         for (const el of s.elements) {
           elementsTotal++;
           if (typeof el.id !== "string" || !/^ELM-\d{3}$/.test(el.id)) {
             errors.push(`Screen ${sid} 的 element id 非法: ${JSON.stringify(el.id)}`);
             continue;
           }
+          if (screenElmIds.has(el.id)) {
+            errors.push(`Screen ${sid} 元素 id 重复: ${el.id}（同屏内必须唯一）`);
+          }
+          screenElmIds.add(el.id);
           if (!el.bounds || typeof el.bounds !== "object") {
             errors.push(`Screen ${sid} 的 element ${el.id} 缺 bounds`);
           } else {
@@ -407,19 +416,23 @@ export function validateGamePackage(pkgDir) {
     warnings.push(`${elementsMissingFamilyLayer}/${elementsTotal} 个 Element 缺 family/layer 分层（M3，Batch 4.1-B 迁移）`);
   }
 
-  // 截图检查闭包（登记到引用集 + PNG 魔数 + 路径边界）
+  // 截图检查闭包（登记到引用集 + PNG 魔数 + 共享安全解析器 P0-4）
+  // 包含根为资料包目录本身：screens/ 子目录若是外部 junction，realpath 层同样拒觉
   function checkShot(relPath, label) {
     if (typeof relPath !== "string" || relPath.length === 0) {
       errors.push(`${label} 缺 screenshot`);
       return;
     }
-    const shotPath = resolve(join(pkgDir, "screens"), relPath);
-    if (!shotPath.startsWith(root)) {
-      errors.push(`${label} 截图路径越界: ${relPath}`);
+    let resolved;
+    try {
+      ({ resolved } = resolveContainedPath(pkgDir, ["screens", ...relPath.split(/[\\/]/)], { mustExist: false }));
+    } catch (e) {
+      errors.push(`${label} 截图路径非法或越界: ${relPath}（${e.message}）`);
+      return;
     }
     referencedShots.add(relPath);
-    if (existsSync(shotPath)) {
-      const head = readFileSync(shotPath).subarray(0, 4).toString("hex");
+    if (existsSync(resolved)) {
+      const head = readFileSync(resolved).subarray(0, 4).toString("hex");
       if (head !== PNG_MAGIC) errors.push(`${label} 截图不是 PNG: ${relPath}`);
     } else {
       errors.push(`${label} 截图不存在: ${relPath}`);
@@ -491,9 +504,21 @@ export function validateGamePackage(pkgDir) {
             if (!ids.has(sid)) errors.push(`Pattern ${p.id} evidence.screens 引用不存在的 Screen: ${sid}`);
           }
           if (ids.size === 0) continue;
-          for (const eid of ev.elements ?? []) {
-            const found = screens?.some((s) => Array.isArray(s.elements) && s.elements.some((el) => el.id === eid));
-            if (!found) errors.push(`Pattern ${p.id} evidence.elements 引用不存在的 Element: ${eid}`);
+          for (const scoped of ev.elements ?? []) {
+            // P0-2：局部证据引用必须带 screen 作用域（SCR-NNN/ELM-NNN）
+            const m = /^(SCR-\d{3})\/(ELM-\d{3})$/.exec(scoped);
+            if (!m) {
+              errors.push(`Pattern ${p.id} evidence.elements 格式应为 SCR-NNN/ELM-NNN: ${JSON.stringify(scoped)}`);
+              continue;
+            }
+            const [, evSid, evEid] = m;
+            if (!ids.has(evSid)) {
+              errors.push(`Pattern ${p.id} evidence.elements 引用不存在的 Screen: ${evSid}`);
+              continue;
+            }
+            const evScreen = screens?.find((s) => s.id === evSid);
+            const found = evScreen && Array.isArray(evScreen.elements) && evScreen.elements.some((el) => el.id === evEid);
+            if (!found) errors.push(`Pattern ${p.id} evidence.elements 引用不存在的 Element: ${scoped}`);
           }
           for (const aid of ev.actions ?? []) {
             if (!actIndex.has(aid)) errors.push(`Pattern ${p.id} evidence.actions 引用不存在的 Action: ${aid}`);

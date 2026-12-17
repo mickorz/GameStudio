@@ -1,23 +1,47 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-core/schemas/action.schema.json",
+  "$id": "https://gamestudio.dev/game-design-core/schemas/action.schema.json",
   "title": "ActionRecord",
   "description": "evidence/actions.jsonl 每行一条操作证据（JSONL）。verified transition 的 evidence 必须指向本文件真实记录。",
   "type": "object",
   "properties": {
     "id": { "$ref": "./common.schema.json#/definitions/actId" },
     "action": { "type": "string", "minLength": 1, "description": "操作类型：click / pointer-drag / screenshot / ..." },
-    "fromScreen": { "$ref": "./common.schema.json#/definitions/scrId" },
+    "ts": { "type": "string", "description": "操作时间戳（ISO 字符串）" },
+    "fromScreen": {
+      "anyOf": [
+        { "$ref": "./common.schema.json#/definitions/scrId" },
+        { "type": "null" }
+      ],
+      "description": "起始 Screen（入口/无屏操作时可为 null）"
+    },
     "resultScreen": {
       "anyOf": [
         { "$ref": "./common.schema.json#/definitions/scrId" },
         { "const": "UNKNOWN" }
       ]
     },
+    "target": {
+      "type": "string",
+      "description": "交互目标描述（自由文本：元素名、卡片名、ELM-NNN、首屏等，与元素/屏幕的关联由 fromScreen/resultScreen 表达）"
+    },
     "status": { "$ref": "./common.schema.json#/definitions/actionStatus" },
-    "note": { "type": "string" }
+    "coordinate": {
+      "description": "操作坐标（可为 null）",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+          "required": ["x", "y"],
+          "additionalProperties": false
+        },
+        { "type": "null" }
+      ]
+    },
+    "note": { "type": "string" },
+    "backfilled": { "type": "boolean", "description": "是否为后补证据（初次采集遗漏后补充）" }
   },
   "required": ["id", "action", "status"],
   "additionalProperties": true,
-  "descriptionNote": "允许携带采集附加字段（时间戳、坐标等）；id 在全包内唯一（validator 强制）"
+  "description": "允许携带采集附加字段；id 在全包内唯一（validator 强制）"
 }

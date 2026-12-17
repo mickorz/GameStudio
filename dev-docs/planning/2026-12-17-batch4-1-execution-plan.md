@@ -84,14 +84,20 @@ packages/game-design-core/
 仅冻结契约文件，不写 server 实现（4.1-C 做）。每工具一个文件，含 input/output 两节；
 output 引用 core schemas 的实体定义（相对 $ref）。
 
-## 4.1-B 任务（下轮）
+## 4.1-B.0 契约小修正（已完成，任务明细见进度文档）
 
-- manifest 补 classification/technology/interaction（三个包，plop-toys 已完整入库一并迁）
-- 16 条 Pattern 迁移 design.md → patterns.json（蚂蚁搬画 8 + 脆皮捏捏 8，逐条核对 evidence；
-  plop-toys 若有模式观察按同规则追加，数量以 design.md 实际为准）
+按 4.1-A 评审（dev-docs/meeting/2026-12-17-batch4-1-a-review-verdict.md）修复六问题：
+Schema 补全、Element 引用作用域、合法包读取入口、媒体安全边界、Validator 单一事实源、
+Pattern 聚合语义。文档版本升至 0.2.2。
+
+## 4.1-B.1 任务（下轮）
+
+- manifest 补 classification/technology/interaction（三个包，interactionMode 必需字段已具备）
+- 24 条候选 Pattern 迁移 design.md → patterns.json（蚂蚁搬画 8 + 脆皮捏捏 8 + plop-toys 8，
+  逐条核对 evidence；evidence.elements 用 SCR-NNN/ELM-NNN 局部引用）
 - Flow 补 flowType、Element 补 family/layer
 - 原始截图与 actions.jsonl 不动；新旧 validator 回归；迁移 warnings 清零后收紧必需项
-
+- 联合验收时核对 Validator 三个调用方：Capture CLI（已接）/ MCP（4.1-C 接入）/ GameLamma ingest（4.1-D 接入）
 ## 4.1-C / 4.1-D / 4.1-E
 
 见 MCP_SPEC 第八、九节与评审计划原文；D 批次另行细化 SQLite 增量与失效清理设计。

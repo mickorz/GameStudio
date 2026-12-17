@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/get_screen.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/get_screen.schema.json",
   "title": "get_screen",
   "description": "工具 5/15：Screen 全量 + 同类推荐（M6 确定性多维度匹配，matchReasons 可解释）。支持 screen_ref 握手：粘贴 crispy-squishy-3d/SCR-002 直接定位。",
   "type": "object",

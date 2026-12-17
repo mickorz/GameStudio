@@ -1,6 +1,6 @@
 # GAME_DESIGN_MCP_SPEC — GameStudio 设计资料 MCP 接口规范
 
-> 版本：0.2.1（Batch 4.1-A 契约冻结版；0.2.0-draft 冻结后按评审 F1/F2 收口）
+> 版本：0.2.2（4.1-B.0 契约修正版；0.2.1 后按 4.1-A 评审 P0-1/P0-2/P1-1/P1-2 收口）
 > 数据源：`game-research/<gameId>/` 资料包（game-design-capture 产物）
 > 性质：**只读检索层**。不生成设计文档、不修改 Golden Sample 原始证据、不承担设计决策。
 
@@ -8,9 +8,9 @@
 
 ### Game 元数据：四维度独立建模（M1）
 
-不再用单一 `gameType`/`interactionMode` 混合维度。manifest 新增 `classification` /
-`technology` / `interaction` 三个独立块（保留原 `interactionMode` 字段作为
-兼容别名，标注 deprecated）：
+不再用单一 `gameType`/`interactionMode` 混合维度承担分类。manifest 新增 `classification` /
+`technology` / `interaction` 三个独立块（`interactionMode` 保留为必需的采集观测模式字段，
+语义见下方规则；不再是唯一的交互描述）：
 
 ```json
 {
@@ -34,6 +34,10 @@
 - `genre` / `gameplay` / `inputModes` 均为**数组**（游戏可同时具备多特征）。
 - `engine: "unknown"` 是合法值——**禁止从 Canvas 推断引擎**（蚂蚁搬画示例）。
 - `renderers` 描述呈现技术（dom/canvas2d/webgl），与玩家输入无关。
+- `interactionMode`（dom/canvas/hybrid）是**必需的采集观测模式字段**（P1-2）：
+  语义与 `interaction.inputModes`（玩家输入方式）正交，不得互相替代——
+  dom/hybrid 模式驱动 DOM snapshot 证据要求（见 game-design-capture 采集契约），
+  迁移到结构化元数据后仍须保留，否则证据要求会被绕过。
 
 ### Flow 标准分类（M2）
 
@@ -90,7 +94,7 @@ v1 不实现，数据结构文档中标注 reserved。
     "name": "颜色与功能三重绑定",
     "observation": "盒子颜色=蚂蚁色=像素色，三重一致",
     "interpretation": "颜色承担玩法识别功能，降低认知负担",
-    "evidence": { "screens": ["SCR-002"], "elements": ["ELM-019"] },
+    "evidence": { "screens": ["SCR-002"], "elements": ["SCR-002/ELM-019"] },
     "observationConfidence": "high",
     "tags": ["color-coding", "onboarding"]
   }
@@ -103,11 +107,14 @@ v1 不实现，数据结构文档中标注 reserved。
 | 字段 | 所属阶段 | 含义 |
 | --- | --- | --- |
 | `observationConfidence` | 采集期（patterns.json，本包内） | 观察事实可信度（截图/DOM 证据充分 → high） |
-| `crossGameSupport` | 检索期（MCP `list_patterns` 聚合计算） | 支持该模式的独立游戏数（按 name/tag 聚合；同一游戏多个 Screen 不重复计数） |
+| `relatedPatternRefs` + `matchReasons` | 检索期（MCP `get_pattern` 返回） | 候选相关模式及判定原因（按 name/tag 确定性检索；**标签重合只是候选相关，不代表同一规律已验证**） |
+| `crossGameSupport` | 研究期确认后回填 | 确认支持同一设计规律的独立游戏数（Research Skill 结合截图、适用条件与操作证据核查候选后填写；未确认时 MCP 返回 null） |
 | `applicability` / `generalizationConfidence` | 研究期（Research Skill 产出） | 对当前目标游戏的适用程度 / 跨游戏泛化能力（≥3 独立游戏 → high） |
 
 patterns.json 是单游戏包内文件，**不再携带 `games` 字段**（跨游戏归属由 MCP 聚合层
-计算并随检索结果透出）；`tags` 为可选开放标签，用于跨游戏聚合匹配。
+计算并随检索结果透出）；`tags` 为可选开放标签。`evidence.elements` 使用
+**screen 作用域局部引用**（`SCR-NNN/ELM-NNN`，P0-2）——同一 ELM id 可能出现在多个
+Screen，裸 ELM id 有歧义；MCP 对外返回完整引用 `{gameId}/{screenId}/{elementId}`。
 
 编码前置迁移任务：两个 Golden Sample 的 design.md 模式节 →
 patterns.json（蚂蚁搬画 8 条 + 脆皮捏捏 8 条），逐条核对 evidence。

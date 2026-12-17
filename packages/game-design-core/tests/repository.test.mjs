@@ -17,6 +17,7 @@ import {
   paginate,
   computeFingerprint,
 } from "../repository/index.ts";
+import { validateGamePackage } from "../validator/index.ts";
 
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "../../..");
 const RESEARCH_ROOT = path.join(REPO_ROOT, "game-research");
@@ -62,12 +63,22 @@ test("loadGame 加载 antpixelpuzzle 全量数据", () => {
   assert.throws(() => loadGame(RESEARCH_ROOT, "no-such-game"), /不存在或资料包无效/);
 });
 
-test("getElement 跨 Screen 查找元素", () => {
+test("getElement 在指定 Screen 内查找元素（P0-2：跨屏重复 id 必须作用域化）", () => {
   const game = loadGame(RESEARCH_ROOT, "antpixelpuzzle");
-  const { screen, element } = getElement(game, "ELM-001");
+  const { screen, element } = getElement(game, "SCR-001", "ELM-001");
   assert.equal(screen.id, "SCR-001");
   assert.equal(element.id, "ELM-001");
-  assert.throws(() => getElement(game, "ELM-999"), /不存在/);
+  assert.throws(() => getElement(game, "SCR-999", "ELM-001"), /screen 'SCR-999' 不存在/);
+  assert.throws(() => getElement(game, "SCR-001", "ELM-999"), /不存在于 antpixelpuzzle\/SCR-001/);
+});
+
+test("plop-toys 跨屏重复 Element id 数据实况：getElement 作用域定位不歧义", () => {
+  const game = loadGame(RESEARCH_ROOT, "plop-toys");
+  // ELM-001 在多个 Screen 出现——按 screenId 定位应各自命中
+  const a = getElement(game, "SCR-002", "ELM-001");
+  const b = getElement(game, "SCR-003", "ELM-001");
+  assert.equal(a.screen.id, "SCR-002");
+  assert.equal(b.screen.id, "SCR-003");
 });
 
 test("patterns 未迁移时 getPattern 报错信息给出迁移提示", () => {
@@ -120,6 +131,30 @@ test("paginate 分页与上限钳制", () => {
   // limit 上限 50
   assert.equal(paginate(items, { limit: 100 }).limit, 50);
   assert.equal(paginate(items).items.length, 10);
+});
+
+test("loadGame 对损坏包拒绝读取（P0-3：统一合法包入口）", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-load-"));
+  try {
+    fs.mkdirSync(path.join(root, "broken-pkg"), { recursive: true });
+    fs.writeFileSync(path.join(root, "broken-pkg/manifest.json"), JSON.stringify({ gameId: "broken-pkg" }));
+    assert.throws(() => loadGame(root, "broken-pkg"), /校验失败，不能读取/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("gameId 与目录名不一致时报错（P0-3）", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-mism-"));
+  try {
+    fs.mkdirSync(path.join(root, "dir-name"), { recursive: true });
+    fs.writeFileSync(path.join(root, "dir-name/manifest.json"), JSON.stringify({ gameId: "other-name" }));
+    const r = validateGamePackage(path.join(root, "dir-name"));
+    assert.equal(r.ok, false);
+    assert.ok(r.errors.some((e) => e.includes("与目录名") && e.includes("不一致")));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("computeFingerprint：内容稳定、修改可检出、与路径分隔符无关", () => {

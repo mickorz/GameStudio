@@ -1,12 +1,14 @@
 // 媒体安全读取（SPEC 第三节 M5 + 第七节 M8）：GameLamma 与 MCP 共用，不各自实现路径安全逻辑
 //
-// 防护链（四层，缺一不可——评审问题 2 的根治）：
-//   1. 段校验：拒绝 .. / 绝对路径 / 含路径分隔符 / 隐藏段
-//   2. gameId 格式校验（小写字母数字连字符）
-//   3. resolve 后前缀检查：仍位于 game-research/<gameId>/ 逻辑根内
-//   4. realpath 最终位置检查：文件真实位置（含符号链接落点）必须仍在
-//      game-research/<gameId/ 的真实根内，阻断符号链接逃逸
-// 另有扩展名白名单（只允许媒体文件）。
+// 防护链（先校验、后读取，P0-4 加固后共六层）：
+//   1. gameId 格式校验（小写字母数字连字符）——在任何文件读取之前
+//   2. 段校验：拒绝 .. / 绝对路径 / 含路径分隔符 / 隐藏段
+//   3. resolve 后前缀检查：仍位于逻辑包含根内
+//   4. realpath 文件层：文件真实位置（含符号链接落点）必须仍在包含根真实位置内
+//   5. realpath 目录层（resolveMedia 专属）：资料包真实根目录必须处于 researchRoot
+//      真实根内——整个游戏目录为外部 junction 时同样逃逸失败
+//   6. 扩展名白名单（只允许媒体文件）
+// validator 的截图路径检查复用 resolveContainedPath（共享安全解析器），不再各自实现。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -39,39 +41,71 @@ function assertSafeSegment(seg, ref) {
 }
 
 /**
+ * 共享安全解析器（P0-4）：段校验 + resolve 前缀 + realpath 文件层包含检查。
+ * @param baseDir   逻辑包含根（资料包目录或其子目录）
+ * @param segments  相对路径段
+ * @param opts.mustExist true（默认）时文件缺失抛错；false 时允许定位不存在的路径
+ *        （供 validator 先做包含检查，再自行产出「截图不存在」等精确错误）
+ * @returns { resolved, realFile }——realFile 为 null 表示文件不存在（仅 mustExist:false）
+ */
+export function resolveContainedPath(baseDir, segments, { mustExist = true } = {}) {
+  const segs = Array.isArray(segments) ? segments : [segments];
+  for (const seg of segs) assertSafeSegment(seg, segs.join("/"));
+
+  const logicalBase = path.resolve(baseDir);
+  const resolved = path.resolve(logicalBase, ...segs);
+  // 第 3 层：逻辑前缀检查
+  if (!resolved.startsWith(logicalBase + path.sep)) {
+    throw new MediaPathError(`路径越界（目标不在 ${logicalBase} 内）: ${segs.join("/")}`);
+  }
+
+  let realFile = null;
+  if (fs.existsSync(resolved)) {
+    realFile = fs.realpathSync(resolved);
+    // 第 4 层：文件真实位置必须在包含根真实位置内（含符号链接落点）
+    const realBase = fs.realpathSync(logicalBase);
+    if (!realFile.startsWith(realBase + path.sep)) {
+      throw new MediaPathError(
+        `符号链接逃逸（真实位置 ${realFile} 不在 ${realBase} 内）: ${segs.join("/")}`
+      );
+    }
+  } else if (mustExist) {
+    throw new MediaPathError(`文件不存在: ${path.join(logicalBase, ...segs)}`);
+  }
+  return { resolved, realFile };
+}
+
+/**
  * 安全解析资料包内媒体文件的绝对路径（只定位不读取）。
- * @param researchRoot game-research 根目录（绝对或相对路径均可）
- * @param gameId       资料包 id（决定访问边界）
+ * @param researchRoot game-research 根目录
+ * @param gameId       资料包 id（决定访问边界，最先校验）
  * @param segments     包内相对路径段（如 ["screens", "img", "SCR-001-home.png"]）
- * @returns 校验通过的文件绝对路径；文件不存在时抛 MediaPathError（带可执行提示）
+ * @returns 校验通过的文件真实绝对路径
  */
 export function resolveMedia(researchRoot, gameId, segments) {
+  // 第 1 层：gameId 先校验（P0-4：任何文件读取之前）
   if (!GAME_ID_PATTERN.test(gameId)) {
     throw new MediaPathError(`gameId 格式非法（应为小写字母数字连字符）: ${gameId}`);
   }
-  const segs = Array.isArray(segments) ? segments : [segments];
-  for (const seg of segs) assertSafeSegment(seg, `${gameId}/${segs.join("/")}`);
-
   const logicalRoot = path.resolve(researchRoot, gameId);
-  const resolved = path.resolve(logicalRoot, ...segs);
-  // 第 3 层：逻辑前缀检查
-  if (!resolved.startsWith(logicalRoot + path.sep)) {
-    throw new MediaPathError(`路径越界（目标不在 ${gameId}/ 内）: ${segs.join("/")}`);
-  }
-  if (!fs.existsSync(resolved)) {
-    throw new MediaPathError(`文件不存在: ${gameId}/${segs.join("/")}`);
+  if (!fs.existsSync(logicalRoot)) {
+    throw new MediaPathError(`资料包目录不存在: ${gameId}`);
   }
 
-  // 第 4 层：realpath 最终位置检查（含符号链接落点）
-  const realFile = fs.realpathSync(resolved);
+  // 第 2~4 层：包含根 = 资料包目录
+  const { resolved, realFile } = resolveContainedPath(logicalRoot, segments, { mustExist: true });
+
+  // 第 5 层：资料包真实根目录必须处于 researchRoot 真实根内（整目录 junction 逃逸防护）
   const realRoot = fs.realpathSync(logicalRoot);
-  if (!realFile.startsWith(realRoot + path.sep)) {
+  const realResearchRoot = fs.realpathSync(path.resolve(researchRoot));
+  if (!realRoot.startsWith(realResearchRoot + path.sep)) {
     throw new MediaPathError(
-      `符号链接逃逸（真实位置 ${realFile} 不在 ${gameId}/ 真实根内）: ${segs.join("/")}`
+      `资料包目录逃逸（${gameId} 真实位置 ${realRoot} 不在 researchRoot ${realResearchRoot} 内）`
     );
   }
 
-  const ext = path.extname(realFile).toLowerCase();
+  // 第 6 层：扩展名白名单
+  const ext = path.extname(resolved).toLowerCase();
   if (!ALLOWED_EXTENSIONS.has(ext)) {
     throw new MediaPathError(`不支持的媒体类型 ${ext}（白名单: ${[...ALLOWED_EXTENSIONS].join(" ")}）`);
   }
@@ -81,6 +115,7 @@ export function resolveMedia(researchRoot, gameId, segments) {
 /**
  * 解析 assetRef（SPEC M5：{gameId}/{screenId}/screenshot 或 {gameId}/{screenId}/{stateId}/screenshot）
  * 为截图文件绝对路径。查资料包 screens.json 定位实际文件（不接受任意文件路径）。
+ * P0-4：gameId 先校验，后读取 screens.json。
  */
 export function resolveAssetRef(researchRoot, assetRef) {
   const parts = typeof assetRef === "string" ? assetRef.split("/") : [];
@@ -91,6 +126,9 @@ export function resolveAssetRef(researchRoot, assetRef) {
     );
   }
   const [gameId, screenId, stateId] = parts;
+  if (!GAME_ID_PATTERN.test(gameId)) {
+    throw new MediaPathError(`gameId 格式非法（应为小写字母数字连字符）: ${gameId}`);
+  }
 
   const screensFile = path.join(researchRoot, gameId, "screens", "screens.json");
   let screens;
@@ -119,7 +157,7 @@ export function resolveAssetRef(researchRoot, assetRef) {
   if (typeof relPath !== "string" || relPath.length === 0) {
     throw new MediaPathError(`${assetRef} 未登记截图路径`);
   }
-  // screenshot 是相对 screens/ 目录的路径（可能含 img/ 子目录段，此处按整段路径拆分）
+  // screenshot 是相对 screens/ 目录的路径（可能含 img/ 子目录段）
   const relSegments = relPath.split(/[\\/]/);
   return resolveMedia(researchRoot, gameId, ["screens", ...relSegments]);
 }

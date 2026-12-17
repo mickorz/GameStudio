@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-core/schemas/pattern.schema.json",
+  "$id": "https://gamestudio.dev/game-design-core/schemas/pattern.schema.json",
   "title": "Pattern",
   "description": "design/patterns.json 数组元素契约（M4 + F2 可信度语义分离；SPEC v0.2.1）。Batch 4.1-B 完成迁移后为必需文件。",
   "definitions": {
@@ -16,7 +16,11 @@
           "description": "证据必须指向包内真实实体（validator 交叉校验）",
           "properties": {
             "screens": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/scrId" }, "minItems": 1 },
-            "elements": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/elmId" } },
+            "elements": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^SCR-\\d{3}/ELM-\\d{3}$" },
+              "description": "screen 作用域局部引用（P0-2）：格式 SCR-NNN/ELM-NNN——同一 ELM id 可能出现在多个 Screen，裸 ELM id 有歧义"
+            },
             "actions": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/actId" } }
           },
           "required": ["screens"],
@@ -37,5 +41,5 @@
     }
   },
   "$ref": "#/definitions/pattern",
-  "semanticNote": "F2：废弃单一 confidence 字段。观察可信度（observationConfidence，采集期）/ 跨游戏支持数（crossGameSupport，MCP 聚合计算）/ 适用性与泛化能力（applicability、generalizationConfidence，Research Skill 研究期判定）三者不得合并。"
+  "description": "F2：废弃单一 confidence 字段。观察可信度（observationConfidence，采集期）/ 跨游戏支持数（crossGameSupport，MCP 提供候选、研究期确认后回填）/ 适用性与泛化能力（applicability、generalizationConfidence，Research Skill 研究期判定）三者不得合并。"
 }

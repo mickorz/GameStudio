@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/get_flow_games.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/get_flow_games.schema.json",
   "title": "get_flow_games",
   "description": "工具 8/15：含指定 flowType 的游戏列表（跨游戏 Flow 聚合入口）",
   "type": "object",

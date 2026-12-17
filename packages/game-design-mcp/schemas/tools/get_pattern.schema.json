@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-mcp/schemas/tools/get_pattern.schema.json",
+  "$id": "https://gamestudio.dev/game-design-mcp/schemas/tools/get_pattern.schema.json",
   "title": "get_pattern",
-  "description": "工具 12/15：Pattern 全量（observation/interpretation/evidence/observationConfidence + 跨游戏支持计数）",
+  "description": "工具 12/15：Pattern 全量 + 跨游戏候选（P1-1：MCP 只负责检索候选相关模式；是否真正支持同一设计规律由 Research Skill 结合截图、适用条件与操作证据判断。相关性不等于已验证）",
   "type": "object",
   "properties": {
     "input": {
@@ -22,17 +22,34 @@
       "properties": {
         "ref": { "type": "string" },
         "data": { "$ref": "../../../game-design-core/schemas/pattern.schema.json#/definitions/pattern" },
-        "crossGameSupport": {
-          "type": "integer",
-          "description": "F2：独立支持游戏数（含本游戏）"
-        },
-        "supportingPatternRefs": {
+        "related": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "其他游戏中同 tag/name 匹配的 Pattern ref 列表"
+          "description": "跨游戏候选相关模式（按 name/tag 确定性检索，附 matchReasons；仅供 Research Skill 深入核查）",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "type": "string", "description": "完整 Pattern ref：{gameId}/{patternId}" },
+              "matchReasons": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1,
+                "description": "判定相关的原因（如 shared-tag:hud、name-token:progress）"
+              }
+            },
+            "required": ["ref", "matchReasons"]
+          }
+        },
+        "crossGameSupport": {
+          "type": ["integer", "null"],
+          "description": "确认支持同一设计规律的独立游戏数（P1-1：非自动计算——由 Research Skill 核查候选后回填；未确认时为 null，不做 name/tag 推断）"
+        },
+        "generalizationConfidence": {
+          "type": ["string", "null"],
+          "enum": ["high", "medium", "low", null],
+          "description": "泛化能力判断（Research Skill 研究期字段；MCP 未确认时为 null）"
         }
       },
-      "required": ["ref", "data", "crossGameSupport", "supportingPatternRefs"]
+      "required": ["ref", "data", "related", "crossGameSupport", "generalizationConfidence"]
     }
   },
   "required": ["input", "output"]

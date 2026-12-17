@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-core/schemas/flow.schema.json",
+  "$id": "https://gamestudio.dev/game-design-core/schemas/flow.schema.json",
   "title": "FlowEntry",
   "description": "flows/flows.json 数组元素契约（M2：flowType 标准分类，保留原始 name；SPEC v0.2.1）。flowType 为 v0.3 新增，4.1-B 迁移后必需。",
   "type": "object",
@@ -11,7 +11,8 @@
     "entry": { "$ref": "./common.schema.json#/definitions/scrId" },
     "exits": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/scrId" } },
     "screens": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/scrId" } },
-    "status": { "$ref": "./common.schema.json#/definitions/flowStatus" }
+    "status": { "$ref": "./common.schema.json#/definitions/flowStatus" },
+    "note": { "type": "string", "description": "流程备注（未验证边界、例外情况说明）" }
   },
   "required": ["id", "name", "entry", "status"],
   "additionalProperties": false

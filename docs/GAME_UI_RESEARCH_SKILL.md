@@ -1,6 +1,6 @@
 # GAME_UI_RESEARCH_SKILL — 游戏设计研究 Skill 设计稿
 
-> 版本：0.2.1（Batch 4.1-A 契约冻结版；0.2.0-draft 后按评审 F3 收口）
+> 版本：0.2.2（4.1-B.0 契约修正版；0.2.1 后按评审 F3/P1-1 收口）
 > 落地形态：`.agents/skills/game-ui-research/`（Batch 4.2 编码时转正式 skill）
 > 对标：Appllama `appllama-usage`（研究引擎）
 > 依赖：GameStudio MCP（GAME_DESIGN_MCP_SPEC.md）；未连接 MCP 时以 direct-file
@@ -106,6 +106,11 @@ game-ui-design Skill 消费。
 
 注意：同一游戏的多个 Screen 不能当成多个独立游戏样本——它只证明该
 游戏采用了某种设计方式，不证明该方式已被多个产品验证。
+
+MCP 返回的 `relatedPatternRefs` 只是**候选相关**（按 name/tag 确定性检索，附
+matchReasons）：标签重合不等于验证了同一设计规律。Research Skill 必须结合
+实际截图、适用条件与操作证据逐条核查候选，确认后才计入 `crossGameSupport`；
+相关性不等于设计规律已被验证（P1-1）。
 
 ## 六、产物契约
 

@@ -41,8 +41,10 @@ test("plop-toys 基线 PASS（并行会话已补齐，commit f52b223）", () => 
 
 const PNG_4B = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
-/** 构造最小合法资料包（v0.3 字段齐全，应为 ok=true 且无 warning） */
-function buildGoodPackage(dir) {
+/** 构造最小合法资料包（v0.3 字段齐全，应为 ok=true 且无 warning）；在 parentDir/pkg-a 下建包并返回包目录 */
+function buildGoodPackage(parentDir) {
+  const dir = path.join(parentDir, "pkg-a");
+  fs.mkdirSync(dir, { recursive: true });
   fs.mkdirSync(path.join(dir, "screens/img"), { recursive: true });
   fs.mkdirSync(path.join(dir, "flows"), { recursive: true });
   fs.mkdirSync(path.join(dir, "design"), { recursive: true });
@@ -58,6 +60,7 @@ function buildGoodPackage(dir) {
     JSON.stringify({
       gameId: "pkg-a",
       tool: "ego-browser",
+      interactionMode: "canvas",
       screens: ["SCR-001"],
       flows: ["FLOW-001"],
       unexplored: [],
@@ -120,31 +123,32 @@ function buildGoodPackage(dir) {
         name: "测试模式",
         observation: "观察到某事实",
         interpretation: "设计解读",
-        evidence: { screens: ["SCR-001"], elements: ["ELM-001"], actions: ["ACT-001"] },
+        evidence: { screens: ["SCR-001"], elements: ["SCR-001/ELM-001"], actions: ["ACT-001"] },
         observationConfidence: "high",
         tags: ["test"],
       },
     ])
   );
+  return dir;
 }
 
 test("v0.3 合法最小包：ok=true 且零 warning", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-good-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-good-"));
   try {
-    buildGoodPackage(dir);
+    const dir = buildGoodPackage(root);
     const r = validateGamePackage(dir);
     assert.equal(r.ok, true, `errors: ${r.errors.join(" | ")}`);
     assert.deepEqual(r.warnings, [], `不应有迁移 warning: ${r.warnings.join(" | ")}`);
     assert.equal(r.stats.patterns, 1);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
 test("损坏包反例：契约违反进 errors，v0.3 字段缺失进 warnings", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-bad-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-bad-"));
   try {
-    buildGoodPackage(dir);
+    const dir = buildGoodPackage(root);
     // 破坏 1：删除必需文件
     fs.rmSync(path.join(dir, "design/design.md"));
     // 破坏 2：flowType 非法值
@@ -161,9 +165,12 @@ test("损坏包反例：契约违反进 errors，v0.3 字段缺失进 warnings",
       bounds: { x: 0, y: 0, width: 0.1, height: 0.1 },
       source: "visual",
     });
-    // 破坏 4：pattern 使用废弃 confidence 字段
+    // 破坏 4：同屏 Element id 重复（P0-2）
+    screens[0].elements.push({ ...screens[0].elements[1], id: "ELM-002" });
+    // 破坏 5：pattern 使用废弃 confidence 字段 + 裸 ELM id 证据（P0-2）
     const patterns = JSON.parse(fs.readFileSync(path.join(dir, "design/patterns.json"), "utf8"));
     patterns[0].confidence = "high";
+    patterns[0].evidence.elements = ["ELM-001"];
     fs.writeFileSync(path.join(dir, "screens/screens.json"), JSON.stringify(screens));
     fs.writeFileSync(path.join(dir, "design/patterns.json"), JSON.stringify(patterns));
 
@@ -173,17 +180,19 @@ test("损坏包反例：契约违反进 errors，v0.3 字段缺失进 warnings",
     assert.ok(r.errors.some((e) => e.includes("flowType 非法")));
     assert.ok(r.errors.some((e) => e.includes("layer 非法")));
     assert.ok(r.errors.some((e) => e.includes("废弃字段 confidence")));
+    assert.ok(r.errors.some((e) => e.includes("元素 id 重复")), "同屏元素 id 重复应报错");
+    assert.ok(r.errors.some((e) => e.includes("格式应为 SCR-NNN/ELM-NNN")), "裸 ELM id 证据应报错");
     // 缺 family 触发迁移 warning
     assert.ok(r.warnings.some((w) => w.includes("family/layer")));
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
 test("证据交叉校验反例：evidence 引用不存在的 ACT / fromScreen 不一致", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-ev-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "gdc-ev-"));
   try {
-    buildGoodPackage(dir);
+    const dir = buildGoodPackage(root);
     const screens = JSON.parse(fs.readFileSync(path.join(dir, "screens/screens.json"), "utf8"));
     screens[0].transitions[0].evidence = ["ACT-404"];
     fs.writeFileSync(path.join(dir, "screens/screens.json"), JSON.stringify(screens));
@@ -191,6 +200,6 @@ test("证据交叉校验反例：evidence 引用不存在的 ACT / fromScreen �
     assert.equal(r.ok, false);
     assert.ok(r.errors.some((e) => e.includes("不存在于 actions.jsonl: ACT-404")));
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "game-design-core/schemas/manifest.schema.json",
+  "$id": "https://gamestudio.dev/game-design-core/schemas/manifest.schema.json",
   "title": "GameManifest",
   "description": "资料包清单（M1 四维独立建模；SPEC v0.2.1）。v0.3 新增 classification/technology/interaction，Batch 4.1-B 完成迁移后为必需。",
   "type": "object",
@@ -55,9 +55,8 @@
       "additionalProperties": false
     },
     "interactionMode": {
-      "type": "string",
-      "enum": ["dom", "canvas", "hybrid"],
-      "description": "deprecated：v0.2 兼容别名，由 interaction.inputModes 取代"
+      "$ref": "./common.schema.json#/definitions/captureMode",
+      "description": "采集观测模式（必需，P1-2）：dom/hybrid 驱动 DOM snapshot 证据要求；与 interaction.inputModes（玩家输入方式）语义正交，不得互相替代"
     },
     "screens": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/scrId" } },
     "flows": { "type": "array", "items": { "$ref": "./common.schema.json#/definitions/flowId" } },
@@ -74,6 +73,6 @@
       }
     }
   },
-  "required": ["gameId", "tool", "screens", "flows", "unexplored"],
+  "required": ["gameId", "tool", "interactionMode", "screens", "flows", "unexplored"],
   "additionalProperties": false
 }
