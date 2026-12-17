@@ -10,6 +10,32 @@
     },
     "dpr": 1
   },
+  "classification": {
+    "genre": [
+      "puzzle",
+      "casual"
+    ],
+    "gameplay": [
+      "color-matching",
+      "pixel-art",
+      "level-progression"
+    ]
+  },
+  "technology": {
+    "engine": "unknown",
+    "renderers": [
+      "dom",
+      "canvas2d"
+    ],
+    "platform": [
+      "web"
+    ]
+  },
+  "interaction": {
+    "inputModes": [
+      "pointer-click"
+    ]
+  },
   "screens": [
     "SCR-001",
     "SCR-002",

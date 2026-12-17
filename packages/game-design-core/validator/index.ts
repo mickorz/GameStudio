@@ -16,7 +16,7 @@ import { basename, join, resolve } from "node:path";
 import { FLOW_TYPES, ELEMENT_LAYERS, RENDERERS, CAPTURE_MODES } from "../taxonomy/index.ts";
 import { resolveContainedPath } from "../media/index.ts";
 
-/** 资料包根内必需文件（patterns.json 为 v0.3 新增，暂列迁移 warning） */
+/** 资料包根内必需文件（v0.3 全量：patterns.json 已随 4.1-B.1 迁移收紧为必需） */
 const REQUIRED_FILES = [
   "game.md",
   "manifest.json",
@@ -26,6 +26,7 @@ const REQUIRED_FILES = [
   "flows/flows.md",
   "flows/flows.json",
   "design/design.md",
+  "design/patterns.json",
   "evidence/actions.jsonl",
 ];
 
@@ -45,9 +46,6 @@ export function validateGamePackage(pkgDir) {
     if (!existsSync(join(pkgDir, rel))) errors.push(`缺少必需文件: ${rel}`);
   }
   if (!existsSync(join(pkgDir, "screens", "img"))) errors.push("缺少截图目录: screens/img/");
-  if (!existsSync(join(pkgDir, "design", "patterns.json"))) {
-    warnings.push("缺少 design/patterns.json（v0.3 新必需文件，Batch 4.1-B 迁移）");
-  }
 
   // ---------- 2. manifest ----------
   let manifest = null;
@@ -73,10 +71,10 @@ export function validateGamePackage(pkgDir) {
         errors.push(`manifest.interactionMode 应为必需的采集模式 ${CAPTURE_MODES.join("/")}: ${JSON.stringify(mode)}`);
       }
 
-      // v0.3 结构化元数据（M1）：缺失记迁移 warning；已存在则按契约硬校验
+      // v0.3 结构化元数据（M1，4.1-B.1 迁移后收紧为必需）：缺失即硬失败
       if (!manifest.classification || !manifest.technology || !manifest.interaction) {
-        warnings.push(
-          "manifest 缺 classification/technology/interaction 结构化元数据（M1，Batch 4.1-B 迁移）"
+        errors.push(
+          "manifest 缺 classification/technology/interaction 结构化元数据（M1）"
         );
       }
       if (manifest.classification) {
@@ -227,15 +225,10 @@ export function validateGamePackage(pkgDir) {
     if (!["verified", "partially_verified", "unverified"].includes(fl.status)) {
       errors.push(`Flow ${fl.id} status 枚举非法: ${fl.status}`);
     }
-    // v0.3：flowType（M2）缺失记迁移 warning，非法值记 error
-    if (fl.flowType === undefined) {
-      flowsMissingType++;
-    } else if (!FLOW_TYPES.includes(fl.flowType)) {
-      errors.push(`Flow ${fl.id} flowType 非法（应为 ${FLOW_TYPES.join("/")}）: ${fl.flowType}`);
+    // v0.3：flowType（M2）迁移后必需，缺失即硬失败
+    if (!FLOW_TYPES.includes(fl.flowType)) {
+      errors.push(`Flow ${fl.id} flowType 缺失或非法（应为 ${FLOW_TYPES.join("/")}）: ${JSON.stringify(fl.flowType)}`);
     }
-  }
-  if (flowsMissingType > 0) {
-    warnings.push(`${flowsMissingType} 个 Flow 缺 flowType 标准分类（M2，Batch 4.1-B 迁移）`);
   }
   stats.flows = flows.length;
 
@@ -290,7 +283,6 @@ export function validateGamePackage(pkgDir) {
 
   // ---------- 7. Screen 第二遍：字段、文件、引用、evidence 交叉校验 ----------
   const referencedShots = new Set();
-  let elementsMissingFamilyLayer = 0;
   let elementsTotal = 0;
   if (screens) {
     for (const s of screens) {
@@ -401,19 +393,16 @@ export function validateGamePackage(pkgDir) {
           if (el.source !== undefined && !["visual", "dom", "estimated"].includes(el.source)) {
             errors.push(`Screen ${sid} 的 element ${el.id} source 枚举非法: ${el.source}`);
           }
-          // v0.3：family/layer（M3）缺失记迁移 warning，layer 非法记 error
-          if (el.family === undefined || el.layer === undefined) {
-            elementsMissingFamilyLayer++;
-          } else if (!ELEMENT_LAYERS.includes(el.layer)) {
-            errors.push(`Screen ${sid} 的 element ${el.id} layer 非法（应为 ${ELEMENT_LAYERS.join("/")}）: ${el.layer}`);
+          // v0.3：family/layer（M3）迁移后必需，缺失即硬失败
+          if (!ELEMENT_LAYERS.includes(el.layer) || typeof el.family !== "string" || el.family.length === 0) {
+            errors.push(
+              `Screen ${sid} 的 element ${el.id} 缺 family 或 layer 非法（layer 应为 ${ELEMENT_LAYERS.join("/")}）: ${JSON.stringify([el.family, el.layer])}`
+            );
           }
         }
         stats.elements += s.elements.length;
       }
     }
-  }
-  if (elementsMissingFamilyLayer > 0) {
-    warnings.push(`${elementsMissingFamilyLayer}/${elementsTotal} 个 Element 缺 family/layer 分层（M3，Batch 4.1-B 迁移）`);
   }
 
   // 截图检查闭包（登记到引用集 + PNG 魔数 + 共享安全解析器 P0-4）

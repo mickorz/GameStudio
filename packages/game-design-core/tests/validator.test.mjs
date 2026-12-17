@@ -13,28 +13,25 @@ const RESEARCH_ROOT = path.join(REPO_ROOT, "game-research");
 // 注：plop-toys 曾为 FAIL 基线（14 问题），并行会话 commit f52b223 已补齐为合法包；
 // 当前基线 3 包全 PASS，FAIL 路径由下方合成损坏 fixture 覆盖。
 
-test("antpixelpuzzle 基线 PASS", () => {
+test("antpixelpuzzle 基线 PASS（4.1-B.1 迁移后 v0.3 字段齐全，零 warning）", () => {
   const r = validateGamePackage(path.join(RESEARCH_ROOT, "antpixelpuzzle"));
   assert.equal(r.ok, true, `应为 PASS，实际 errors: ${r.errors.join(" | ")}`);
-  assert.deepEqual(r.stats, { screens: 4, flows: 3, elements: 29, explorationEntries: 4, actions: 16, patterns: 0 });
-  // 迁移期：v0.3 新字段缺失以 warning 表达，不阻塞
-  assert.ok(r.warnings.some((w) => w.includes("classification/technology/interaction")));
-  assert.ok(r.warnings.some((w) => w.includes("flowType")));
-  assert.ok(r.warnings.some((w) => w.includes("family/layer")));
-  assert.ok(r.warnings.some((w) => w.includes("patterns.json")));
+  assert.deepEqual(r.stats, { screens: 4, flows: 3, elements: 29, explorationEntries: 4, actions: 16, patterns: 8 });
+  assert.deepEqual(r.warnings, [], `迁移完成后不应有 warning: ${r.warnings.join(" | ")}`);
 });
 
 test("crispy-squishy-3d 基线 PASS", () => {
   const r = validateGamePackage(path.join(RESEARCH_ROOT, "crispy-squishy-3d"));
   assert.equal(r.ok, true, `应为 PASS，实际 errors: ${r.errors.join(" | ")}`);
-  assert.equal(r.stats.screens, 2);
-  assert.equal(r.stats.flows, 3);
+  assert.deepEqual(r.stats, { screens: 2, flows: 3, elements: 10, explorationEntries: 10, actions: 8, patterns: 8 });
+  assert.deepEqual(r.warnings, []);
 });
 
 test("plop-toys 基线 PASS（并行会话已补齐，commit f52b223）", () => {
   const r = validateGamePackage(path.join(RESEARCH_ROOT, "plop-toys"));
   assert.equal(r.ok, true, `应为 PASS，实际 errors: ${r.errors.join(" | ")}`);
-  assert.deepEqual(r.stats, { screens: 6, flows: 4, elements: 23, explorationEntries: 11, actions: 17, patterns: 0 });
+  assert.deepEqual(r.stats, { screens: 6, flows: 4, elements: 23, explorationEntries: 11, actions: 17, patterns: 8 });
+  assert.deepEqual(r.warnings, []);
 });
 
 // ---------- 合成 fixture：合法 v0.3 最小包 ----------
@@ -177,13 +174,13 @@ test("损坏包反例：契约违反进 errors，v0.3 字段缺失进 warnings",
     const r = validateGamePackage(dir);
     assert.equal(r.ok, false);
     assert.ok(r.errors.some((e) => e.includes("缺少必需文件: design/design.md")));
-    assert.ok(r.errors.some((e) => e.includes("flowType 非法")));
+    assert.ok(r.errors.some((e) => e.includes("flowType 缺失或非法")));
     assert.ok(r.errors.some((e) => e.includes("layer 非法")));
     assert.ok(r.errors.some((e) => e.includes("废弃字段 confidence")));
     assert.ok(r.errors.some((e) => e.includes("元素 id 重复")), "同屏元素 id 重复应报错");
     assert.ok(r.errors.some((e) => e.includes("格式应为 SCR-NNN/ELM-NNN")), "裸 ELM id 证据应报错");
-    // 缺 family 触发迁移 warning
-    assert.ok(r.warnings.some((w) => w.includes("family/layer")));
+    // v0.3 迁移收紧后：family/layer 缺失为硬失败
+    assert.ok(r.errors.some((e) => e.includes("缺 family 或 layer 非法")), "缺 family/layer 应报错");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

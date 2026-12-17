@@ -26,7 +26,9 @@
           "width": 0.3,
           "height": 0.06
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "decoration",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-002",
@@ -43,7 +45,9 @@
           "type": "click",
           "target": "UNKNOWN"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-003",
@@ -60,7 +64,9 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-004",
@@ -73,7 +79,9 @@
           "width": 0.3,
           "height": 0.03
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-005",
@@ -86,7 +94,9 @@
           "width": 0.2,
           "height": 0.04
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-006",
@@ -103,7 +113,9 @@
           "type": "click",
           "target": "SCR-002"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "primary_action",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-007",
@@ -120,7 +132,9 @@
           "type": "click",
           "target": "UNKNOWN"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "primary_action",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-008",
@@ -137,7 +151,9 @@
           "type": "click",
           "target": "UNKNOWN"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "primary_action",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-009",
@@ -154,7 +170,9 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-010",
@@ -171,7 +189,9 @@
           "type": "click",
           "target": "UNKNOWN"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "navigation",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {

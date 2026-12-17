@@ -137,9 +137,22 @@ for (const game of GAMES) {
   });
 }
 
-test("pattern.schema 与 board.schema 用契约示例校验通过（真实包 4.1-B.1 迁移后接入）", () => {
+test("pattern.schema 与 board.schema：真实包 24 条 patterns + 契约示例校验通过", () => {
   const { ajv, coreSchemas } = buildAjv();
   const patternValidate = ajv.compile(coreSchemas[`${CORE_SCHEMA_BASE}pattern.schema.json`]);
+
+  // 4.1-B.1 迁移后：真实包 patterns.json 全量 Schema 校验
+  for (const game of GAMES) {
+    const patterns = loadJson(path.join(RESEARCH_ROOT, game, "design", "patterns.json"));
+    assert.ok(Array.isArray(patterns) && patterns.length > 0);
+    for (const p of patterns) {
+      const ok = patternValidate(p);
+      assert.ok(ok, `[${game}] Pattern ${p?.id} Schema 校验失败: ${JSON.stringify(patternValidate.errors)}`);
+    }
+  }
+
+  // 契约示例（SPEC M4）
+  // 契约示例（SPEC M4）
   const patternOk = patternValidate({
     id: "PAT-001",
     name: "颜色与功能三重绑定",

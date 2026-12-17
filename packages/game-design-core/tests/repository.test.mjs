@@ -81,9 +81,13 @@ test("plop-toys 跨屏重复 Element id 数据实况：getElement 作用域定�
   assert.equal(b.screen.id, "SCR-003");
 });
 
-test("patterns 未迁移时 getPattern 报错信息给出迁移提示", () => {
+test("patterns 迁移后 getPattern 可定位并带完整字段", () => {
   const game = loadGame(RESEARCH_ROOT, "antpixelpuzzle");
-  assert.throws(() => getPattern(game, "PAT-001"), /patterns.json 未迁移/);
+  const p = getPattern(game, "PAT-003");
+  assert.equal(p.name, "颜色即功能");
+  assert.equal(p.observationConfidence, "high");
+  // P0-2：元素证据为 screen 作用域局部引用
+  assert.ok((p.evidence.elements ?? []).every((x) => /^SCR-\d{3}\/ELM-\d{3}$/.test(x)));
 });
 
 test("evidenceStatus 聚合规则（不模糊合并底层字段）", () => {

@@ -11,6 +11,33 @@
     },
     "dpr": 1
   },
+  "classification": {
+    "genre": [
+      "casual",
+      "simulation"
+    ],
+    "gameplay": [
+      "creative-sandbox",
+      "squishy-interaction"
+    ]
+  },
+  "technology": {
+    "engine": "three.js",
+    "renderers": [
+      "dom",
+      "webgl"
+    ],
+    "platform": [
+      "web"
+    ]
+  },
+  "interaction": {
+    "inputModes": [
+      "pointer-click",
+      "pointer-drag",
+      "pointer-hold"
+    ]
+  },
   "screens": [
     "SCR-001",
     "SCR-002"

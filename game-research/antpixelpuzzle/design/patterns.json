@@ -1,0 +1,163 @@
+[
+  {
+    "id": "PAT-001",
+    "name": "背景叙事",
+    "observation": "页面深棕背景对应地下蚁穴，顶部横幅沙地带对应地面世界，配色本身表达世界观。",
+    "interpretation": "背景色承担叙事功能，玩家无需文字即可感知场景转换。",
+    "evidence": {
+      "screens": [
+        "SCR-001",
+        "SCR-002"
+      ],
+      "elements": [
+        "SCR-001/ELM-004"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "theme",
+      "visual-language"
+    ]
+  },
+  {
+    "id": "PAT-002",
+    "name": "装饰即教程",
+    "observation": "首页蚂蚁扛方块行军横幅动画直观演示了『搬运方块』的核心机制，零文字成本。",
+    "interpretation": "用装饰性动画承担新手第一课，比说明文案更低的认知负担。",
+    "evidence": {
+      "screens": [
+        "SCR-001"
+      ],
+      "elements": [
+        "SCR-001/ELM-004"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "onboarding",
+      "animation"
+    ]
+  },
+  {
+    "id": "PAT-003",
+    "name": "颜色即功能",
+    "observation": "数字盒子颜色 = 蚂蚁颜色 = 像素画目标色，三者颜色一致（DOM 实测）。",
+    "interpretation": "颜色承担玩法识别功能，三重绑定把『放哪种蚂蚁』的决策压缩为颜色匹配。",
+    "evidence": {
+      "screens": [
+        "SCR-002",
+        "SCR-003"
+      ],
+      "elements": [
+        "SCR-002/ELM-019",
+        "SCR-003/ELM-034"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "color-coding",
+      "core-mechanic"
+    ]
+  },
+  {
+    "id": "PAT-004",
+    "name": "教学弹窗范式",
+    "observation": "新机制教学为固定结构：NEW MECHANIC eyebrow + 像素标题 + SVG 图示 + 强制确认按钮，多步序列逐步引入机制。",
+    "interpretation": "强制阅读的教学序列保证机制理解，唯一出口防止跳过。",
+    "evidence": {
+      "screens": [
+        "SCR-004"
+      ],
+      "elements": [
+        "SCR-004/ELM-040",
+        "SCR-004/ELM-041",
+        "SCR-004/ELM-042",
+        "SCR-004/ELM-044"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "tutorial",
+      "modal"
+    ]
+  },
+  {
+    "id": "PAT-005",
+    "name": "图示极简原则",
+    "observation": "教学 SVG 图示仅包含『两个盒子 + 一条折线』，用方块/圆点端子区分连接端语义。",
+    "interpretation": "机制图示只保留理解所需的最小元素，装饰信息清零。",
+    "evidence": {
+      "screens": [
+        "SCR-004"
+      ],
+      "elements": [
+        "SCR-004/ELM-042"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "tutorial",
+      "svg"
+    ]
+  },
+  {
+    "id": "PAT-006",
+    "name": "新手引导气泡",
+    "observation": "玩法屏首次进入出现引导气泡，橙色高亮关键词（『最前排』『同色』）并带指向箭头。",
+    "interpretation": "关键词高亮 + 空间指向的组合以低成本完成首次操作引导。",
+    "evidence": {
+      "screens": [
+        "SCR-002"
+      ],
+      "elements": [
+        "SCR-002/ELM-018"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "onboarding",
+      "bubble"
+    ]
+  },
+  {
+    "id": "PAT-007",
+    "name": "运营范式",
+    "observation": "首页同时呈现每日一关期数制（第 48 期）、全局星级进度（0/2520★）、章节制关卡（840 关）与微信扫码引流。",
+    "interpretation": "成熟的休闲游戏留存组合：每日回访 + 长期目标 + 章节推进 + 私域引流。",
+    "evidence": {
+      "screens": [
+        "SCR-001"
+      ],
+      "elements": [
+        "SCR-001/ELM-003",
+        "SCR-001/ELM-005",
+        "SCR-001/ELM-007",
+        "SCR-001/ELM-008"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "retention",
+      "meta"
+    ]
+  },
+  {
+    "id": "PAT-008",
+    "name": "可改进点：LOCKED 无解锁引导",
+    "observation": "LOCKED 关卡卡片 disabled 压暗，但无任何点击引导（无『完成 NO.01 解锁』类提示）。",
+    "interpretation": "禁用态缺失解锁路径说明是转化引导缺口；自己的设计应在 disabled 态附解锁条件。",
+    "evidence": {
+      "screens": [
+        "SCR-001"
+      ],
+      "elements": [
+        "SCR-001/ELM-008"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "improvement",
+      "disabled-state"
+    ]
+  }
+]

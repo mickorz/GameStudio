@@ -10,7 +10,8 @@
       "SCR-001",
       "SCR-002"
     ],
-    "status": "verified"
+    "status": "verified",
+    "flowType": "level_selection"
   },
   {
     "id": "FLOW-002",
@@ -24,7 +25,8 @@
       "SCR-003",
       "SCR-004"
     ],
-    "status": "verified"
+    "status": "verified",
+    "flowType": "game_entry"
   },
   {
     "id": "FLOW-003",
@@ -36,6 +38,7 @@
     "screens": [
       "SCR-001"
     ],
-    "status": "verified"
+    "status": "verified",
+    "flowType": "interaction_feedback"
   }
 ]

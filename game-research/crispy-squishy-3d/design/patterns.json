@@ -1,0 +1,138 @@
+[
+  {
+    "id": "PAT-001",
+    "name": "统计面板即状态可视化",
+    "observation": "玩法屏常驻四项实时数值：脆壳破损% / 塑性形变% / 脱壳片 / 咔嚓次数，随交互即时变化。",
+    "interpretation": "数值面板既是玩法反馈也是状态权威来源——统计面板是游戏状态的投影而非独立动画。",
+    "evidence": {
+      "screens": [
+        "SCR-002"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "hud",
+      "state-feedback"
+    ]
+  },
+  {
+    "id": "PAT-002",
+    "name": "工具栏动词化交互",
+    "observation": "工具栏按钮为动词：揉捏 / 戳压 / 夹捏 / 轻敲，每个按钮对应一种 pointer 交互模式。",
+    "interpretation": "把『手感』拆解为可选择动词，操作语义直接可见。",
+    "evidence": {
+      "screens": [
+        "SCR-002"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "toolbar",
+      "interaction"
+    ]
+  },
+  {
+    "id": "PAT-003",
+    "name": "手感预设系统",
+    "observation": "提供 5 种手感预设（揉面团 / 慢回弹 / 超软水感 / 黏糯拉丝 / 高弹果冻），作为物理参数包整体切换；入口文案『直接开捏（挑经典手感）』可见，5 种清单未逐项交互验证。",
+    "interpretation": "物理参数打包为可命名预设，同一模型切换反馈风格，降低表达成本。",
+    "evidence": {
+      "screens": [
+        "SCR-001"
+      ]
+    },
+    "observationConfidence": "medium",
+    "tags": [
+      "preset",
+      "physics"
+    ]
+  },
+  {
+    "id": "PAT-004",
+    "name": "工坊流程分步导航",
+    "observation": "从头制作入口进入配方→灌模→封蜡→开捏四步流程；首页提供『直接开捏』按钮可跳过前三步直达第 4 步。",
+    "interpretation": "分步导航与跳步入口并存：新手走全流程，熟客直达玩法。",
+    "evidence": {
+      "screens": [
+        "SCR-001"
+      ],
+      "elements": [
+        "SCR-001/ELM-006",
+        "SCR-001/ELM-007"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "flow",
+      "navigation"
+    ]
+  },
+  {
+    "id": "PAT-005",
+    "name": "渐进破坏模型",
+    "observation": "交互实测：壳碎而芯不变形（脆壳吸收压力逐步崩裂），破损率与咔嚓音效次数强相关（约 7 次咔嚓/片）。",
+    "interpretation": "破坏分层的物理反馈让『解压』有可感知的进度尺度，音效计数即隐藏进度条。",
+    "evidence": {
+      "screens": [
+        "SCR-002"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "physics",
+      "feedback"
+    ]
+  },
+  {
+    "id": "PAT-006",
+    "name": "场景主题即环境皮肤",
+    "observation": "场景切换提供 5 种主题（胡桃工坊 / 静谧星夜 / 抹茶茶室 / 甜品奶油 / 极简石台），只换环境不影响玩法。",
+    "interpretation": "主题与玩法解耦：皮肤系统不影响物理参数，扩展成本低。",
+    "evidence": {
+      "screens": [
+        "SCR-001"
+      ],
+      "elements": [
+        "SCR-001/ELM-002",
+        "SCR-001/ELM-009"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "theme",
+      "customization"
+    ]
+  },
+  {
+    "id": "PAT-007",
+    "name": "恢复机制显性化",
+    "observation": "玩法屏工具栏常驻『探回复原（青色）』与『新脆壳』按钮，破坏类玩法的恢复操作始终可达。",
+    "interpretation": "破坏—恢复成对出现：允许破坏的同时保证恢复路径永远可见，避免不可逆挫败。",
+    "evidence": {
+      "screens": [
+        "SCR-002"
+      ]
+    },
+    "observationConfidence": "high",
+    "tags": [
+      "recovery",
+      "toolbar"
+    ]
+  },
+  {
+    "id": "PAT-008",
+    "name": "多指支持预期",
+    "observation": "界面提示『多指自由揉捏』宣称多点触控支持；本次采集为单指操作，多指行为未实测。",
+    "interpretation": "解压品类需承诺多点触控预期；实现时应验证多 pointer 事件并发处理。",
+    "evidence": {
+      "screens": [
+        "SCR-002"
+      ]
+    },
+    "observationConfidence": "medium",
+    "tags": [
+      "touch",
+      "pointer"
+    ]
+  }
+]

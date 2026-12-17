@@ -56,7 +56,9 @@
         "style": {
           "textColor": "#42291e"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "decoration",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-002",
@@ -77,7 +79,9 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-003",
@@ -97,7 +101,9 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-004",
@@ -117,7 +123,9 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-005",
@@ -135,7 +143,9 @@
           "fillColor": "#ffad12",
           "shape": "pill"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "progress_indicator",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-006",
@@ -152,7 +162,9 @@
           "backgroundColor": "#fff",
           "shape": "pill"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "navigation",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-007",
@@ -172,7 +184,9 @@
           "type": "click",
           "target": "SCR-002"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "primary_action",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-008",
@@ -192,7 +206,9 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "game_board",
+        "layer": "canvas2d"
       }
     ],
     "colors": {
@@ -282,7 +298,9 @@
           "type": "hold",
           "target": "SCR-002"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "game_board",
+        "layer": "canvas2d"
       },
       {
         "id": "ELM-002",
@@ -298,7 +316,9 @@
         "style": {
           "textColor": "#89715e"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-003",
@@ -315,7 +335,9 @@
           "backgroundColor": "#fff",
           "shape": "pill"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "navigation",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-004",
@@ -331,7 +353,9 @@
         "style": {
           "fillColor": "#ffad12"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "progress_indicator",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {
@@ -373,7 +397,9 @@
           "type": "drag",
           "target": "SCR-003"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "game_board",
+        "layer": "canvas2d"
       },
       {
         "id": "ELM-002",
@@ -389,7 +415,9 @@
         "style": {
           "textColor": "#89715e"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-003",
@@ -405,7 +433,9 @@
         "style": {
           "shape": "pill"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "navigation",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {
@@ -456,7 +486,9 @@
           "type": "drag",
           "target": "SCR-004"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "game_board",
+        "layer": "canvas2d"
       },
       {
         "id": "ELM-002",
@@ -472,7 +504,9 @@
         "style": {
           "shape": "pill"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "navigation",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {
@@ -540,7 +574,9 @@
           "type": "click",
           "target": "SCR-005"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "game_board",
+        "layer": "canvas2d"
       },
       {
         "id": "ELM-002",
@@ -556,7 +592,9 @@
         "style": {
           "textColor": "#89715e"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-003",
@@ -572,7 +610,9 @@
         "style": {
           "shape": "pill"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "navigation",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {
@@ -633,7 +673,9 @@
           "type": "drag",
           "target": "SCR-006"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "game_board",
+        "layer": "canvas2d"
       },
       {
         "id": "ELM-002",
@@ -655,7 +697,9 @@
           "type": "click",
           "target": "SCR-006"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-003",
@@ -671,7 +715,9 @@
         "style": {
           "shape": "pill"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "navigation",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {

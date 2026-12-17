@@ -31,7 +31,9 @@
           "textColor": "#F7B93E",
           "shape": "pixel-font"
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "decoration",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-002",
@@ -47,7 +49,9 @@
         "style": {
           "textColor": "#D89750"
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-003",
@@ -63,7 +67,9 @@
         "style": {
           "backgroundColor": "#EFE6D2"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "advertisement",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-004",
@@ -76,7 +82,9 @@
           "width": 1,
           "height": 0.12
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "decoration",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-005",
@@ -98,7 +106,9 @@
           "type": "click",
           "target": "SCR-003"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "primary_action",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-006",
@@ -119,7 +129,9 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-007",
@@ -132,7 +144,9 @@
           "width": 0.06,
           "height": 0.04
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "progress_indicator",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-008",
@@ -150,7 +164,9 @@
           "target": "SCR-002"
         },
         "source": "dom",
-        "note": "DOM 实测 839 LOCKED + 1 unlocked = 840；index.html meta 声称 720 关，来源差异未验证"
+        "note": "DOM 实测 839 LOCKED + 1 unlocked = 840；index.html meta 声称 720 关，来源差异未验证",
+        "family": "navigation",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {
@@ -236,7 +252,9 @@
           "type": "click",
           "target": "SCR-001"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "navigation",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-011",
@@ -249,7 +267,9 @@
           "width": 0.15,
           "height": 0.05
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "hud",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-012",
@@ -262,7 +282,9 @@
           "width": 0.08,
           "height": 0.05
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "progress_indicator",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-013",
@@ -275,7 +297,9 @@
           "width": 0.05,
           "height": 0.047
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "secondary_action",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-014",
@@ -288,7 +312,9 @@
           "width": 0.044,
           "height": 0.047
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-015",
@@ -301,7 +327,9 @@
           "width": 0.03,
           "height": 0.05
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-016",
@@ -314,7 +342,9 @@
           "width": 0.24,
           "height": 0.5
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "game_board",
+        "layer": "canvas2d"
       },
       {
         "id": "ELM-017",
@@ -327,7 +357,9 @@
           "width": 0.08,
           "height": 0.04
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "game_board",
+        "layer": "canvas2d"
       },
       {
         "id": "ELM-018",
@@ -340,7 +372,9 @@
           "width": 0.2,
           "height": 0.05
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-019",
@@ -357,7 +391,9 @@
           "type": "click",
           "target": "SCR-002"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "primary_action",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-020",
@@ -370,7 +406,9 @@
           "width": 0.3,
           "height": 0.06
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "navigation",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {
@@ -433,7 +471,9 @@
           "y": 0.014,
           "width": 0.03,
           "height": 0.052
-        }
+        },
+        "family": "navigation",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-031",
@@ -446,7 +486,9 @@
           "y": 0.017,
           "width": 0.05,
           "height": 0.047
-        }
+        },
+        "family": "secondary_action",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-032",
@@ -459,7 +501,9 @@
           "y": 0.017,
           "width": 0.044,
           "height": 0.047
-        }
+        },
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-033",
@@ -472,7 +516,9 @@
           "y": 0.014,
           "width": 0.03,
           "height": 0.052
-        }
+        },
+        "family": "settings_control",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-034",
@@ -489,7 +535,9 @@
           "y": 0.7,
           "width": 0.25,
           "height": 0.19
-        }
+        },
+        "family": "primary_action",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {
@@ -576,7 +624,9 @@
         "style": {
           "textColor": "#C9B98C"
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "decoration",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-041",
@@ -593,7 +643,9 @@
           "textColor": "#F2A832",
           "shape": "pixel-font"
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-042",
@@ -606,7 +658,9 @@
           "width": 0.1,
           "height": 0.13
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-043",
@@ -622,7 +676,9 @@
         "style": {
           "textColor": "#E8DAB6"
         },
-        "source": "visual"
+        "source": "visual",
+        "family": "tutorial_hint",
+        "layer": "dom_overlay"
       },
       {
         "id": "ELM-044",
@@ -644,7 +700,9 @@
           "type": "click",
           "target": "SCR-003"
         },
-        "source": "dom"
+        "source": "dom",
+        "family": "primary_action",
+        "layer": "dom_overlay"
       }
     ],
     "colors": {
