@@ -81,3 +81,4 @@
 
 1. `GameLibrary/` 存放游戏立项与项目（含需求文档与源码工程）；`game-research/` 存放游戏设计调研资料包。
 2. 各子项目（如 `GameLibrary/脆皮捏捏`）自带独立工程结构与依赖，跨项目文档按上述 `dev-docs/` 分类管理。
+3. **页面打开与操作一律用 ego-browser（ego lite）**：需要打开网页、操作页面、验证站点时，用 ego-browser CLI（TaskSpace/Page，见 `ego-browser skill`），不用无头或脱离用户的浏览器——页面在 ego lite 中打开，**用户可以同步浏览与接手操作**。采集类任务见 `.pi/skills/game-design-capture`，入库采集一条龙见 `.pi/skills/game-onboard`。

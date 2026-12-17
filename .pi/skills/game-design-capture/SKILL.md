@@ -64,7 +64,7 @@ description_en: >-
 
 ## 短规则（能力关键）
 
-1. **浏览器操作一律用 ego-browser CLI**（`ego-browser nodejs <脚本>`，Windows 下写 UTF-8 .mjs 文件再用 `-e "await import('file:///...')"` 执行）；先跑 `ego-browser skill` 读最新用法指南。不引入 Playwright/Midscene 等外部依赖。
+1. **浏览器操作一律用 ego-browser CLI**（`ego-browser nodejs <脚本>`，Windows 下写 UTF-8 .mjs 文件再用 `-e "await import('file:///...')"` 执行）；先跑 `ego-browser skill` 读最新用法指南。不引入 Playwright/Midscene 等外部依赖。页面必须在 ego lite 中打开（用户可同步浏览与接手操作），不用无头或脱离用户的浏览器；本约定同样适用于非采集场景（如预览 GameLamma 站点）。
 2. **采集小闭环**：每个界面采集后立即持久化（截图 + screens.json 条目 +
    actions.jsonl + exploration.json 进度），不允许结束后批量补写——中断恢复依赖逐条落盘。
 3. **判重三分**：分数变化/动画帧不新增；按钮禁用/特殊玩法状态存为 Screen 的

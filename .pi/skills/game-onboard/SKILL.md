@@ -47,7 +47,7 @@ description_zh: >-
 ### 3. 采集（委托 game-design-capture）
 
 - 按 game-design-capture SKILL.md 执行五阶段，产出 `game-research/<game-id>/`。
-- **浏览器操作一律 ego-browser CLI**：脚本写 UTF-8 `.mjs` 文件（如
+- **浏览器操作一律 ego-browser CLI（页面在 ego lite 中打开，用户可同步浏览）**：脚本写 UTF-8 `.mjs` 文件（如
   `C:/Users/<name>/ego/<game-id>-<日期>/round-NN.mjs`），`ego-browser nodejs -e "await import('file:///...')"` 执行；
   先 `ego-browser skill` 读最新用法。一个采集目标一个 TaskSpace，结束 `finish({ keep: [] })`。
 - **采集小闭环**：每屏立即落盘（截图 + screens.json + actions.jsonl + exploration.json），禁止批量补写。
