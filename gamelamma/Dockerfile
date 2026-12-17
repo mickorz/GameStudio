@@ -8,7 +8,7 @@ WORKDIR /app
 COPY gamelamma/package.json gamelamma/package-lock.json ./
 # file:../packages 依赖目标（npm ci 的 symlink 指向 /packages/game-design-core）
 COPY packages/game-design-core /packages/game-design-core
-RUN npm ci
+RUN npm install
 
 # ---------- build：构建 Next.js standalone ----------
 FROM node:22-slim AS build
@@ -16,6 +16,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 # symlink 目标必须在 build 阶段存在（webpack 转译读取 TS 源码）
 COPY packages/game-design-core /packages/game-design-core
+# symlink 目标处补装 ajv 依赖树（webpack 从真实路径向上解析）
+RUN cd /packages/game-design-core && npm install --no-save --omit=dev
 COPY gamelamma/ .
 RUN npm run build
 
@@ -41,9 +43,14 @@ COPY --from=build /app/schema.sql ./schema.sql
 # ingest/media 依赖：better-sqlite3（原生）、@gamestudio 共享包（含 ajv）与其 symlink 目标
 COPY --from=build /app/src/lib ./src/lib
 COPY --from=deps /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
-COPY --from=deps /app/node_modules/ajv ./node_modules/ajv
+COPY --from=build /packages/game-design-core/node_modules/ ./node_modules/
 COPY --from=deps /app/node_modules/@gamestudio ./node_modules/@gamestudio
+COPY --from=build /packages/game-design-core/node_modules/ /packages/game-design-core/node_modules/
 COPY --from=deps /packages /packages
+# core 自身的 node_modules（ajv 及传递依赖）由 build 阶段放置
+COPY --from=build /packages/game-design-core/node_modules /packages/game-design-core/node_modules
+# ingest.mts 运行时解析 @gamestudio/game-design-core（transpile 包不在 standalone node_modules 中）
+RUN mkdir -p node_modules/@gamestudio && ln -sf /packages/game-design-core node_modules/@gamestudio/game-design-core
 
 # 数据目录
 RUN mkdir -p /data/db && chown -R lamma:nodejs /data /app

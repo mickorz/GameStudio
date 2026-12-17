@@ -27,6 +27,30 @@ npm run check      # 自检脚本
 
 `game-research/` 与 `GameLibrary/` 下的资料包、采集产物为静态内容，直接阅读即可。
 
+### 设计知识库（MCP / GameLamma，Node 20+）
+
+```bash
+# 首次引导：三个包各自安装依赖（core 的 ajv 按包位置解析，不能省略）
+npm install --prefix packages/game-design-core
+npm install --prefix packages/game-design-mcp
+npm install --prefix gamelamma
+
+# MCP（AI 检索入口，stdio）：供 MCP 客户端注册
+game-design-mcp 启动命令：node packages/game-design-mcp/src/server.ts
+
+# GameLamma（人类浏览入口）
+npm run ingest --prefix gamelamma        # 资料包 → SQLite 投影
+npm run dev --prefix gamelamma           # 开发模式
+
+# Docker（生产）
+docker compose up -d --build --project-directory gamelamma gamelamma
+```
+
+联合验收回归：`npm test --prefix packages/game-design-core`（45 项）、
+`npm test --prefix packages/game-design-mcp`（18 项）、
+`node scripts/ingestExample.mjs --prefix gamelamma`（36 项）、
+`node scripts/consistency-check.mts --prefix gamelamma`（Web↔MCP 一致性，34 项）。
+
 ## 目录结构
 
 ```text
