@@ -16,15 +16,15 @@ import { GAME_ID_PATTERN } from "../references/index.ts";
  * 扫描 researchRoot 下所有含 manifest.json 的目录，逐包校验。
  * PASS → packages；FAIL → skipped（携带 errors 清单）。异常包（无法读取）同样进入 skipped。
  */
-export function discoverPackages(researchRoot) {
-  const result = { packages: [], skipped: [] };
+export function discoverPackages(researchRoot: string) {
+  const result: { packages: any[]; skipped: any[] } = { packages: [], skipped: [] };
   if (!fs.existsSync(researchRoot)) {
     throw new Error(`资料包根目录不存在: ${researchRoot}`);
   }
   const dirs = fs
     .readdirSync(researchRoot, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && fs.existsSync(path.join(researchRoot, d.name, "manifest.json")))
-    .map((d) => d.name);
+    .filter((d: any) => d.isDirectory() && fs.existsSync(path.join(researchRoot, d.name, "manifest.json")))
+    .map((d: any) => d.name);
 
   for (const name of dirs) {
     const dir = path.join(researchRoot, name);
@@ -43,7 +43,7 @@ export function discoverPackages(researchRoot) {
         result.skipped.push({ dir, gameId, reasons: validation.errors });
       }
     } catch (e) {
-      result.skipped.push({ dir, gameId: name, reasons: [e.message] });
+      result.skipped.push({ dir, gameId: name, reasons: [e instanceof Error ? e.message : String(e)] });
     }
   }
   return result;
@@ -51,11 +51,11 @@ export function discoverPackages(researchRoot) {
 
 // ---------- 加载 ----------
 
-function readJson(file, what) {
+function readJson(file: string, what: string): any {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch (e) {
-    throw new Error(`${what} 读取失败: ${e.message}`);
+    throw new Error(`${what} 读取失败: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -64,13 +64,13 @@ function readJson(file, what) {
  * P0-3：所有读取必须先通过 validateGamePackage——损坏包即使存在 manifest.json 也不可读；
  * gameId 不存在或校验失败时抛可执行错误（含可用列表/失败原因）。
  */
-export function loadGame(researchRoot, gameId) {
+export function loadGame(researchRoot: string, gameId: string): any {
   if (!GAME_ID_PATTERN.test(gameId)) {
     throw new Error(`gameId 格式非法（应为小写字母数字连字符）: ${gameId}`);
   }
   const dir = path.join(researchRoot, gameId);
   if (!fs.existsSync(path.join(dir, "manifest.json"))) {
-    const available = discoverPackages(researchRoot).packages.map((p) => p.gameId);
+    const available = discoverPackages(researchRoot).packages.map((p: any) => p.gameId);
     throw new Error(`gameId '${gameId}' 不存在或资料包无效。可用: ${available.join(", ") || "(无)"}`);
   }
   const validation = validateGamePackage(dir);
@@ -102,61 +102,61 @@ export function loadGame(researchRoot, gameId) {
 }
 
 /** actions.jsonl → 记录数组（空文件返回空数组，文件缺失返回 null 由调用方决定语义） */
-export function readActions(actionsFile) {
+export function readActions(actionsFile: string): any[] | null {
   if (!fs.existsSync(actionsFile)) return null;
   return fs
     .readFileSync(actionsFile, "utf8")
     .split("\n")
-    .filter((l) => l.trim().length > 0)
-    .map((l) => JSON.parse(l));
+    .filter((l: any) => l.trim().length > 0)
+    .map((l: any) => JSON.parse(l));
 }
 
 // ---------- 实体定位 ----------
 
-export function getScreen(game, screenId) {
-  const screen = game.screens.find((s) => s.id === screenId);
+export function getScreen(game: any, screenId: string): any {
+  const screen = game.screens.find((s: any) => s.id === screenId);
   if (!screen) {
-    throw new Error(`screen '${screenId}' 不存在于 '${game.gameId}'。可用: ${game.screens.map((s) => s.id).join(", ")}`);
+    throw new Error(`screen '${screenId}' 不存在于 '${game.gameId}'。可用: ${game.screens.map((s: any) => s.id).join(", ")}`);
   }
   return screen;
 }
 
-export function getFlow(game, flowId) {
-  const flow = game.flows.find((f) => f.id === flowId);
+export function getFlow(game: any, flowId: string): any {
+  const flow = game.flows.find((f: any) => f.id === flowId);
   if (!flow) {
-    throw new Error(`flow '${flowId}' 不存在于 '${game.gameId}'。可用: ${game.flows.map((f) => f.id).join(", ")}`);
+    throw new Error(`flow '${flowId}' 不存在于 '${game.gameId}'。可用: ${game.flows.map((f: any) => f.id).join(", ")}`);
   }
   return flow;
 }
 
-export function getPattern(game, patternId) {
-  const pattern = game.patterns.find((p) => p.id === patternId);
+export function getPattern(game: any, patternId: string): any {
+  const pattern = game.patterns.find((p: any) => p.id === patternId);
   if (!pattern) {
     throw new Error(
-      `pattern '${patternId}' 不存在于 '${game.gameId}'。可用: ${game.patterns.map((p) => p.id).join(", ") || "(patterns.json 未迁移)"}`
+      `pattern '${patternId}' 不存在于 '${game.gameId}'。可用: ${game.patterns.map((p: any) => p.id).join(", ") || "(patterns.json 未迁移)"}`
     );
   }
   return pattern;
 }
 
 /** 在指定 Screen 内查找元素（P0-2：同一 ELM id 可能出现在多个 Screen，无 screenId 作用域的查找有歧义） */
-export function getElement(game, screenId, elementId) {
-  const screen = game.screens.find((s) => s.id === screenId);
+export function getElement(game: any, screenId: string, elementId: string): { screen: any; element: any } {
+  const screen = game.screens.find((s: any) => s.id === screenId);
   if (!screen) {
-    throw new Error(`screen '${screenId}' 不存在于 '${game.gameId}'。可用: ${game.screens.map((s) => s.id).join(", ")}`);
+    throw new Error(`screen '${screenId}' 不存在于 '${game.gameId}'。可用: ${game.screens.map((s: any) => s.id).join(", ")}`);
   }
-  const element = (screen.elements ?? []).find((el) => el.id === elementId);
+  const element = (screen.elements ?? []).find((el: any) => el.id === elementId);
   if (!element) {
-    const available = (screen.elements ?? []).map((el) => el.id).join(", ") || "(无)";
+    const available = (screen.elements ?? []).map((el: any) => el.id).join(", ") || "(无)";
     throw new Error(`element '${elementId}' 不存在于 ${game.gameId}/${screenId}。可用: ${available}`);
   }
   return { screen, element };
 }
 
 /** Flow 的成员 Screen 列表（按 screens.json journey 顺序） */
-export function flowMemberScreens(game, flow) {
+export function flowMemberScreens(game: any, flow: any): any[] {
   return (flow.screens ?? [])
-    .map((sid) => game.screens.find((s) => s.id === sid))
+    .map((sid: any) => game.screens.find((s: any) => s.id === sid))
     .filter(Boolean);
 }
 
@@ -168,10 +168,10 @@ export function flowMemberScreens(game, flow) {
  *   其余（含混合）→ partially_verified；全无证据强度 → unverified。
  * verified 类：verified/true/high；partially 类：partially_verified/medium。
  */
-const isVerifiedish = (s) => s === "verified" || s === true || s === "high";
-const isPartiallyish = (s) => s === "partially_verified" || s === "medium";
-export function evidenceStatus(statuses) {
-  const list = [...statuses];
+const isVerifiedish = (s: any) => s === "verified" || s === true || s === "high";
+const isPartiallyish = (s: any) => s === "partially_verified" || s === "medium";
+export function evidenceStatus(statuses: (string | boolean | undefined)[]): string {
+  const list = [...statuses] as (string | boolean | undefined)[];
   if (list.length === 0) return "unverified";
   if (list.every(isVerifiedish)) return "verified";
   if (list.some(isVerifiedish) || list.some(isPartiallyish)) return "partially_verified";
@@ -179,8 +179,8 @@ export function evidenceStatus(statuses) {
 }
 
 /** 游戏级证据状态：flows.status + screens 是否存在 verified transitions 的聚合 */
-export function gameEvidenceStatus(game) {
-  const statuses = game.flows.map((f) => f.status);
+export function gameEvidenceStatus(game: any): string {
+  const statuses = game.flows.map((f: any) => f.status);
   for (const s of game.screens) {
     for (const tr of s.transitions ?? []) {
       if (tr.verified === true) statuses.push("verified");
@@ -192,7 +192,10 @@ export function gameEvidenceStatus(game) {
 // ---------- 基础检索 ----------
 
 /** 通用分页（SPEC 第六节：limit 默认 10 最大 50 + offset，返回 total） */
-export function paginate(items, { limit = 10, offset = 0 } = {}) {
+export function paginate(
+  items: any[],
+  { limit = 10, offset = 0 }: { limit?: number; offset?: number } = {}
+): { items: any[]; total: number; limit: number; offset: number } {
   const l = Math.min(Math.max(0, Math.floor(limit)), 50);
   const o = Math.max(0, Math.floor(offset));
   return { items: items.slice(o, o + l), total: items.length, limit: l, offset: o };
@@ -202,7 +205,7 @@ export function paginate(items, { limit = 10, offset = 0 } = {}) {
  * 游戏 manifest 摘要（M1 多维元数据，deprecated 字段兼容读取）。
  * interactionModes 优先取 interaction.inputModes，缺失时回退 interactionMode 别名。
  */
-export function gameSummary(manifest) {
+export function gameSummary(manifest: any): any {
   return {
     gameId: manifest.gameId,
     genre: manifest.classification?.genre ?? [],
@@ -216,7 +219,7 @@ export function gameSummary(manifest) {
 
 // ---------- fingerprint（GameLamma ingest 失效检测用，4.1-D） ----------
 
-function* walkFiles(dir) {
+function* walkFiles(dir: string): Generator<string> {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) yield* walkFiles(full);
@@ -229,9 +232,9 @@ function* walkFiles(dir) {
  * 任何文件新增/删除/修改都会改变指纹；与平台路径分隔符无关。
  * 用途：ingest 增量导入与失效记录清理（评审问题 3）。
  */
-export function computeFingerprint(pkgDir) {
+export function computeFingerprint(pkgDir: string): string {
   const hash = createHash("sha256");
-  const entries = [];
+  const entries: string[] = [];
   for (const file of walkFiles(pkgDir)) {
     const rel = path.relative(pkgDir, file).split(path.sep).join("/");
     const contentHash = createHash("sha256").update(fs.readFileSync(file)).digest("hex");

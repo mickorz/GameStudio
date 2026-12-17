@@ -78,12 +78,12 @@ export type CaptureMode = (typeof CAPTURE_MODES)[number];
 export const EVIDENCE_STATUSES = ["verified", "partially_verified", "unverified"] as const;
 export type EvidenceStatus = (typeof EVIDENCE_STATUSES)[number];
 
-export function isFlowType(v) {
-  return FLOW_TYPES.includes(v);
+export function isFlowType(v: string) {
+  return (FLOW_TYPES as readonly string[]).includes(v);
 }
-export function isElementLayer(v) {
-  return ELEMENT_LAYERS.includes(v);
+export function isElementLayer(v: string) {
+  return (ELEMENT_LAYERS as readonly string[]).includes(v);
 }
-export function isRenderer(v) {
-  return RENDERERS.includes(v);
+export function isRenderer(v: string) {
+  return (RENDERERS as readonly string[]).includes(v);
 }

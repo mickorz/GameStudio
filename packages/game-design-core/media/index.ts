@@ -22,7 +22,7 @@ const ALLOWED_EXTENSIONS = new Set([
 export class MediaPathError extends Error {}
 
 /** 单个路径段合法性：不允许 ..、. 开头隐藏段、任何路径分隔符 */
-function assertSafeSegment(seg, ref) {
+function assertSafeSegment(seg: unknown, ref: string): void {
   if (typeof seg !== "string" || seg.length === 0) {
     throw new MediaPathError(`路径段为空: ${ref}`);
   }
@@ -48,7 +48,11 @@ function assertSafeSegment(seg, ref) {
  *        （供 validator 先做包含检查，再自行产出「截图不存在」等精确错误）
  * @returns { resolved, realFile }——realFile 为 null 表示文件不存在（仅 mustExist:false）
  */
-export function resolveContainedPath(baseDir, segments, { mustExist = true } = {}) {
+export function resolveContainedPath(
+  baseDir: string,
+  segments: string[] | string,
+  { mustExist = true }: { mustExist?: boolean } = {}
+): { resolved: string; realFile: string | null } {
   const segs = Array.isArray(segments) ? segments : [segments];
   for (const seg of segs) assertSafeSegment(seg, segs.join("/"));
 
@@ -82,7 +86,7 @@ export function resolveContainedPath(baseDir, segments, { mustExist = true } = {
  * @param segments     包内相对路径段（如 ["screens", "img", "SCR-001-home.png"]）
  * @returns 校验通过的文件真实绝对路径
  */
-export function resolveMedia(researchRoot, gameId, segments) {
+export function resolveMedia(researchRoot: string, gameId: string, segments: string[] | string): string {
   // 第 1 层：gameId 先校验（P0-4：任何文件读取之前）
   if (!GAME_ID_PATTERN.test(gameId)) {
     throw new MediaPathError(`gameId 格式非法（应为小写字母数字连字符）: ${gameId}`);
@@ -109,7 +113,8 @@ export function resolveMedia(researchRoot, gameId, segments) {
   if (!ALLOWED_EXTENSIONS.has(ext)) {
     throw new MediaPathError(`不支持的媒体类型 ${ext}（白名单: ${[...ALLOWED_EXTENSIONS].join(" ")}）`);
   }
-  return realFile;
+  // mustExist=true 保证文件存在，realFile 非 null
+  return realFile as string;
 }
 
 /**
@@ -117,7 +122,7 @@ export function resolveMedia(researchRoot, gameId, segments) {
  * 为截图文件绝对路径。查资料包 screens.json 定位实际文件（不接受任意文件路径）。
  * P0-4：gameId 先校验，后读取 screens.json。
  */
-export function resolveAssetRef(researchRoot, assetRef) {
+export function resolveAssetRef(researchRoot: string, assetRef: string): string {
   const parts = typeof assetRef === "string" ? assetRef.split("/") : [];
   const isState = parts.length === 4;
   if (!(parts.length === 3 || isState) || parts[parts.length - 1] !== "screenshot") {
@@ -131,23 +136,23 @@ export function resolveAssetRef(researchRoot, assetRef) {
   }
 
   const screensFile = path.join(researchRoot, gameId, "screens", "screens.json");
-  let screens;
+  let screens: any;
   try {
     screens = JSON.parse(fs.readFileSync(screensFile, "utf8"));
   } catch (e) {
-    throw new MediaPathError(`screens.json 读取失败（${gameId}）: ${e.message}`);
+    throw new MediaPathError(`screens.json 读取失败（${gameId}）: ${e instanceof Error ? e.message : String(e)}`);
   }
-  const screen = Array.isArray(screens) ? screens.find((s) => s && s.id === screenId) : undefined;
+  const screen = Array.isArray(screens) ? screens.find((s: any) => s && s.id === screenId) : undefined;
   if (!screen) {
-    const available = Array.isArray(screens) ? screens.map((s) => s.id).join(", ") : "(无)";
+    const available = Array.isArray(screens) ? screens.map((s: any) => s.id).join(", ") : "(无)";
     throw new MediaPathError(`screen '${screenId}' 不存在于 '${gameId}'。可用: ${available}`);
   }
 
   let relPath;
   if (isState) {
-    const st = (screen.states ?? []).find((s) => s.stateId === stateId);
+    const st = (screen.states ?? []).find((s: any) => s.stateId === stateId);
     if (!st) {
-      const available = (screen.states ?? []).map((s) => s.stateId).join(", ") || "(无)";
+      const available = (screen.states ?? []).map((s: any) => s.stateId).join(", ") || "(无)";
       throw new MediaPathError(`state '${stateId}' 不存在于 ${gameId}/${screenId}。可用: ${available}`);
     }
     relPath = st.screenshot;
@@ -163,7 +168,7 @@ export function resolveAssetRef(researchRoot, assetRef) {
 }
 
 /** 媒体 MIME 类型（与 GameLamma media 路由一致） */
-const MIME = {
+const MIME: Record<string, string> = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -173,6 +178,6 @@ const MIME = {
   ".mp4": "video/mp4",
   ".webm": "video/webm",
 };
-export function mediaMime(filePath) {
+export function mediaMime(filePath: string): string | null {
   return MIME[path.extname(filePath).toLowerCase()] ?? null;
 }

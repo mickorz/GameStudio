@@ -2,8 +2,17 @@
   "name": "@gamestudio/game-design-mcp",
   "version": "0.1.0",
   "type": "module",
-  "description": "GameStudio 设计资料 MCP（只读检索层）：4.1-A 仅冻结工具契约 schema，server 实现于 4.1-C",
+  "description": "GameStudio 设计资料 MCP（只读检索层）：15 个工具按六组研究场景组织，数据经由 game-design-core 读取",
   "exports": {
+    ".": "./src/server.ts",
     "./schemas/*": "./schemas/*"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "@gamestudio/game-design-core": "file:../game-design-core",
+    "@modelcontextprotocol/sdk": "^1.32.2"
   }
 }

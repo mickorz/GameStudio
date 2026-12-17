@@ -32,9 +32,9 @@ const REQUIRED_FILES = [
 
 const PNG_MAGIC = "89504e47";
 
-export function validateGamePackage(pkgDir) {
-  const errors = [];
-  const warnings = [];
+export function validateGamePackage(pkgDir: string) {
+  const errors: string[] = [];
+  const warnings: string[] = [];
   const stats = { screens: 0, flows: 0, elements: 0, explorationEntries: 0, actions: 0, patterns: 0 };
 
   if (!existsSync(pkgDir) || !statSync(pkgDir).isDirectory()) {
@@ -79,10 +79,10 @@ export function validateGamePackage(pkgDir) {
       }
       if (manifest.classification) {
         const c = manifest.classification;
-        if (!Array.isArray(c.genre) || !c.genre.every((x) => typeof x === "string")) {
+        if (!Array.isArray(c.genre) || !c.genre.every((x: any) => typeof x === "string")) {
           errors.push("manifest.classification.genre 应为字符串数组");
         }
-        if (!Array.isArray(c.gameplay) || !c.gameplay.every((x) => typeof x === "string")) {
+        if (!Array.isArray(c.gameplay) || !c.gameplay.every((x: any) => typeof x === "string")) {
           errors.push("manifest.classification.gameplay 应为字符串数组");
         }
       }
@@ -91,28 +91,28 @@ export function validateGamePackage(pkgDir) {
         if (typeof t.engine !== "string" || t.engine.length === 0) {
           errors.push('manifest.technology.engine 应为字符串（"unknown" 合法）');
         }
-        if (!Array.isArray(t.renderers) || !t.renderers.every((r) => RENDERERS.includes(r))) {
+        if (!Array.isArray(t.renderers) || !t.renderers.every((r: any) => RENDERERS.includes(r))) {
           errors.push(`manifest.technology.renderers 应为闭枚举 ${RENDERERS.join("/")}: ${JSON.stringify(t.renderers)}`);
         }
-        if (!Array.isArray(t.platform) || !t.platform.every((x) => typeof x === "string")) {
+        if (!Array.isArray(t.platform) || !t.platform.every((x: any) => typeof x === "string")) {
           errors.push("manifest.technology.platform 应为字符串数组");
         }
       }
       if (manifest.interaction) {
         const i = manifest.interaction;
-        if (!Array.isArray(i.inputModes) || !i.inputModes.every((x) => typeof x === "string")) {
+        if (!Array.isArray(i.inputModes) || !i.inputModes.every((x: any) => typeof x === "string")) {
           errors.push("manifest.interaction.inputModes 应为字符串数组");
         }
       }
     } catch (e) {
-      errors.push(`manifest.json 解析失败: ${e.message}`);
+      errors.push(`manifest.json 解析失败: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
   // DOM/hybrid 模式必须有 DOM 观测记录
   const snapDir = join(pkgDir, "evidence", "snapshots");
   const snapFiles = existsSync(snapDir)
-    ? readdirSync(snapDir).filter((f) => f.endsWith(".txt"))
+    ? readdirSync(snapDir).filter((f: any) => f.endsWith(".txt"))
     : [];
   if (manifest && ["dom", "hybrid"].includes(manifest.interactionMode)) {
     if (snapFiles.length === 0) {
@@ -134,7 +134,7 @@ export function validateGamePackage(pkgDir) {
         screens = parsed;
       }
     } catch (e) {
-      errors.push(`screens.json 解析失败: ${e.message}`);
+      errors.push(`screens.json 解析失败: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -158,7 +158,7 @@ export function validateGamePackage(pkgDir) {
   const actIndex = new Map();
   const actionsPath = join(pkgDir, "evidence", "actions.jsonl");
   if (existsSync(actionsPath)) {
-    const lines = readFileSync(actionsPath, "utf8").split("\n").filter((l) => l.trim().length > 0);
+    const lines = readFileSync(actionsPath, "utf8").split("\n").filter((l: any) => l.trim().length > 0);
     for (let i = 0; i < lines.length; i++) {
       try {
         const rec = JSON.parse(lines[i]);
@@ -181,7 +181,7 @@ export function validateGamePackage(pkgDir) {
           errors.push(`actions ${rec.id} resultScreen 不存在: ${rec.resultScreen}`);
         }
       } catch (e) {
-        errors.push(`actions 第 ${i + 1} 行解析失败: ${e.message}`);
+        errors.push(`actions 第 ${i + 1} 行解析失败: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
     if (actIndex.size === 0) errors.push("actions.jsonl 至少需要一条操作记录");
@@ -203,7 +203,7 @@ export function validateGamePackage(pkgDir) {
         flows.push(...parsed);
       }
     } catch (e) {
-      errors.push(`flows.json 解析失败: ${e.message}`);
+      errors.push(`flows.json 解析失败: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
   let flowsMissingType = 0;
@@ -264,8 +264,8 @@ export function validateGamePackage(pkgDir) {
       // 覆盖率与实际状态一致
       const total = (ex.entries ?? []).length;
       if (total > 0) {
-        const done = (ex.entries ?? []).filter((e) => ["explored", "blocked", "skipped"].includes(e.status)).length;
-        const success = (ex.entries ?? []).filter((e) => e.status === "explored").length;
+        const done = (ex.entries ?? []).filter((e: any) => ["explored", "blocked", "skipped"].includes(e.status)).length;
+        const success = (ex.entries ?? []).filter((e: any) => e.status === "explored").length;
         const cov = +(done / total).toFixed(2);
         const rate = +(success / total).toFixed(2);
         if (!ex.metrics || Math.abs((ex.metrics.explorationCoverage ?? -1) - cov) >= 0.01) {
@@ -276,7 +276,7 @@ export function validateGamePackage(pkgDir) {
         }
       }
     } catch (e) {
-      errors.push(`exploration.json 解析失败: ${e.message}`);
+      errors.push(`exploration.json 解析失败: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
   stats.explorationEntries = explorationEntries.length;
@@ -352,7 +352,7 @@ export function validateGamePackage(pkgDir) {
       }
 
       if (s.colors && typeof s.colors === "object") {
-        for (const [k, v] of Object.entries(s.colors)) {
+        for (const [k, v] of Object.entries(s.colors ?? {}) as [string, string][]) {
           if (!/^#[0-9a-fA-F]{6}$/.test(v)) {
             errors.push(`Screen ${sid} colors.${k} 不是 6 位 HEX: ${v}`);
           }
@@ -407,7 +407,7 @@ export function validateGamePackage(pkgDir) {
 
   // 截图检查闭包（登记到引用集 + PNG 魔数 + 共享安全解析器 P0-4）
   // 包含根为资料包目录本身：screens/ 子目录若是外部 junction，realpath 层同样拒觉
-  function checkShot(relPath, label) {
+  function checkShot(relPath: unknown, label: string): void {
     if (typeof relPath !== "string" || relPath.length === 0) {
       errors.push(`${label} 缺 screenshot`);
       return;
@@ -416,7 +416,7 @@ export function validateGamePackage(pkgDir) {
     try {
       ({ resolved } = resolveContainedPath(pkgDir, ["screens", ...relPath.split(/[\\/]/)], { mustExist: false }));
     } catch (e) {
-      errors.push(`${label} 截图路径非法或越界: ${relPath}（${e.message}）`);
+      errors.push(`${label} 截图路径非法或越界: ${relPath}（${e instanceof Error ? e.message : String(e)}）`);
       return;
     }
     referencedShots.add(relPath);
@@ -505,8 +505,8 @@ export function validateGamePackage(pkgDir) {
               errors.push(`Pattern ${p.id} evidence.elements 引用不存在的 Screen: ${evSid}`);
               continue;
             }
-            const evScreen = screens?.find((s) => s.id === evSid);
-            const found = evScreen && Array.isArray(evScreen.elements) && evScreen.elements.some((el) => el.id === evEid);
+            const evScreen = screens?.find((s: any) => s.id === evSid);
+            const found = evScreen && Array.isArray(evScreen.elements) && evScreen.elements.some((el: any) => el.id === evEid);
             if (!found) errors.push(`Pattern ${p.id} evidence.elements 引用不存在的 Element: ${scoped}`);
           }
           for (const aid of ev.actions ?? []) {
@@ -516,7 +516,7 @@ export function validateGamePackage(pkgDir) {
         stats.patterns = patterns.length;
       }
     } catch (e) {
-      errors.push(`patterns.json 解析失败: ${e.message}`);
+      errors.push(`patterns.json 解析失败: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 

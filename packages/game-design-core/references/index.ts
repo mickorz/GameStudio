@@ -15,7 +15,7 @@
 export const GAME_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 /** 实体 ID 完整格式（解析时严格校验，不只是前缀） */
-const PREFIX_KINDS = [
+const PREFIX_KINDS: [RegExp, string][] = [
   [/^SCR-\d{3}$/, "screen"],
   [/^STATE-\d{3}-\d{2}$/,
     "state"],
@@ -35,12 +35,12 @@ const PREFIX_KINDS = [
  * 解析 ref 为结构化定位信息。
  * 格式非法时抛出带可执行提示的错误（返回 null 会掩盖调用方漏检）。
  */
-export function parseRef(ref) {
+export function parseRef(ref: string) {
   if (typeof ref !== "string" || ref.length === 0) {
     throw new Error(`ref 不能为空，格式：{gameId}[/{SCR-NNN}[/{ELM-NNN|STATE-NNN-NN}]] 或 {gameId}/{FLOW-NNN|PAT-NNN|ACT-...} 或 {projectId}/{BOARD-NNN}`);
   }
   const segments = ref.split("/");
-  if (segments.some((s) => s.length === 0 || s === "." || s === "..")) {
+  if (segments.some((s: any) => s.length === 0 || s === "." || s === "..")) {
     throw new Error(`ref 含非法段（空段或相对路径段）: ${ref}`);
   }
   if (segments.length === 1) {
@@ -87,27 +87,27 @@ export function parseRef(ref) {
 }
 
 /** Board ref 的 projectId 作用域段（boardId = <projectId>/BOARD-NNN） */
-export function projectIdFromBoardRef(ref) {
+export function projectIdFromBoardRef(ref: string): string {
   return ref.split("/")[0];
 }
 
 // ---------- 生成 ----------
 
-export const gameRef = (gameId) => gameId;
-export const screenRef = (gameId, screenId) => `${gameId}/${screenId}`;
-export const stateRef = (gameId, screenId, stateId) => `${gameId}/${screenId}/${stateId}`;
-export const elementRef = (gameId, screenId, elementId) => `${gameId}/${screenId}/${elementId}`;
-export const flowRef = (gameId, flowId) => `${gameId}/${flowId}`;
-export const patternRef = (gameId, patternId) => `${gameId}/${patternId}`;
-export const actionRef = (gameId, actionId) => `${gameId}/${actionId}`;
-export const boardRef = (projectId, boardId) => `${projectId}/${boardId}`;
+export const gameRef = (gameId: string): string => gameId;
+export const screenRef = (gameId: string, screenId: string): string =>`${gameId}/${screenId}`;
+export const stateRef = (gameId: string, screenId: string, stateId: string): string =>`${gameId}/${screenId}/${stateId}`;
+export const elementRef = (gameId: string, screenId: string, elementId: string): string =>`${gameId}/${screenId}/${elementId}`;
+export const flowRef = (gameId: string, flowId: string): string =>`${gameId}/${flowId}`;
+export const patternRef = (gameId: string, patternId: string): string =>`${gameId}/${patternId}`;
+export const actionRef = (gameId: string, actionId: string): string =>`${gameId}/${actionId}`;
+export const boardRef = (projectId: string, boardId: string): string =>`${projectId}/${boardId}`;
 
 /** 纯格式校验（不访问磁盘），合法返回 null，非法返回错误消息 */
-export function validateRefFormat(ref) {
+export function validateRefFormat(ref: string): string | null {
   try {
     parseRef(ref);
     return null;
   } catch (e) {
-    return e.message;
+    return e instanceof Error ? e.message : String(e);
   }
 }
