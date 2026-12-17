@@ -66,7 +66,7 @@ description_zh: >-
 ### 5. ingest 入库 GameLamma
 
 ```bash
-cd GameLibrary/gamelamma
+cd gamelamma
 npm run ingest                                   # 幂等，输出 3/3 成功
 node --experimental-strip-types scripts/ingestExample.mjs   # 断言全过（含图片文件存在性）
 ```
@@ -102,5 +102,5 @@ npx next start -p <port>   # 或 docker compose up -d --build（容器内 ingest
 
 - [game-design-capture](../game-design-capture/SKILL.md) —— 采集五阶段与数据标准（核心依赖）
 - `../game-design-capture/scripts/validate.mjs` —— 资料包校验（步骤 3 必跑）
-- `GameLibrary/gamelamma/scripts/ingestExample.mjs` —— 入库断言（步骤 5 必跑）
+- `gamelamma/scripts/ingestExample.mjs` —— 入库断言（步骤 5 必跑）
 - 实战案例：dev-docs/progress/执行进度.md「采集任务：plop-toys」小节
