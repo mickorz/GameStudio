@@ -187,7 +187,7 @@ export default function ScreenRail({
                       saved ? "border-brand bg-brand text-brand-ink" : "border-sep bg-field text-label-secondary hover:text-label-primary"
                     }`}
                   >
-                    {saved ? "★" : "☆"}
+                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M6 4h12v17l-6-4.5L6 21V4z" strokeLinejoin="round"/></svg>
                   </button>
                   <button
                     onClick={() => setOpen(false)}
@@ -322,15 +322,17 @@ export default function ScreenRail({
                 <div className="pointer-events-auto relative flex gap-2 px-7 pb-7 pt-4">
                   <button
                     onClick={downloadImage}
-                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-brand text-[13px] font-semibold text-brand-ink transition-colors hover:bg-brand-bright"
+                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-label-primary text-[13px] font-semibold text-ink transition-colors hover:bg-white"
                   >
                     下载截图
                   </button>
                   <button
                     onClick={() => copy(`${location.origin}/games/${gameId}/screens/${screen.screenId}`, "copied-link")}
-                    className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-sep bg-field text-[13px] font-medium text-label-secondary transition-colors hover:text-label-primary"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sep bg-field text-label-secondary transition-colors hover:text-label-primary"
                   >
-                    {copiedTip === "copied-link" ? "已复制" : "复制链接"}
+                    aria-label={copiedTip === "copied-link" ? "已复制" : "复制链接"}
+                    title="复制链接"
+                    {copiedTip === "copied-link" ? <span className="text-[10px] text-brand">✓</span> : <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" strokeLinecap="round"/></svg>}
                   </button>
                 </div>
               </div>
