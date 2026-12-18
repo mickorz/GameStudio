@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
 import TagNav from "@/components/TagNav";
+import ScreenRail from "@/components/ScreenRail";
 import { getGame, listScreens, listFlows, listExplorations, screenElementCounts, hasDesignDoc } from "@/lib/queries";
 import type { GameCoverage } from "@/lib/types";
 
@@ -226,51 +227,25 @@ export default async function GameDetail({
         />
       </div>
 
-      {/* 资产流：flow 分组横滑轨道（每屏只归入主 flow，防重复） */}
-      {[...grouped.entries()].map(([flowId, list]) => {
-        const f = flows.find((x) => x.flow_id === flowId);
-        if (!list.length) return null;
-        return (
-          <section key={flowId} className="mt-8">
-            <h2 className="mb-3 flex items-center gap-3 text-sm font-semibold text-label-secondary">
-              {f?.name ?? flowId}
-              <span className="text-xs font-normal text-label-tertiary">
-                {list.length} 屏 · {f?.status === "verified" ? "已验证" : f?.status ?? ""}
-              </span>
-            </h2>
-            <div className="rail-none flex gap-4 overflow-x-auto pb-2">
-              {list.map((s) => (
-                <Link
-                  key={s.screen_id}
-                  href={`/games/${gameId}/screens/${s.screen_id}`}
-                  className="group w-[148px] shrink-0 overflow-hidden rounded-[18px] border border-sep bg-ink-soft shadow-catalog-card transition-colors duration-200 ease-spring hover:border-sep-strong hover:bg-surface-raised"
-                >
-                  <div className="aspect-[9/19.5] overflow-hidden bg-ink">
-                    {s.image_path ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={s.image_path}
-                        alt={s.name}
-                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-label-tertiary">截图缺失</div>
-                    )}
-                  </div>
-                  <div className="p-3">
-                    <div className="truncate text-[13.5px] font-semibold text-label-primary">{s.name}</div>
-                    <div className="mt-1 flex items-center justify-between text-[11px] text-label-tertiary">
-                      <span className="font-mono">{s.screen_id}</span>
-                      <span>{elementCounts.get(s.screen_id) ?? 0} 元素</span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      {/* 资产流：flow 分组横滑轨道 + 灯箱（复刻 appllama screen preview） */}
+      <ScreenRail
+        flows={flows
+          .map((f) => ({
+            flowId: f.flow_id,
+            name: f.name,
+            status: f.status,
+            screens: (grouped.get(f.flow_id) ?? []).map((sc) => ({
+              screenId: sc.screen_id,
+              name: sc.name,
+              type: sc.type,
+              imagePath: sc.image_path,
+              elementCount: elementCounts.get(sc.screen_id) ?? 0,
+            })),
+          }))
+          .filter((f) => f.screens.length > 0)}
+        gameTitle={game.title}
+        gameId={gameId}
+      />
 
       {/* 未分组屏 */}
       {activeFlow === "all" && ungrouped.length > 0 && (
