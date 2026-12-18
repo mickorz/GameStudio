@@ -1,5 +1,8 @@
 # 游戏玩法视频制作需求规格（GameLamma inline video）
 
+> **[已废弃 2026-12-17]** 本文档定位偏差（单动作短视频录制），已升级为《动态游戏体验采集规范 v2》：`2026-12-17-game-experience-capture-spec.md`。本文档仅作存档参考，勿按此实施。
+
+
 - 日期：2026-12-17
 - 状态：待评审（当前临时产出不达标，按本文档调整）
 - 消费方：GameLamma rail 首卡 / 灯箱 inline video（对齐 appllama 效果）
