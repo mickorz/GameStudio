@@ -24,3 +24,7 @@ thirdparties/appllama/
 
 # CDP 验证用 Chrome profile 缓存（本地临时，不入库）
 dev-examples/**/.chrome-profile/
+
+# CDP 验证用 Chrome 一次性 profile（空白会话，无凭证；本地临时不入库）
+dev-examples/**/.chrome-profile/
+dev-examples/**/.chrome-t4-profile/
