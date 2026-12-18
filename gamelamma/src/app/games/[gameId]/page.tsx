@@ -240,6 +240,8 @@ export default async function GameDetail({
               name: sc.name,
               type: sc.type,
               imagePath: sc.image_path,
+              videoPath: sc.video_path,
+              videoBg: sc.video_bg,
               elementCount: elementCounts.get(sc.screen_id) ?? 0,
               colors: screenColors.get(sc.screen_id) ?? [],
             })),

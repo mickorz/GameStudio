@@ -12,7 +12,7 @@ export interface GameCardData {
   genre: string | null;
   capturedAt: string | null;
   coverage: GameCoverage | null;
-  deckScreens: { screenId: string; name: string; imagePath: string }[];
+  deckScreens: { screenId: string; name: string; imagePath: string; videoPath?: string | null; videoBg?: string | null }[];
 }
 
 export default function GameCard({ game }: { game: GameCardData }) {

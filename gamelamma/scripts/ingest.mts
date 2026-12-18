@@ -84,6 +84,9 @@ function importPackage(db, pkg, gameId) {
     type: s.type ?? null,
     // screenshot 相对 screens/ 目录；媒体路由经共享解析器安全读取，缺文件时页面 404 留痕
     image_path: s.screenshot ? toMediaUrl(gameId, s.screenshot) : "",
+    // 可选核心玩法演示视频（对齐 appllama inline video；缺文件时页面降级截图并 404 留痕）
+    video_path: s.video ? toMediaUrl(gameId, s.video) : null,
+    video_bg: s.videoBg ?? null,
     overlay_of: s.overlayOf ?? null,
     states_json: s.states ? JSON.stringify(s.states) : null,
     flows_json: s.flows ? JSON.stringify(s.flows) : null,
@@ -224,8 +227,8 @@ function importPackage(db, pkg, gameId) {
        VALUES (@game_id,@title,@genre,@source,@captured_at,@tool,@interaction_mode,@environment_json,@unexplored_json,@coverage_json,@doc_md,@classification_json,@technology_json,@interaction_json,@fingerprint)`
     ).run(gameRow);
     const insScreen = db.prepare(
-      `INSERT INTO screens (game_id,screen_id,name,type,image_path,overlay_of,states_json,flows_json,sampling_note)
-       VALUES (@game_id,@screen_id,@name,@type,@image_path,@overlay_of,@states_json,@flows_json,@sampling_note)`
+      `INSERT INTO screens (game_id,screen_id,name,type,image_path,video_path,video_bg,overlay_of,states_json,flows_json,sampling_note)
+       VALUES (@game_id,@screen_id,@name,@type,@image_path,@video_path,@video_bg,@overlay_of,@states_json,@flows_json,@sampling_note)`
     );
     for (const r of screenRows) insScreen.run(r);
     const insElement = db.prepare(

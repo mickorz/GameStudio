@@ -11,6 +11,8 @@ export interface DeckScreen {
   screenId: string;
   name: string;
   imagePath: string;
+  videoPath?: string | null;
+  videoBg?: string | null;
 }
 
 export default function ScreenDeck({
@@ -85,15 +87,30 @@ export default function ScreenDeck({
             key={s.screenId}
             aria-label={`${i + 1} of ${count}: ${s.name}`}
             className="relative min-w-0 flex-[0_0_100%]"
+            style={s.videoBg ? { backgroundColor: s.videoBg } : undefined}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={s.imagePath}
-              alt={`${alt} - ${s.name}`}
-              className="aspect-[9/19.5] w-full object-cover object-top select-none"
-              draggable={false}
-              loading={i === 0 ? "eager" : "lazy"}
-            />
+            {s.videoPath ? (
+              <video
+                src={`${s.videoPath}#t=0.1`}
+                className="aspect-[9/19.5] w-full object-cover object-top"
+                muted
+                loop
+                playsInline
+                autoPlay
+                preload="auto"
+                ref={(el) => { if (el) { el.muted = true; el.play().catch(() => {}); } }}
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={s.imagePath}
+                alt={`${alt} - ${s.name}`}
+                className="aspect-[9/19.5] w-full object-cover object-top select-none"
+                draggable={false}
+                loading={i === 0 ? "eager" : "lazy"}
+              />
+            )}
           </div>
         ))}
       </div>

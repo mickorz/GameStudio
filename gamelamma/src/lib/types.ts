@@ -104,6 +104,8 @@ export interface ScreenRow {
   name: string;
   type: string | null;
   image_path: string;
+  video_path: string | null;
+  video_bg: string | null;
   overlay_of: string | null;
   states_json: string | null;
   flows_json: string | null;

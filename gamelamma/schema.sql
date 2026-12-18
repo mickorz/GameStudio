@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS screens (
   name        TEXT NOT NULL,
   type        TEXT,
   image_path  TEXT NOT NULL,
+  video_path  TEXT,
+  video_bg    TEXT,
   overlay_of  TEXT,
   states_json TEXT,
   flows_json  TEXT,

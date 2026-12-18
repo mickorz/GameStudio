@@ -13,6 +13,8 @@ export interface RailScreen {
   name: string;
   type: string | null;
   imagePath: string;
+  videoPath?: string | null;
+  videoBg?: string | null;
   elementCount: number;
   colors: string[];
 }
@@ -147,8 +149,10 @@ export default function ScreenRail({
                   }}
                   className="group w-[148px] shrink-0 overflow-hidden rounded-[18px] border border-sep bg-ink-soft shadow-catalog-card text-left transition-all duration-200 ease-spring hover:-translate-y-0.5 hover:border-sep-strong"
                 >
-                  <div className="aspect-[9/19.5] overflow-hidden bg-ink">
-                    {s.imagePath ? (
+                  <div className="aspect-[9/19.5] overflow-hidden bg-ink" style={s.videoBg ? { backgroundColor: s.videoBg } : undefined}>
+                    {s.videoPath ? (
+                      <video src={`${s.videoPath}#t=0.1`} className="h-full w-full object-cover object-top" muted loop playsInline autoPlay preload="auto" />
+                    ) : s.imagePath ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={s.imagePath} alt={s.name} className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy" />
                     ) : (
@@ -200,7 +204,9 @@ export default function ScreenRail({
 
                 {/* 大图 */}
                 <div className="relative flex max-h-[72vh] items-center justify-center">
-                  {screen.imagePath ? (
+                  {screen.videoPath ? (
+                    <video src={`${screen.videoPath}#t=0.1`} className="max-h-[72vh] w-auto max-w-full" autoPlay loop muted playsInline controls ref={(el) => { if (el) { el.muted = true; el.play().catch(() => {}); } }} />
+                  ) : screen.imagePath ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={screen.imagePath} alt={screen.name} className="max-h-[72vh] w-auto max-w-full object-contain" />
                   ) : (

@@ -21,7 +21,7 @@ export interface GameListItem {
   interactionMode: string | null;
   coverage: GameCoverage | null;
   coverImagePath: string | null;
-  deckScreens: { screenId: string; name: string; imagePath: string }[];
+  deckScreens: { screenId: string; name: string; imagePath: string; videoPath: string | null; videoBg: string | null }[];
 }
 
 /** 首页列表：全部游戏 + 屏幕轮播列表（每包前 6 屏） */
@@ -32,7 +32,7 @@ export function listGames(): GameListItem[] {
       .prepare("SELECT * FROM games ORDER BY captured_at DESC, game_id")
       .all() as GameRow[];
     const deckStmt = db.prepare(
-      "SELECT screen_id, name, image_path FROM screens WHERE game_id=? AND image_path != '' ORDER BY screen_id LIMIT 6"
+      "SELECT screen_id, name, image_path, video_path, video_bg FROM screens WHERE game_id=? AND image_path != '' ORDER BY screen_id LIMIT 6"
     );
     return rows.map((r) => ({
       gameId: r.game_id,
@@ -45,8 +45,8 @@ export function listGames(): GameListItem[] {
       coverImagePath:
         (deckStmt.get(r.game_id) as { image_path: string } | undefined)?.image_path ?? null,
       deckScreens: (
-        deckStmt.all(r.game_id) as { screen_id: string; name: string; image_path: string }[]
-      ).map((s) => ({ screenId: s.screen_id, name: s.name, imagePath: s.image_path })),
+        deckStmt.all(r.game_id) as { screen_id: string; name: string; image_path: string; video_path: string | null; video_bg: string | null }[]
+      ).map((s) => ({ screenId: s.screen_id, name: s.name, imagePath: s.image_path, videoPath: s.video_path, videoBg: s.video_bg })),
     }));
   } finally {
     db.close();
