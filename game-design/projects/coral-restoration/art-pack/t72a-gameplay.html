@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>珊瑚礁修复站 · 核心玩法（黏土风样张）</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-user-select:none; }
+  html,body { height:100%; }
+  body { width:390px; height:844px; position:relative; overflow:hidden;
+    font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+    background:linear-gradient(180deg,#8FD0E8 0%,#5FB4D9 34%,#3E8CBB 68%,#2E6E96 100%); }
+
+  /* ---------- 场景层 ---------- */
+  .scene { position:absolute; inset:0; }
+  /* 远景礁石剪影（黏土圆丘） */
+  .silhouette { position:absolute; border-radius:48% 52% 0 0; background:#4B93B8; box-shadow: inset 0 8px 0 rgba(255,255,255,0.12); }
+  .s1 { left:-50px; bottom:150px; width:200px; height:120px; }
+  .s2 { right:-60px; bottom:170px; width:240px; height:140px; background:#428AB0; }
+  .s3 { left:120px; bottom:210px; width:160px; height:90px; background:#5AA0C4; opacity:0.7; }
+  /* 光斑 */
+  .godray { position:absolute; top:-40px; width:70px; height:300px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0));
+    transform:rotate(16deg); border-radius:50%; }
+  /* 海床沙丘（黏土） */
+  .sand { position:absolute; bottom:-30px; left:-30px; right:-30px; height:190px;
+    background:linear-gradient(180deg,#F2DCA8 0%,#E8CB8F 100%);
+    border-radius:52% 48% 0 0; box-shadow: inset 0 10px 0 rgba(255,255,255,0.35), inset 0 -14px 0 rgba(0,0,0,0.05); }
+  .sand2 { position:absolute; bottom:-40px; left:-60px; width:280px; height:120px;
+    background:#EFD7A2; border-radius:50%; box-shadow: inset 0 8px 0 rgba(255,255,255,0.3); }
+  /* 气泡 */
+  .bubble { position:absolute; border-radius:50%; border:2px solid rgba(255,255,255,0.55);
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.05) 60%);
+    animation: rise 6s linear infinite; }
+  @keyframes rise { 0% { transform: translateY(0); opacity:0.9; } 100% { transform: translateY(-760px); opacity:0; } }
+  /* 海草（黏土条） */
+  .weed { position:absolute; bottom:120px; width:10px; border-radius:6px;
+    background:linear-gradient(180deg,#7EC8A9,#4E9B78);
+    transform-origin:bottom center; animation: sway 3.4s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
+  /* ---------- 珊瑚（SVG 精绘，三态） ---------- */
+  .coral { position:absolute; cursor:pointer; transition: transform 160ms ease-out; }
+  .coral:active { transform: scale(0.96); }
+  /* Fidelity Law 3：SVG 根元素不拦截透明区域，绘制内容才可点击（防跨珊瑚矩形误拦截） */
+  .coral { pointer-events: none; }
+  .coral svg { pointer-events: none; }
+  .coral svg path, .coral svg circle, .coral svg ellipse, .coral svg rect { pointer-events: visiblePainted; }
+  .coral.dim svg { filter: saturate(0.78) brightness(0.96) hue-rotate(-12deg); }
+  /* 悬浮颗粒与小鱼群（中段水体填充，Round 2） */
+  .mote { position:absolute; width:4px; height:4px; border-radius:50%; background:rgba(255,255,255,0.5); animation: drift 9s ease-in-out infinite alternate; }
+  @keyframes drift { 0% { transform: translate(0,0); } 100% { transform: translate(14px,-22px); } }
+  .fish { position:absolute; animation: swim 14s ease-in-out infinite alternate; }
+  @keyframes swim { 0% { transform: translateX(0) scaleX(1); } 48% { transform: translateX(60px) scaleX(1); } 52% { transform: translateX(60px) scaleX(-1); } 100% { transform: translateX(0) scaleX(-1); } }
+  .coral .healthbar { position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+    width:84px; height:10px; background:rgba(255,255,255,0.45); border-radius:6px;
+    box-shadow: inset 0 2px 0 rgba(0,0,0,0.08); overflow:hidden; display:none; }
+  .coral.acting .healthbar { display:block; }
+  .coral .healthbar i { display:block; height:100%; width:0;
+    background:linear-gradient(180deg,#8FE3B0,#4FBF80); border-radius:6px; transition: width 260ms ease-out; }
+  .coral .tag { position:absolute; top:-40px; left:50%; transform:translateX(-50%);
+    padding:4px 12px; background:#FFF3D6; color:#7A5A2E; font-size:11px; font-weight:700;
+    border-radius:12px; box-shadow: 0 3px 0 rgba(0,0,0,0.08), inset 0 2px 0 rgba(255,255,255,0.6);
+    white-space:nowrap; display:none; }
+  .coral.acting .tag { display:block; }
+  .coral .weedcover { position:absolute; }
+
+  /* ---------- HUD ---------- */
+  .hud { position:absolute; top:0; left:0; right:0; padding:14px 16px 0; display:flex; gap:10px; align-items:center; z-index:30; }
+  .o2dial { position:relative; width:58px; height:58px; }
+  .o2dial svg { transform: rotate(-90deg); }
+  .o2dial .txt { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .o2dial .txt b { font-size:15px; color:#0E3A52; }
+  .o2dial .txt span { font-size:8px; color:#3D6E86; letter-spacing:0.1em; }
+  .taskbar { flex:1; position:relative; height:44px; background:#FFE9B8; border-radius:14px;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.6), inset 0 -4px 0 rgba(0,0,0,0.06), 0 5px 0 rgba(0,0,0,0.08);
+    display:flex; align-items:center; padding:0 14px; }
+  .taskbar b { font-size:13px; color:#7A5A2E; }
+  .pause { width:44px; height:44px; border:none; border-radius:50%; background:#FF9E7A;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), inset 0 -4px 0 rgba(0,0,0,0.08), 0 5px 0 rgba(0,0,0,0.1);
+    color:#7A4030; font-size:16px; font-weight:900; cursor:pointer; }
+
+  /* ---------- 工具栏（黏土圆钮） ---------- */
+  .toolbar { position:absolute; bottom:0; left:0; right:0; height:118px; z-index:30;
+    background:linear-gradient(180deg, rgba(255,246,234,0) 0%, rgba(255,246,234,0.55) 40%);
+    display:flex; justify-content:center; gap:18px; padding-top:14px; }
+  .tool { width:74px; height:74px; border:4px solid #FFF3D6; border-radius:26px; cursor:pointer; position:relative; }
+    background:#FFE3B8; position:relative;
+    box-shadow: inset 0 5px 0 rgba(255,255,255,0.55), inset 0 -6px 0 rgba(0,0,0,0.07), 0 7px 0 rgba(0,0,0,0.1);
+    display:flex; align-items:center; justify-content:center; transition: transform 140ms ease-out; }
+  .tool:active { transform: scale(0.94); }
+  .tool.selected { border-color:#FF9E7A; transform: translateY(-8px) scale(1.05);
+    box-shadow: inset 0 5px 0 rgba(255,255,255,0.55), inset 0 -6px 0 rgba(0,0,0,0.07), 0 10px 0 rgba(0,0,0,0.12), 0 0 0 6px rgba(255,158,122,0.25); }
+  .tool .tip { position:absolute; bottom:-32px; left:50%; transform:translateX(-50%); font-size:12px;
+    font-weight:800; color:#6B4A2A; white-space:nowrap; text-shadow:0 1px 0 rgba(255,255,255,0.6); }
+  .tool::before { content:""; position:absolute; bottom:-10px; left:50%; transform:translateX(-50%);
+    width:56px; height:10px; border-radius:50%; background:rgba(91,70,54,0.22); }
+  .tool svg { width:42px; height:42px; }
+
+  /* ---------- 复苏横幅 ---------- */
+  .banner { position:absolute; top:34%; left:50%; transform:translateX(-50%) scale(0.9); z-index:40;
+    background:#FFF3D6; border-radius:20px; padding:14px 26px; text-align:center; opacity:0;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.08), inset 0 4px 0 rgba(255,255,255,0.6);
+    transition: all 260ms cubic-bezier(0.34,1.56,0.64,1); pointer-events:none; }
+  .banner.show { opacity:1; transform:translateX(-50%) scale(1); }
+  .banner b { font-size:17px; color:#4E9B78; }
+  .banner span { display:block; font-size:11px; color:#7A5A2E; margin-top:4px; }
+
+  /* 粒子气泡（修复反馈） */
+  .fx { position:absolute; width:10px; height:10px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #FFF, #9FE0BD); pointer-events:none;
+    animation: fxup 700ms ease-out forwards; }
+  @keyframes fxup { 0% { transform: translateY(0) scale(1); opacity:1; } 100% { transform: translateY(-46px) scale(0.4); opacity:0; } }
+
+  /* 完成仪式横幅 */
+  .revive { position:absolute; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+    background:rgba(255,246,234,0.55); }
+  .revive.show { display:flex; }
+  .revive .big { background:#FFF3D6; border-radius:26px; padding:30px 44px; text-align:center;
+    box-shadow: 0 12px 0 rgba(0,0,0,0.08), inset 0 6px 0 rgba(255,255,255,0.65);
+    animation: enter 320ms cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes enter { from { transform:scale(0.85); opacity:0; } }
+  .revive .big b { font-size:24px; color:#4E9B78; }
+  .revive .big span { display:block; font-size:12px; color:#7A5A2E; margin-top:8px; }
+  /* 中段水体填充：鱼群/颗粒/浮标（Round 2 场景层） */
+  .fish { position:absolute; }
+  .buoy { position:absolute; width:26px; height:34px; border-radius:12px 12px 8px 8px;
+    background:linear-gradient(180deg,#FF9E7A,#E8755A); box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 5px 0 rgba(0,0,0,0.08); }
+  .buoy::before { content:""; position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+    width:3px; height:14px; background:#7A5A2E; }
+  .buoy::after { content:""; position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+    width:12px; height:12px; border-radius:50%; background:#FFD97D; }
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="godray" style="left:36px;"></div>
+    <div class="godray" style="left:210px; transform:rotate(-12deg);"></div>
+    <div class="silhouette s1"></div><div class="silhouette s2"></div><div class="silhouette s3"></div>
+    <div class="weed" style="left:38px; height:52px;"></div>
+    <div class="weed" style="left:56px; height:40px; animation-delay:-1.2s;"></div>
+    <div class="weed" style="right:70px; height:48px; animation-delay:-2s;"></div>
+    <div class="weed" style="right:52px; height:36px; animation-delay:-0.6s;"></div>
+    <div class="weed" style="left:150px; bottom:150px; height:44px; width:12px; background:linear-gradient(180deg,#5E9E8C,#3E7A66); opacity:0.55; animation-delay:-1.8s;"></div>
+    <div class="weed" style="left:168px; bottom:150px; height:34px; width:9px; background:linear-gradient(180deg,#6FAF9C,#4E9B78); opacity:0.45; animation-delay:-2.6s;"></div>
+    <div class="sand"></div><div class="sand2"></div>
+    <div class="bubble" style="left:80px; bottom:130px; width:10px; height:10px;"></div>
+    <div class="bubble" style="left:300px; bottom:180px; width:14px; height:14px; animation-delay:-2.5s;"></div>
+    <div class="bubble" style="left:190px; bottom:100px; width:8px; height:8px; animation-delay:-4s;"></div>
+    <svg class="fish" style="left:120px; top:300px;" width="34" height="16" viewBox="0 0 34 16"><ellipse cx="14" cy="8" rx="12" ry="6" fill="#F2A96E"/><polygon points="24,8 34,2 32,8 34,14" fill="#E88B5E"/><circle cx="8" cy="6" r="1.4" fill="#0E3A52"/></svg>
+    <svg class="fish" style="left:250px; top:360px; animation-delay:-6s;" width="28" height="13" viewBox="0 0 28 13"><ellipse cx="12" cy="6.5" rx="10" ry="5" fill="#6FA8DC"/><polygon points="20,6.5 28,1.5 26,6.5 28,11.5" fill="#5B92BE"/><circle cx="7" cy="5" r="1.2" fill="#0E3A52"/></svg>
+    <svg class="fish" style="left:60px; top:430px; animation-delay:-10s;" width="30" height="14" viewBox="0 0 30 14"><ellipse cx="13" cy="7" rx="11" ry="5.5" fill="#7EC8A9"/><polygon points="22,7 30,2 28,7 30,12" fill="#5E9E8C"/><circle cx="8" cy="5.5" r="1.3" fill="#0E3A52"/></svg>
+    <div class="mote" style="left:70px; top:280px;"></div><div class="mote" style="left:150px; top:340px; animation-delay:-3s;"></div>
+    <div class="mote" style="left:230px; top:300px; animation-delay:-5s;"></div><div class="mote" style="left:300px; top:400px; animation-delay:-7s;"></div>
+    <div class="mote" style="left:100px; top:460px; animation-delay:-2s;"></div><div class="mote" style="left:320px; top:330px; animation-delay:-8s;"></div>
+    <div style="position:absolute; left:300px; top:448px; width:64px; height:74px;">
+      <div style="position:absolute; top:0; left:50%; transform:translateX(-50%); width:14px; height:10px; border-radius:50% 50% 0 0; background:#F472B6; box-shadow:0 0 8px rgba(244,114,182,0.7); animation: breath 1.6s ease-in-out infinite;"></div>
+      <div style="position:absolute; top:9px; left:50%; transform:translateX(-50%); width:3px; height:14px; background:#5B4636;"></div>
+      <div style="position:absolute; top:20px; left:50%; transform:translateX(-50%); width:34px; height:44px; border-radius:14px 14px 10px 10px; background:linear-gradient(180deg,#FF9E7A 0%,#FF9E7A 55%,#E8755A 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 0 14px rgba(255,158,122,0.4);">
+        <div style="position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:10px; font-weight:900; color:#FFF3D6; font-family:var(--mono, ui-monospace);">O₂</div>
+      </div>
+      <div style="position:absolute; top:48px; left:4px; right:4px; height:12px; border-radius:50%; background:rgba(94,147,180,0.55); border:2px solid rgba(230,244,252,0.7);"></div>
+      <div style="position:absolute; top:54px; left:10px; right:10px; height:8px; border-radius:50%; border:1.5px solid rgba(94,147,180,0.35);"></div>
+      <div style="width:28px; height:34px; margin:0 auto; border-radius:12px 12px 8px 8px; background:linear-gradient(180deg,#FF9E7A,#E8755A); box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 0 14px rgba(255,158,122,0.5); position:relative;">
+        <div style="position:absolute; bottom:2px; left:50%; transform:translateX(-50%); width:44px; height:10px; border:1.5px solid rgba(94,147,180,0.6); border-radius:50%;"></div>
+      <div style="position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); width:30px; height:7px; border:1px solid rgba(94,147,180,0.35); border-radius:50%;"></div>
+    </div>
+    <svg class="fish" style="left:180px; top:560px; opacity:0.45;" width="30" height="14" viewBox="0 0 30 14"><ellipse cx="13" cy="7" rx="11" ry="5.5" fill="#3E8CBB"/><polygon points="22,7 30,2 28,7 30,12" fill="#35799F"/></svg>
+    <svg class="fish" style="left:60px; top:610px; opacity:0.4; animation-delay:-4s;" width="24" height="11" viewBox="0 0 24 11"><ellipse cx="10" cy="5.5" rx="9" ry="4.5" fill="#3E8CBB"/><polygon points="17,5.5 24,1 22,5.5 24,10" fill="#35799F"/></svg>
+    <div style="position:absolute; left:46%; top:600px; width:34px; height:26px; animation: drift 8s ease-in-out infinite alternate;">
+      <div style="width:30px; height:22px; border-radius:50% 50% 46% 54%; background:radial-gradient(circle at 35% 30%, rgba(244,114,182,0.75), rgba(244,114,182,0.28)); box-shadow:0 0 12px rgba(244,114,182,0.35);"></div>
+      <div style="position:absolute; bottom:-14px; left:8px; width:2px; height:14px; background:rgba(244,114,182,0.5); border-radius:2px;"></div>
+      <div style="position:absolute; bottom:-14px; left:15px; width:2px; height:16px; background:rgba(244,114,182,0.4); border-radius:2px;"></div>
+      <div style="position:absolute; bottom:-14px; left:21px; width:2px; height:12px; background:rgba(244,114,182,0.35); border-radius:2px;"></div>
+    </div>
+    <div class="mote" style="left:40px; top:540px;"></div><div class="mote" style="left:200px; top:580px; animation-delay:-3s;"></div>
+    <div class="mote" style="left:330px; top:560px; animation-delay:-6s;"></div><div class="mote" style="left:120px; top:640px; animation-delay:-4s;"></div>
+    <svg class="fish" style="left:40px; top:520px; opacity:0.5; animation-delay:-8s;" width="26" height="12" viewBox="0 0 26 12"><ellipse cx="11" cy="6" rx="9.5" ry="5" fill="#5B92BE"/><polygon points="19,6 26,1.5 24,6 26,10.5" fill="#4A7EA6"/></svg>
+    <svg class="fish" style="left:90px; top:560px; opacity:0.45; animation-delay:-2s;" width="20" height="10" viewBox="0 0 20 10"><ellipse cx="8.5" cy="5" rx="7.5" ry="4" fill="#6FA8DC"/><polygon points="14.5,5 20,1 18,5 20,9" fill="#5B92BE"/></svg>
+    <div class="bubble" style="left:56px; top:500px; width:9px; height:9px;"></div>
+    <div class="bubble" style="left:70px; top:545px; width:6px; height:6px; animation-delay:-3s;"></div>
+    <div class="mote" style="left:250px; top:660px; animation-delay:-1s;"></div>
+  </div>
+
+  <!-- 三株珊瑚（SVG 精绘；受损=dim 覆盖海藻） -->
+  <div class="coral dim" id="coral-1" style="left:52px; bottom:128px;" data-need="brush">
+    <div class="tag">清理海藻</div><div class="healthbar"><i></i></div>
+    <svg width="110" height="96" viewBox="0 0 110 96">
+      <defs>
+        <filter id="gr1" x="-10%" y="-10%" width="120%" height="120%"><filter id="inner" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0.5 0.5 0 0" result="a"/><feComposite in="a" in2="SourceAlpha" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></filter><radialGradient id="brainH" cx="35%" cy="28%" r="80%">
+          <stop offset="0%" stop-color="#FFB08F"/><stop offset="55%" stop-color="#F08A62"/><stop offset="100%" stop-color="#D96B45"/>
+        </radialGradient>
+        <radialGradient id="brainD" cx="35%" cy="28%" r="80%">
+          <stop offset="0%" stop-color="#B7A08C"/><stop offset="60%" stop-color="#96796A"/><stop offset="100%" stop-color="#7A5F52"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="57" cy="88" rx="46" ry="10" fill="#5B4636" opacity="0.18"/>
+      <ellipse cx="55" cy="86" rx="42" ry="9" fill="#D9B87E" opacity="0.75"/>
+      <path class="body" d="M55 8 C 88 8 100 38 96 60 C 92 82 74 92 55 92 C 36 92 18 82 14 60 C 10 38 22 8 55 8 Z"
+        fill="url(#brainH)" stroke="#B8603C" stroke-width="3" filter="url(#gr1)"/>
+      <g stroke="#C4572F" stroke-width="3.4" fill="none" opacity="0.55" stroke-linecap="round">
+        <path d="M30 42 Q 44 34 56 42 Q 70 50 84 42"/>
+        <path d="M28 56 Q 44 48 58 56 Q 72 64 86 56"/>
+        <path d="M34 70 Q 48 62 60 70 Q 74 78 84 70"/>
+        <path d="M40 28 Q 52 22 66 28"/>
+      </g>
+      <ellipse cx="36" cy="24" rx="20" ry="12" fill="#FFE3D0" opacity="0.75"/>
+      <ellipse cx="30" cy="20" rx="8" ry="5" fill="#FFF6EC" opacity="0.9"/>
+      <g class="weedcover" fill="#5F9B6E" opacity="0.9">
+        <path d="M70 30 Q 82 18 94 28 Q 86 38 74 34 Z"/>
+        <path d="M24 60 Q 12 52 16 40 Q 28 46 30 56 Z"/>
+        <ellipse cx="82" cy="66" rx="12" ry="7"/>
+        <ellipse cx="36" cy="78" rx="10" ry="6"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="coral dim" id="coral-2" style="left:172px; bottom:96px;" data-need="shovel">
+    <div class="tag">移植补苗</div><div class="healthbar"><i></i></div>
+    <svg width="104" height="104" viewBox="0 0 104 104">
+      <defs>
+        <filter id="gr2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0.5 0.5 0 0" result="a"/><feComposite in="a" in2="SourceAlpha" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter>
+        <linearGradient id="hornH" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="#E88B5E"/><stop offset="55%" stop-color="#F2A96E"/><stop offset="100%" stop-color="#F8C98C"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="54" cy="96" rx="42" ry="9" fill="#5B4636" opacity="0.18"/>
+      <ellipse cx="52" cy="94" rx="38" ry="8" fill="#D9B87E" opacity="0.75"/>
+      <g fill="url(#hornH)" stroke="#B8603C" stroke-width="2.6" stroke-linecap="round" filter="url(#gr2)">
+        <path d="M50 96 L 46 52 Q 45 40 54 34 L 60 38 Q 54 44 56 52 L 60 96 Z"/>
+        <path d="M50 78 L 30 46 Q 24 36 32 28 L 40 32 Q 34 40 40 50 L 58 82 Z"/>
+        <path d="M56 66 L 74 40 Q 80 32 90 36 L 88 44 Q 80 42 76 48 L 62 74 Z"/>
+      </g>
+      <g stroke="#B8603C" stroke-width="2" stroke-linecap="round" fill="#F8C98C">
+        <circle cx="54" cy="32" r="5"/><circle cx="31" cy="26" r="5"/><circle cx="89" cy="40" r="5"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="coral" id="coral-3" style="right:56px; bottom:132px;" data-need="bottle">
+    <div class="tag">喂育滋养</div><div class="healthbar"><i></i></div>
+    <svg width="112" height="86" viewBox="0 0 112 86">
+      <defs>
+        <filter id="gr3" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.12 0.12 0.12 0 0" result="a"/><feComposite in="a" in2="SourceAlpha" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter>
+        <radialGradient id="tableH" cx="40%" cy="25%" r="85%">
+          <stop offset="0%" stop-color="#EDE7DA"/><stop offset="60%" stop-color="#D8CFBE"/><stop offset="100%" stop-color="#C4B8A4"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="58" cy="78" rx="44" ry="9" fill="#5B4636" opacity="0.18"/>
+      <ellipse cx="56" cy="76" rx="40" ry="8" fill="#D9B87E" opacity="0.75"/>
+      <rect x="48" y="52" width="16" height="26" rx="4" fill="#B8603C"/>
+      <path d="M8 54 C 8 40 30 36 56 36 C 82 36 104 40 104 54 C 104 66 82 72 56 72 C 30 72 8 66 8 54 Z"
+        fill="url(#tableH)" stroke="#2E7A66" stroke-width="3" filter="url(#gr3)"/>
+      <ellipse cx="40" cy="46" rx="16" ry="7" fill="#B8E8D8" opacity="0.55"/>
+      <g fill="#8A7E6C" opacity="0.6">
+        <circle cx="30" cy="54" r="3"/><circle cx="46" cy="52" r="3"/><circle cx="62" cy="54" r="3"/><circle cx="78" cy="52" r="3"/><circle cx="92" cy="56" r="3"/>
+        <circle cx="37" cy="62" r="2.6"/><circle cx="53" cy="60" r="2.6"/><circle cx="69" cy="62" r="2.6"/><circle cx="85" cy="64" r="2.6"/>
+        <circle cx="44" cy="68" r="2.4"/><circle cx="60" cy="66" r="2.4"/><circle cx="76" cy="68" r="2.4"/>
+      </g>
+      <g fill="#FFFDF7" opacity="0.8">
+        <circle cx="38" cy="56" r="1.6"/><circle cx="54" cy="55" r="1.6"/><circle cx="70" cy="57" r="1.6"/><circle cx="86" cy="60" r="1.6"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hud">
+    <div class="o2dial">
+      <svg width="58" height="58">
+        <circle cx="29" cy="29" r="24" fill="#FFF3D6" stroke="#E8CB8F" stroke-width="5"/>
+        <circle id="o2arc" cx="29" cy="29" r="24" fill="none" stroke="#4FBF80" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="30"/>
+      </svg>
+      <div class="txt"><b id="o2val">80</b><span>O₂</span></div>
+    </div>
+    <div class="taskbar">
+      <b id="tasktxt">修复 0 / 3 株珊瑚</b>
+    </div>
+    <button class="pause">‖</button>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <div class="tool selected" data-tool="brush" id="tool-brush">
+      <svg viewBox="0 0 42 42" style="transform:rotate(-4deg)">
+        <g transform="translate(1.5,2)" opacity="0.35">
+          <rect x="17" y="2" width="8" height="16" rx="3" fill="#7A4030"/>
+          <path d="M13 18 L 29 18 L 26 32 Q 21 36 16 32 Z" fill="#3E7A5A"/>
+        </g>
+        <rect x="17" y="2" width="8" height="16" rx="3" fill="#F2A96E"/>
+        <rect x="18" y="3" width="5" height="6" rx="2" fill="#FFD0B8" opacity="0.7"/>
+        <path d="M13 18 L 29 18 L 26 32 Q 21 36 16 32 Z" fill="#5F9B6E"/>
+        <path d="M16 32 Q 21 40 26 32" stroke="#4E9B78" stroke-width="2" fill="none"/>
+        <ellipse cx="20" cy="21" rx="5" ry="2.4" fill="#DFF3E6" opacity="0.6"/>
+      </svg><div class="tip">清理刷</div>
+    </div>
+    <div class="tool" data-tool="shovel" id="tool-shovel">
+      <svg viewBox="0 0 42 42" style="transform:rotate(3deg)">
+        <g transform="translate(1.5,2)" opacity="0.35">
+          <rect x="19" y="2" width="5" height="20" rx="2" fill="#4E3421"/>
+          <path d="M13 22 L 29 22 L 27 34 Q 21 38 15 34 Z" fill="#C4572F"/>
+        </g>
+        <rect x="19" y="2" width="5" height="20" rx="2" fill="#8A5A2B"/>
+        <path d="M13 22 L 29 22 L 27 34 Q 21 38 15 34 Z" fill="#F2A96E" stroke="#B8603C" stroke-width="1.6"/>
+        <ellipse cx="21" cy="26" rx="5" ry="2.2" fill="#FFD0B8" opacity="0.65"/>
+      </svg><div class="tip">移植铲</div>
+    </div>
+    <div class="tool" data-tool="bottle" id="tool-bottle">
+      <svg viewBox="0 0 42 42" style="transform:rotate(-3deg)">
+        <g transform="translate(1.5,2)" opacity="0.35">
+          <path d="M17 4 L 25 4 L 25 12 Q 32 16 32 26 Q 32 36 21 36 Q 10 36 10 26 Q 10 16 17 12 Z" fill="#1E5A48"/>
+        </g>
+        <path d="M17 4 L 25 4 L 25 12 Q 32 16 32 26 Q 32 36 21 36 Q 10 36 10 26 Q 10 16 17 12 Z" fill="#8FD3C0" stroke="#2E7A66" stroke-width="2"/>
+        <ellipse cx="17" cy="16" rx="4" ry="6" fill="#DFF7EE" opacity="0.6"/>
+        <rect x="15" y="2" width="12" height="5" rx="2" fill="#2E7A66"/>
+        <circle cx="21" cy="26" r="4" fill="#4FBF80"/>
+      </svg><div class="tip">喂育瓶</div>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"><b id="banner-t">珊瑚复苏！</b><span id="banner-s">继续修复下一株</span></div>
+  <div class="revive" id="revive"><div class="big"><b>区块复苏完成！</b><span>这片珊瑚礁重新焕发生机</span></div></div>
+
+<script>
+  // ---------- 状态机 ----------
+  const CORALS = [
+    { id: "coral-1", need: "brush", hp: 0 },
+    { id: "coral-2", need: "shovel", hp: 0 },
+    { id: "coral-3", need: "bottle", hp: 0 },
+  ];
+  const STEP = 34; // 每次修复 +34%，约 3 次满
+  let selected = "brush";
+  let o2 = 80;
+  let done = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const tools = document.querySelectorAll(".tool");
+  tools.forEach((t) => t.addEventListener("click", () => {
+    tools.forEach((x) => x.classList.remove("selected"));
+    t.classList.add("selected");
+    selected = t.dataset.tool;
+  }));
+
+  function fx(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("div");
+      p.className = "fx";
+      p.style.left = (x + (Math.random() * 44 - 22)) + "px";
+      p.style.top = (y + (Math.random() * 30 - 10)) + "px";
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 720);
+    }
+  }
+
+  function banner(t, s) {
+    $("banner-t").textContent = t;
+    $("banner-s").textContent = s;
+    const b = $("banner");
+    b.classList.add("show");
+    setTimeout(() => b.classList.remove("show"), 1400);
+  }
+
+  function refreshTask() {
+    done = CORALS.filter((c) => c.hp >= 100).length;
+    $("tasktxt").innerHTML = done >= 3 ? "区块复苏完成！" : '修复 <span style="color:#D96B45">' + done + ' / 3</span> 株珊瑚';
+    if (done >= 3) setTimeout(() => $("revive").classList.add("show"), 900);
+  }
+
+  CORALS.forEach((c) => {
+    const el = $(c.id);
+    el.addEventListener("pointerdown", () => {
+      if (c.hp >= 100) return;
+      if (selected !== c.need) {
+        banner("工具不对", "试试「" + ({ brush: "清理刷", shovel: "移植铲", bottle: "喂育瓶" })[c.need] + "」");
+        return;
+      }
+      c.hp = Math.min(100, c.hp + STEP);
+      el.classList.add("acting");
+      const bar = el.querySelector(".healthbar i");
+      bar.style.width = c.hp + "%";
+      const r = el.getBoundingClientRect();
+      fx(r.x + r.width / 2, r.y + r.height / 2, 6);
+      // 氧气消耗（同步 HUD）
+      o2 = Math.max(5, o2 - 4);
+      $("o2val").textContent = o2;
+      $("o2arc").style.strokeDashoffset = 150.8 * (1 - o2 / 100);
+      if (c.hp >= 100) {
+        el.classList.remove("dim", "acting");
+        el.querySelector(".weedcover")?.remove();
+        banner("珊瑚复苏！", "继续修复下一株");
+        refreshTask();
+        setTimeout(() => el.classList.remove("acting"), 600);
+      }
+    });
+  });
+  refreshTask();
+</script>
+</body>
+</html>
