@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<!-- 独立界面文件：与 prototype/index.html 同源生成，启动屏固定为 SCR-003；交互与状态机一致 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>核心玩法 · 珊瑚修复站</title>
+<style>
+/* ============ 设计变量（与 DESIGN_TOKENS.json 一一对应） ============ */
+:root{
+  --deep-tide:#06222e;
+  --sea-far:#0a3040;
+  --sea-mid:#0e4a56;
+  --sea-near:#12606a;
+  --ember:#ff7a4d;
+  --ember-deep:#e85d2f;
+  --sprout:#3ed8a8;
+  --oxygen:#58c7e0;
+  --durability:#e8a13c;
+  --danger:#ff5a5a;
+  --text-primary:#eaf6f4;
+  --text-secondary:#9fb8b5;
+  --panel:#0b3140;
+  --veil:rgba(4, 24, 34, 0.62);
+  --highlight-inner:rgba(255, 255, 255, 0.06);
+  --outline-soft:rgba(234, 246, 244, 0.4);
+  --divider:rgba(159, 184, 181, 0.18);
+  --shadow-tide:rgba(2, 12, 18, 0.45);
+  --glow-ember:rgba(255, 122, 77, 0.12);
+  --glow-sprout:rgba(62, 216, 168, 0.18);
+  --r-card:20px; --r-panel:24px; --r-pill:999px; --r-small:16px;
+  --dur-fast:160ms; --dur-base:240ms; --dur-press:80ms;
+  --ease-ui:cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display:'Baloo 2','PingFang SC','Microsoft YaHei UI',system-ui,sans-serif;
+  --font-body:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--deep-tide);color:var(--text-primary);
+  font-family:var(--font-body);font-size:15px;line-height:1.5;
+  display:flex;justify-content:center;align-items:center;overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:active{transform:scale(.97)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ============ 舞台与屏路由 ============ */
+#stage{position:relative;width:390px;height:844px;overflow:hidden;background:var(--deep-tide)}
+.screen,.overlay{position:absolute;inset:0;display:none}
+.screen.active,.overlay.active{display:block;animation:fadeIn var(--dur-base) var(--ease-ui)}
+.overlay.active{z-index:30}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ============ 场景层 L0（水下世界，原创占位美术） ============ */
+.scene{position:absolute;inset:0;overflow:hidden;
+  background:linear-gradient(180deg,var(--sea-far) 0%,var(--sea-mid) 46%,var(--sea-near) 100%)}
+.beam{position:absolute;top:-12%;width:110px;height:70%;
+  background:linear-gradient(180deg,rgba(255, 255, 255, 0.10),transparent 78%);
+  filter:blur(6px);transform-origin:top center;animation:sway 9s ease-in-out infinite alternate}
+.beam.b2{left:58%;width:70px;animation-duration:12s;animation-delay:-4s}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+.bubble{position:absolute;bottom:-6%;width:10px;height:10px;border-radius:50%;
+  border:1.5px solid var(--outline-soft);background:var(--highlight-inner);
+  animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(-920px);opacity:0}}
+.fish{position:absolute;font-size:0;color:var(--text-secondary);opacity:.5;
+  animation:drift 16s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+.reef-silhouette{position:absolute;bottom:0;left:0;width:100%;pointer-events:none}
+/* L1 世界锚定标签 */
+.world-tag{position:absolute;pointer-events:none;text-align:center;z-index:5}
+.world-tag .ring{width:40px;height:40px;margin:0 auto}
+.world-tag .label{font-size:12px;color:var(--text-primary);text-shadow:0 1px 4px var(--shadow-tide)}
+.world-tag .sub{font-size:12px;color:var(--text-secondary)}
+
+/* ============ 通用组件 ============ */
+.panel{background:var(--panel);border-radius:var(--r-panel);
+  box-shadow:inset 0 0 0 1px var(--highlight-inner),0 14px 34px var(--shadow-tide)}
+.pill-btn{display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:100%;border-radius:var(--r-pill);
+  background:linear-gradient(180deg,var(--ember),var(--ember-deep));
+  color:#fff;font-family:var(--font-display);font-size:20px;font-weight:700;
+  box-shadow:0 10px 24px var(--shadow-tide);animation:breathe 4s ease-in-out infinite}
+.pill-btn.small{font-size:15px;height:100%;animation:none}
+.pill-btn.outline{background:none;border:1.5px solid var(--outline-soft);
+  color:var(--text-primary);font-family:var(--font-body);font-weight:400;box-shadow:none}
+.pill-btn.disabled{background:var(--panel);color:var(--text-secondary);box-shadow:none;pointer-events:none}
+@keyframes breathe{0%,100%{box-shadow:0 10px 24px var(--shadow-tide)}50%{box-shadow:0 14px 34px var(--glow-ember)}}
+.round-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--outline-soft);color:var(--text-primary);background:var(--highlight-inner)}
+.text-btn{font-size:12px;color:var(--text-secondary);padding:8px 0}
+.track{display:flex;align-items:center;gap:6px}
+.track .dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--outline-soft);flex:none}
+.track .dot.done{background:var(--sprout);border-color:var(--sprout)}
+.track .dot.cur{border-color:var(--ember);animation:dotPulse 1.6s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 var(--glow-ember)}50%{box-shadow:0 0 0 5px var(--glow-ember)}}
+.toast{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:60;
+  background:var(--panel);border-radius:var(--r-small);padding:10px 18px;font-size:12px;
+  color:var(--text-primary);box-shadow:0 10px 24px var(--shadow-tide);
+  opacity:0;pointer-events:none;transition:opacity var(--dur-fast),transform var(--dur-base) var(--ease-ui)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-10px)}
+.veil{position:absolute;inset:0;background:var(--veil)}
+.icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============ SCR-001 主界面 ============ */
+#SCR-001 .brand{position:absolute;left:10%;top:17%;width:80%;text-align:center}
+#SCR-001 .buoy{margin:0 auto 10px;display:block}
+#SCR-001 h1{font-family:var(--font-display);font-size:32px;font-weight:700;letter-spacing:.06em}
+#SCR-001 .en{font-size:12px;letter-spacing:.2em;color:var(--text-secondary);margin-top:6px}
+#SCR-001 .goal{position:absolute;left:10%;top:42.5%;width:80%;height:7.5%;
+  background:var(--highlight-inner);border:1px solid var(--divider);border-radius:var(--r-card);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:12px}
+#SCR-001 .cta{position:absolute;left:10%;top:61.5%;width:80%;height:9.5%}
+#SCR-001 .cta2{position:absolute;left:10%;top:73.5%;width:80%;height:7.5%}
+#SCR-001 .foot{position:absolute;left:10%;top:90%;width:80%;display:flex;justify-content:space-between}
+#SCR-001 .topbtns{position:absolute;right:4%;top:3.5%;display:flex;gap:10px}
+
+/* ============ SCR-002 区块选择 ============ */
+#SCR-002 .nav{position:absolute;left:0;top:2%;width:100%;height:7%;
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+#SCR-002 .nav .title{font-family:var(--font-display);font-size:20px;font-weight:700}
+#SCR-002 .badge{font-size:12px;color:var(--sprout);background:var(--highlight-inner);
+  border:1px solid var(--divider);border-radius:var(--r-pill);padding:4px 10px}
+#SCR-002 .chapter{position:absolute;left:6%;top:10.5%;width:88%;height:5.5%;
+  display:flex;align-items:center;justify-content:space-between}
+#SCR-002 .chapter .count{font-size:12px;color:var(--text-secondary)}
+#SCR-002 .grid{position:absolute;left:5.5%;top:19%;width:89%;height:66%;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow-y:auto;padding:4px 2px;scrollbar-width:none}
+#SCR-002 .grid::-webkit-scrollbar{display:none}
+.rcard{position:relative;height:150px;border-radius:var(--r-card);background:var(--panel);
+  box-shadow:inset 0 0 0 1px var(--highlight-inner),0 10px 24px var(--shadow-tide);
+  display:flex;padding:12px;gap:10px;transition:transform var(--dur-press)}
+.rcard:active{transform:scale(.97)}
+.rcard .thumb{width:64px;height:100%;flex:none;display:flex;align-items:center;justify-content:center}
+.rcard .info{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.rcard .name{font-size:15px;font-weight:700}
+.rcard .sub{font-size:12px;color:var(--text-secondary)}
+.rcard .state{display:flex;align-items:center;gap:6px;font-size:12px}
+.rcard .ok{color:var(--sprout)}
+.rcard .mini-ring{width:34px;height:34px}
+.rcard.done{opacity:.86}
+.rcard.locked{opacity:.45}
+.rcard.locked .lockline{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-secondary)}
+.rcard.shake{animation:shake var(--dur-base) var(--ease-ui)}
+@keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
+#SCR-002 .finale{position:absolute;left:10%;top:88.5%;width:80%;height:6.5%;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--text-secondary);
+  border-top:1px solid var(--divider)}
+
+/* ============ SCR-003 玩法 ============ */
+#SCR-003 .topbar{position:absolute;left:0;top:1.5%;width:100%;height:10%;
+  display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:10;
+  background:var(--highlight-inner);backdrop-filter:blur(6px);border-bottom:1px solid var(--divider)}
+#SCR-003 .depth{font-size:12px;color:var(--text-secondary);text-align:center}
+#SCR-003 .depth b{display:block;font-size:15px;color:var(--text-primary)}
+.meter{display:flex;align-items:center;gap:6px}
+.meter .bar{width:64px;height:6px;border-radius:var(--r-pill);background:var(--highlight-inner);
+  outline:1px solid var(--divider);overflow:hidden;display:flex;gap:2px;padding:1px}
+.meter .bar i{flex:1;border-radius:2px;background:var(--oxygen);transition:opacity var(--dur-fast)}
+.meter .bar i.off{opacity:.12}
+.meter.dur .bar{padding:1px}
+.meter.dur .bar i{flex:none;height:4px;border-radius:2px;background:var(--durability)}
+.meter .val{font-size:12px;min-width:34px}
+.meter.warn .bar i:not(.off){animation:oxygenPulse 1s ease-in-out 2}
+.meter.warn .val{color:var(--danger)}
+@keyframes oxygenPulse{50%{opacity:.35}}
+#SCR-003 .mission{position:absolute;left:10%;top:13.5%;width:80%;height:5%;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;
+  background:var(--highlight-inner);border:1px solid var(--divider);border-radius:var(--r-pill)}
+#SCR-003 .mission .pts{display:flex;gap:5px}
+#SCR-003 .mission .pts i{width:7px;height:7px;border-radius:50%;background:var(--highlight-inner);outline:1px solid var(--divider)}
+#SCR-003 .mission .pts i.on{background:var(--sprout);outline-color:var(--sprout)}
+#SCR-003 .stage-area{position:absolute;inset:12% 0 16% 0;z-index:6}
+#SCR-003 .toolbar{position:absolute;left:0;bottom:0;width:100%;height:15.5%;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;padding:0 12px 14px;
+  background:var(--highlight-inner);backdrop-filter:blur(6px);border-top:1px solid var(--divider)}
+.tool{width:74px;height:97px;border-radius:var(--r-card);border:1.5px solid var(--outline-soft);
+  background:var(--highlight-inner);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:12px;color:var(--text-secondary);position:relative}
+.tool .icon{width:26px;height:26px}
+.tool.active{border-color:var(--ember);color:var(--text-primary);background:var(--glow-ember)}
+.tool.depleted{border-color:var(--divider);color:var(--text-secondary);opacity:.6;pointer-events:none}
+.tool .dur{position:absolute;bottom:6px;font-size:12px;color:var(--durability)}
+.supply{width:110px;height:97px;border-radius:var(--r-card);border:1.5px solid var(--outline-soft);
+  background:var(--highlight-inner);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:12px;color:var(--oxygen)}
+.vignette{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity var(--dur-base);
+  box-shadow:inset 0 0 90px 40px var(--danger)}
+.vignette.on{opacity:.28;animation:vign 1.4s ease-in-out infinite}
+@keyframes vign{50%{opacity:.12}}
+.target-highlight{outline:2px dashed var(--ember);outline-offset:6px;border-radius:12px;animation:dotPulse 1.6s infinite}
+/* 可操作目标 */
+.algae{cursor:pointer}
+.algae.dead{pointer-events:none;animation:crumble 200ms var(--ease-ui) forwards}
+@keyframes crumble{to{transform:scale(.2) rotate(30deg);opacity:0}}
+.socket{cursor:crosshair}
+.socket.filled .socket-ring{stroke:var(--sprout);stroke-dasharray:none}
+#sprout-chip{position:absolute;width:44px;height:44px;z-index:8;cursor:grab;touch-action:none}
+#sprout-chip.drag{cursor:grabbing;z-index:40}
+#polyp{cursor:pointer}
+#polyp .feed-ring{transition:stroke-dashoffset 100ms linear}
+
+/* ============ L3 弹层：教学 / 暂停 / 上浮确认 / 结算 ============ */
+.dialog{position:absolute;left:14%;top:27%;width:72%;z-index:35}
+.dialog .body{padding:20px;text-align:center}
+.dialog .eyebrow{font-size:12px;color:var(--ember);letter-spacing:.1em}
+.dialog h2{font-family:var(--font-display);font-size:20px;margin:8px 0 12px}
+.dialog figure{height:96px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.dialog .cta-wrap{width:60%;height:44px;margin:0 auto}
+.dialog .skip{margin-top:10px}
+.bubble-tip{position:absolute;z-index:20;background:var(--panel);border-radius:var(--r-small);
+  padding:8px 12px;font-size:12px;box-shadow:0 8px 20px var(--shadow-tide);
+  display:none;align-items:center;animation:floaty 2s ease-in-out infinite}
+.bubble-tip.show{display:flex}
+.bubble-tip em{font-style:normal;color:var(--ember);font-weight:700}
+.bubble-tip::after{content:"";position:absolute;left:18px;bottom:-6px;width:12px;height:12px;
+  background:var(--panel);transform:rotate(45deg)}
+@keyframes floaty{50%{transform:translateY(-5px)}}
+.menu-btn{width:100%;height:44px}
+.menu-btn + .menu-btn{margin-top:10px}
+
+/* 结算 */
+#SCR-005 .ceremony{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;z-index:36}
+#SCR-005 .badge{margin-top:14%;width:156px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:var(--r-panel);background:var(--highlight-inner);border:1px solid var(--divider);
+  animation:badgeIn 900ms var(--ease-ui);box-shadow:0 0 60px var(--glow-ember)}
+@keyframes badgeIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+#SCR-005 .badge .t{font-family:var(--font-display);font-size:20px;font-weight:700;margin-top:6px}
+#SCR-005 .badge .s{font-size:12px;color:var(--sprout)}
+#SCR-005 .bloom{animation:recolor 1.2s var(--ease-ui) forwards}
+@keyframes recolor{to{filter:none}}
+#SCR-005 .burst{position:absolute;left:50%;top:34%;}
+#SCR-005 .burst i{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--oxygen);opacity:0}
+#SCR-005.play .burst i{animation:pop 800ms var(--ease-ui) forwards}
+@keyframes pop{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+#SCR-005 .panel-wrap{position:absolute;left:10%;top:68.5%;width:80%}
+#SCR-005 .stats{padding:16px 18px}
+#SCR-005 .stats .row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:12px}
+#SCR-005 .stats .row .v{margin-left:auto;font-size:12px}
+#SCR-005 .stats hr{border:none;border-top:1px solid var(--divider);margin:6px 0}
+#SCR-005 .reward{position:absolute;left:10%;top:89.5%;width:80%;text-align:center;font-size:12px}
+#SCR-005 .reward b{color:var(--ember);font-weight:700}
+#SCR-005 .btns{position:absolute;left:10%;top:93%;width:80%;height:5.5%;display:flex;gap:10px;align-items:center}
+#SCR-005 .btns .pill-btn{height:44px}
+#SCR-005 .gain{font-size:12px;color:var(--text-secondary);text-align:center;margin-top:8px}
+#SCR-005 .gain b{color:var(--sprout)}
+
+/* 健康环（SVG 通用） */
+.ring-svg{transform:rotate(-90deg)}
+.ring-svg .bg{stroke:var(--divider)}
+.ring-svg .fg{stroke:var(--sprout);transition:stroke-dashoffset var(--dur-base) var(--ease-ui)}
+
+/* 暂停/确认 */
+.center-dialog{position:absolute;left:14%;top:30%;width:72%;z-index:35;text-align:center}
+.center-dialog .body{padding:22px 20px}
+.center-dialog h2{font-family:var(--font-display);font-size:20px;margin-bottom:8px}
+.center-dialog p{font-size:12px;color:var(--text-secondary);margin-bottom:16px}
+
+/* ============ L1 灰阶线框模式 ============ */
+body.l1 #stage{filter:grayscale(1) contrast(.92)}
+body.l1 .beam,body.l1 .bubble{opacity:.35}
+
+/* 桌面查看辅助 */
+#hint{position:fixed;left:12px;bottom:10px;font-size:12px;color:var(--text-secondary);opacity:.7}
+@media (max-width:430px){#hint{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ================= SCR-001 主界面 ================= -->
+  <!--SCREEN:SCR-001-START-->
+  <section class="screen" id="SCR-001">
+    <div class="scene">
+      <div class="beam" style="left:16%"></div><div class="beam b2"></div>
+      <span class="bubble" style="left:12%;animation-duration:9s"></span>
+      <span class="bubble" style="left:30%;animation-duration:12s;animation-delay:-5s;width:7px;height:7px"></span>
+      <span class="bubble" style="left:66%;animation-duration:10s;animation-delay:-2s"></span>
+      <span class="bubble" style="left:84%;animation-duration:13s;animation-delay:-8s;width:13px;height:13px"></span>
+      <svg class="reef-silhouette" viewBox="0 0 390 150" aria-hidden="true">
+        <path d="M0 150 L0 96 Q30 70 62 92 Q84 60 120 84 Q160 44 196 78 Q226 58 252 86 Q300 66 330 96 Q360 80 390 100 L390 150 Z" fill="#041821" opacity=".9"/>
+        <g stroke="#0a3d4a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".95">
+          <path d="M60 118 Q56 88 66 72"/><path d="M60 118 Q74 96 84 92"/>
+          <path d="M300 120 Q296 92 308 78"/><path d="M300 120 Q286 100 278 96"/>
+          <path d="M180 124 Q178 98 190 84"/>
+        </g>
+      </svg>
+    </div>
+    <div class="topbtns">
+      <button class="round-btn" id="home-sound" aria-label="音效"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+      <button class="round-btn" id="home-setting" aria-label="设置"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
+    </div>
+    <div class="brand">
+      <svg class="buoy" width="86" height="62" viewBox="0 0 86 62" aria-hidden="true">
+        <path d="M2 46 Q43 58 84 46" stroke="#58c7e0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+        <ellipse cx="43" cy="46" rx="26" ry="10" fill="#0b3140"/>
+        <rect x="39" y="20" width="8" height="26" rx="4" fill="#eaf6f4"/>
+        <path d="M47 20 L47 8 L64 12 L47 17 Z" fill="#ff7a4d"/>
+        <circle cx="43" cy="20" r="3" fill="#eaf6f4"/>
+        <circle cx="24" cy="30" r="4" fill="none" stroke="#58c7e0" stroke-width="1.5" opacity=".7"/>
+        <circle cx="63" cy="24" r="3" fill="none" stroke="#58c7e0" stroke-width="1.5" opacity=".7"/>
+      </svg>
+      <h1>珊瑚修复站</h1>
+      <div class="en">REEF RESTORATION STATION</div>
+    </div>
+    <div class="goal">
+      <span>礁区复苏 <b class="num">4/12</b> · 新芽湾</span>
+      <span class="track" id="home-track"></span>
+    </div>
+    <div class="cta"><button class="pill-btn" id="btn-continue">继续修复</button></div>
+    <div class="cta2"><button class="pill-btn outline small" id="btn-map">区块地图</button></div>
+    <div class="foot">
+      <button class="text-btn" id="btn-codex">珊瑚图鉴</button>
+      <button class="text-btn" id="btn-about">设置</button>
+    </div>
+  </section>
+  <!--SCREEN:SCR-001-END-->
+
+  <!-- ================= SCR-002 区块选择 ================= -->
+  <!--SCREEN:SCR-002-START-->
+  <section class="screen" id="SCR-002">
+    <div class="scene" aria-hidden="true">
+      <div class="beam" style="left:20%;opacity:.5"></div>
+      <span class="bubble" style="left:22%;animation-duration:11s"></span>
+      <span class="bubble" style="left:74%;animation-duration:14s;animation-delay:-6s;width:8px;height:8px"></span>
+    </div>
+    <div class="nav">
+      <button class="round-btn" id="map-back" aria-label="返回"><svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="title">新芽湾礁区</span>
+      <span class="badge num" id="map-level">Lv.2</span>
+    </div>
+    <div class="chapter">
+      <span class="track" id="map-track"></span>
+      <span class="count num" id="map-count">4/12</span>
+    </div>
+    <div class="grid" id="map-grid"></div>
+    <div class="finale">
+      <svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      修复整片珊瑚礁 · 唤醒潮汐之心
+    </div>
+  </section>
+  <!--SCREEN:SCR-002-END-->
+
+  <!-- ================= SCR-003 玩法 ================= -->
+  <!--SCREEN:SCR-003-START-->
+  <section class="screen" id="SCR-003">
+    <div class="scene" id="play-scene">
+      <div class="beam" style="left:12%"></div><div class="beam b2"></div>
+      <span class="bubble" style="left:8%;animation-duration:8s"></span>
+      <span class="bubble" style="left:18%;animation-duration:11s;animation-delay:-3s;width:7px;height:7px"></span>
+      <span class="bubble" style="left:52%;animation-duration:9s;animation-delay:-6s"></span>
+      <span class="bubble" style="left:70%;animation-duration:12s;animation-delay:-1s;width:12px;height:12px"></span>
+      <span class="bubble" style="left:88%;animation-duration:10s;animation-delay:-7s"></span>
+      <svg class="fish" style="left:12%;top:38%;animation-duration:14s" width="30" height="14" viewBox="0 0 30 14" aria-hidden="true">
+        <path d="M2 7 Q9 1 17 7 Q9 13 2 7 Z M17 7 L24 2 L24 12 Z" fill="currentColor"/>
+      </svg>
+      <svg class="fish" style="left:70%;top:30%;animation-duration:18s;animation-delay:-6s" width="22" height="10" viewBox="0 0 30 14" aria-hidden="true">
+        <path d="M2 7 Q9 1 17 7 Q9 13 2 7 Z M17 7 L24 2 L24 12 Z" fill="currentColor"/>
+      </svg>
+      <svg class="reef-silhouette" viewBox="0 0 390 170" aria-hidden="true">
+        <path d="M0 170 L0 120 Q40 96 78 116 Q104 84 146 108 Q186 70 224 102 Q256 84 284 112 Q330 92 360 120 L390 108 L390 170 Z" fill="#041821" opacity=".92"/>
+      </svg>
+      <!-- 珊瑚目标群（中景，可操作） -->
+      <svg id="coral-group" viewBox="0 0 390 380" style="position:absolute;left:0;top:6%;width:100%;height:76%" aria-hidden="true">
+        <g id="polyp" data-hold="feed">
+          <circle class="polyp-core" cx="150" cy="240" r="26" fill="#c9d6d2"/>
+          <circle cx="150" cy="240" r="26" fill="none" stroke="#eaf6f4" stroke-opacity=".35" stroke-width="2"/>
+          <circle class="feed-ring" cx="150" cy="240" r="32" fill="none" stroke="#3ed8a8" stroke-width="3"
+            stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 150 240)"/>
+        </g>
+        <g stroke="#cfd8d6" stroke-width="7" stroke-linecap="round" fill="none">
+          <path d="M215 300 Q208 244 224 216"/><path d="M215 300 Q232 262 246 252"/>
+          <path d="M215 300 Q198 268 188 262"/>
+        </g>
+        <g stroke="#cfd8d6" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9">
+          <path d="M282 306 Q276 268 290 246"/><path d="M282 306 Q264 280 256 274"/>
+        </g>
+        <g class="algae" data-algae="1" tabindex="0" role="button" aria-label="海藻 1">
+          <path d="M118 262 q-8 -18 2 -34 q10 14 4 34 Z" fill="#3f6b4f"/>
+          <path d="M130 266 q10 -14 6 -30 q-12 8 -10 30 Z" fill="#4c7d5c"/>
+        </g>
+        <g class="algae" data-algae="2" tabindex="0" role="button" aria-label="海藻 2">
+          <path d="M250 236 q-9 -16 0 -30 q10 12 5 30 Z" fill="#3f6b4f"/>
+        </g>
+        <g class="algae" data-algae="3" tabindex="0" role="button" aria-label="海藻 3">
+          <path d="M312 272 q-8 -16 2 -28 q9 12 3 28 Z" fill="#4c7d5c"/>
+          <path d="M322 274 q9 -12 5 -26 q-11 7 -9 26 Z" fill="#3f6b4f"/>
+        </g>
+        <!-- 移植礁位 ×2 -->
+        <g class="socket" data-socket="1">
+          <circle class="socket-ring" cx="120" cy="316" r="20" fill="none" stroke="#58c7e0" stroke-width="2.5" stroke-dasharray="6 7"/>
+          <text x="120" y="352" text-anchor="middle" font-size="12" fill="#9fb8b5">礁位 A</text>
+        </g>
+        <g class="socket" data-socket="2">
+          <circle class="socket-ring" cx="264" cy="330" r="20" fill="none" stroke="#58c7e0" stroke-width="2.5" stroke-dasharray="6 7"/>
+          <text x="264" y="366" text-anchor="middle" font-size="12" fill="#9fb8b5">礁位 B</text>
+        </g>
+        <g id="planted-group"></g>
+      </svg>
+      <!-- 苗床（拖拽源） -->
+      <div id="sprout-chip" role="button" aria-label="珊瑚苗" tabindex="0">
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <ellipse cx="22" cy="36" rx="16" ry="6" fill="#0b3140"/>
+          <g stroke="#3ed8a8" stroke-width="4" stroke-linecap="round" fill="none">
+            <path d="M22 34 Q18 22 22 14"/><path d="M22 34 Q28 24 32 20"/>
+          </g>
+        </svg>
+        <div style="font-size:12px;color:#9fb8b5;text-align:center;margin-top:-4px">珊瑚苗</div>
+      </div>
+      <div class="vignette" id="vignette"></div>
+    </div>
+    <!-- L1 世界锚定：目标标签 + 健康环 -->
+    <div class="world-tag" style="left:41%;top:14.5%;width:18%">
+      <svg class="ring ring-svg" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <circle class="bg" cx="20" cy="20" r="16" fill="none" stroke-width="4"/>
+        <circle class="fg" id="health-ring" cx="20" cy="20" r="16" fill="none" stroke-width="4"
+          stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="60.3"/>
+      </svg>
+      <div class="label">鹿角珊瑚 · 3 号</div>
+      <div class="sub num" id="health-text">健康度 62%</div>
+    </div>
+    <!-- L2 顶部状态带 -->
+    <div class="topbar">
+      <button class="round-btn" id="btn-pause" aria-label="暂停"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+      <div class="depth">深度<b class="num">-6.2m</b></div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="meter" id="meter-oxygen">
+          <svg class="icon" style="width:16px;height:16px;color:var(--oxygen)" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><path d="M9 19h6"/></svg>
+          <span class="bar" id="oxygen-bar"></span>
+          <span class="val num" id="oxygen-val">62%</span>
+        </div>
+        <div class="meter dur">
+          <svg class="icon" style="width:16px;height:16px;color:var(--durability)" viewBox="0 0 24 24"><path d="M14 6l4 4L8 20H4v-4L14 6z"/><path d="M12 8l4 4"/></svg>
+          <span class="bar" id="dur-bar"></span>
+          <span class="val num" id="dur-val">80</span>
+        </div>
+      </div>
+    </div>
+    <!-- L2 目标提示条 -->
+    <div class="mission">
+      <span id="mission-text">任务：清理海藻 0/3</span>
+      <span class="pts" id="mission-pts"><i></i><i></i><i></i></span>
+    </div>
+    <!-- L2 底部工具带 -->
+    <div class="toolbar">
+      <button class="tool active" data-tool="clean" id="tool-clean">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 20L14 10"/><path d="M13 5l6 6-3 3-6-6 3-3z"/><path d="M4 20h4"/></svg>
+        清理<span class="dur num" id="dur-clean">80</span>
+      </button>
+      <button class="tool" data-tool="plant" id="tool-plant">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20v-7"/><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 13c0-4-3-7-7-7 0 4 3 7 7 7z"/></svg>
+        移植
+      </button>
+      <button class="tool" data-tool="feed" id="tool-feed">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>
+        喂育
+      </button>
+      <button class="supply" id="btn-supply">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 19V7"/><path d="M6 13l6-6 6 6"/><path d="M5 21h14"/></svg>
+        上浮补给
+      </button>
+    </div>
+  </section>
+  <!--SCREEN:SCR-003-END-->
+
+  <!-- ================= SCR-004 教学 overlay ================= -->
+  <!--SCREEN:SCR-004-START-->
+  <section class="overlay" id="SCR-004">
+    <div class="veil" id="tut-veil"></div>
+    <div class="dialog panel" id="tut-dialog">
+      <div class="body">
+        <div class="eyebrow" id="tut-eyebrow">新手引导 · STEP 1/3</div>
+        <h2 id="tut-title">点按清理海藻</h2>
+        <figure id="tut-figure"></figure>
+        <div class="cta-wrap"><button class="pill-btn small" id="tut-start">开始清理</button></div>
+        <button class="text-btn skip" id="tut-skip">跳过教学</button>
+      </div>
+    </div>
+    <div class="bubble-tip" id="tut-bubble"></div>
+  </section>
+  <!--SCREEN:SCR-004-END-->
+
+  <!-- ================= 暂停 overlay ================= -->
+  <!--SCREEN:PAUSE-START-->
+  <section class="overlay" id="PAUSE">
+    <div class="veil"></div>
+    <div class="center-dialog panel">
+      <div class="body">
+        <h2>潜航暂停</h2>
+        <p>氧气与耐久已冻结 · 进度已保留</p>
+        <button class="pill-btn small menu-btn" id="pause-resume">继续潜航</button>
+        <button class="pill-btn outline small menu-btn" id="pause-retry">重试本段</button>
+        <button class="text-btn menu-btn" id="pause-exit">返回礁区地图</button>
+      </div>
+    </div>
+  </section>
+  <!--SCREEN:PAUSE-END-->
+
+  <!-- ================= 上浮确认 overlay ================= -->
+  <!--SCREEN:SURFACE-START-->
+  <section class="overlay" id="SURFACE">
+    <div class="veil"></div>
+    <div class="center-dialog panel">
+      <div class="body">
+        <h2>氧气即将耗尽</h2>
+        <p>上浮补给不损失本次修复进度，补给后可立即下潜继续。</p>
+        <button class="pill-btn small menu-btn" id="surface-ok">上浮补给（保留进度）</button>
+        <button class="pill-btn outline small menu-btn" id="surface-stay">坚持一下</button>
+      </div>
+    </div>
+  </section>
+  <!--SCREEN:SURFACE-END-->
+
+  <!-- ================= SCR-005 结算 overlay ================= -->
+  <!--SCREEN:SCR-005-START-->
+  <section class="overlay" id="SCR-005">
+    <div class="veil" id="result-veil"></div>
+    <div class="scene" aria-hidden="true" style="opacity:.35">
+      <div class="beam" style="left:12%"></div><div class="beam b2"></div>
+    </div>
+    <div class="ceremony">
+      <div class="badge">
+        <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+          <circle cx="27" cy="27" r="24" fill="none" stroke="#3ed8a8" stroke-width="3" opacity=".4"/>
+          <path d="M17 28l7 7 13-14" fill="none" stroke="#3ed8a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="t">区块复苏</div>
+        <div class="s">鹿角台地 · 健康度 100%</div>
+      </div>
+      <!-- 白化到回彩的珊瑚 -->
+      <svg id="result-coral" width="170" height="130" viewBox="0 0 170 130" style="margin-top:14px;filter:saturate(0) brightness(1.1)" aria-hidden="true">
+        <g stroke="#ff9a6b" stroke-width="9" stroke-linecap="round" fill="none">
+          <path d="M60 118 Q50 74 70 46"/><path d="M60 118 Q82 82 100 72"/>
+        </g>
+        <g stroke="#ff7a4d" stroke-width="6" stroke-linecap="round" fill="none">
+          <path d="M116 120 Q108 88 124 64"/><path d="M116 120 Q98 96 90 90"/>
+        </g>
+        <g stroke="#3ed8a8" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9">
+          <path d="M88 122 Q86 100 96 88"/>
+        </g>
+        <circle cx="70" cy="42" r="5" fill="#ffd166" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="2.4s" repeatCount="indefinite"/></circle>
+        <circle cx="124" cy="60" r="4" fill="#58c7e0" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.6s" repeatCount="indefinite"/></circle>
+      </svg>
+      <div class="burst" id="result-burst"></div>
+      <div class="gain">新芽湾复苏进度 <b class="num">5/12</b> · 距「潮汐之心」更近一步</div>
+    </div>
+    <div class="panel-wrap panel stats">
+      <div class="row"><span>清理海藻</span><span class="v num" id="st-clean">3 次</span></div>
+      <div class="row"><span>移植珊瑚苗</span><span class="v num" id="st-plant">2 株</span></div>
+      <div class="row"><span>喂育</span><span class="v num" id="st-feed">1 次</span></div>
+      <hr>
+      <div class="row"><span>任务用时</span><span class="v num" id="st-time">2:41</span></div>
+      <div class="row"><span>剩余氧气</span><span class="v num" id="st-oxygen">38%</span></div>
+    </div>
+    <div class="reward">获得 <b class="num">修复点 +120</b> · <b class="num">新苗种 +1</b></div>
+    <div class="btns">
+      <button class="pill-btn small" id="btn-next">下一区块 · 潮汐洞窟</button>
+      <button class="text-btn" id="btn-result-map">返回礁区地图</button>
+    </div>
+  </section>
+  <!--SCREEN:SCR-005-END-->
+
+  <div class="toast" id="toast"></div>
+</div>
+<div id="hint">核心玩法 · 珊瑚修复站 · 独立界面 · 390x844 · 与 prototype 同源</div>
+
+<script>
+location.hash = "SCR-003";
+</script>
+<script>
+"use strict";
+/* ================================================================
+ * 珊瑚修复站 · L3 可交互原型（状态模拟，非完整游戏）
+ * 架构：Game State（模拟）→ 只读快照 → UI Projection；输入经 cmd* 命令唯一入口
+ * ================================================================ */
+
+/* ---------- Game State（模拟数据源） ---------- */
+const BLOCKS = [
+  { name:"初芽坪",   state:"completed" },
+  { name:"回声谷",   state:"completed" },
+  { name:"苔帽礁",   state:"completed" },
+  { name:"珊瑚塔影", state:"completed" },
+  { name:"鹿角台地", state:"inProgress", health:62, needLevel:2 },
+  { name:"潮汐洞窟", state:"unlocked" },
+  { name:"深辉沟壑", state:"locked", needLevel:3 },
+  { name:"月沙盆地", state:"locked", needLevel:4 },
+  { name:"寒流裂隙", state:"locked", needLevel:5 },
+  { name:"鲸落花园", state:"locked", needLevel:6 },
+  { name:"深渊灯塔", state:"locked", needLevel:7 },
+  { name:"潮汐之心", state:"locked", needLevel:8, finale:true },
+];
+const G = {
+  screen:"SCR-001",
+  level:2, completed:4,
+  tool:"clean",
+  oxygen:62, durability:80,
+  health:62, taskTotal:3, taskDone:0,
+  algaeLeft:3, socketsFilled:0, feedAmount:0,
+  stats:{ clean:0, plant:0, feed:0 },
+  missionStart:0, missionActive:false,
+  paused:false, tutStep:0, tutorialDone:false, skipped:false,
+  step1Cleaned:false, step2Planted:false, step3Fed:false,
+  finished:false,
+};
+
+/* ---------- 只读快照与 UI 投影 ---------- */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const snapshot = () => ({ ...G });
+
+function renderHUD(){
+  const s = snapshot();
+  // 氧气分段条（6 段）
+  const segs = 6, lit = Math.round(s.oxygen / 100 * segs);
+  $("#oxygen-bar").innerHTML = Array.from({length:segs}, (_,i) =>
+    `<i class="${i < lit ? "" : "off"}"></i>`).join("");
+  $("#oxygen-val").textContent = s.oxygen + "%";
+  $("#meter-oxygen").classList.toggle("warn", s.oxygen < 25);
+  $("#vignette").classList.toggle("on", s.oxygen < 25 && s.oxygen > 0);
+  // 耐久连续条
+  $("#dur-bar").innerHTML = `<i style="width:${Math.max(4, s.durability)}%"></i>`;
+  $("#dur-val").textContent = s.durability;
+  $("#dur-clean").textContent = s.durability;
+  $("#tool-clean").classList.toggle("depleted", s.durability <= 0);
+  // 健康环
+  const c = 100.5;
+  $("#health-ring").style.strokeDashoffset = (c * (1 - s.health / 100)).toFixed(1);
+  $("#health-text").textContent = "健康度 " + s.health + "%";
+  // 任务点
+  $("#mission-text").textContent = `任务：清理海藻 ${s.taskDone}/${s.taskTotal}`;
+  [...$("#mission-pts").children].forEach((el, i) => el.classList.toggle("on", i < s.taskDone));
+}
+
+function showScreen(id){
+  G.screen = id;
+  $$(".screen,.overlay").forEach(el => el.classList.remove("active"));
+  const el = document.getElementById(id);
+  if (el) el.classList.add("active");
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function toast(text){
+  const el = $("#toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+/* ---------- 轨道组件 ---------- */
+function renderTrack(host, total, done, cur){
+  host.innerHTML = "";
+  for (let i = 0; i < total; i++){
+    const d = document.createElement("i");
+    d.className = "dot" + (i < done ? " done" : i === cur ? " cur" : "");
+    host.appendChild(d);
+  }
+}
+
+/* ---------- SCR-002 区块卡 ---------- */
+const THUMB_DONE = '<svg width="52" height="52" viewBox="0 0 52 52"><g stroke="#2a6b5c" stroke-width="4" stroke-linecap="round" fill="none"><path d="M20 42 Q17 26 24 16"/><path d="M20 42 Q28 28 34 24"/></g></svg>';
+const THUMB_ALIVE = '<svg width="52" height="52" viewBox="0 0 52 52"><g stroke="#3ed8a8" stroke-width="4" stroke-linecap="round" fill="none"><path d="M20 42 Q17 26 24 16"/><path d="M20 42 Q28 28 34 24"/></g></svg>';
+const THUMB_BLEACH = '<svg width="52" height="52" viewBox="0 0 52 52"><g stroke="#5c7a76" stroke-width="4" stroke-linecap="round" fill="none"><path d="M20 42 Q17 26 24 16"/><path d="M20 42 Q28 28 34 24"/></g></svg>';
+
+function miniRing(pct){
+  const c = 2 * Math.PI * 14;
+  return `<svg class="ring-svg mini-ring" viewBox="0 0 36 36">
+    <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(159, 184, 181, 0.18)" stroke-width="4"/>
+    <circle cx="18" cy="18" r="14" fill="none" stroke="#3ed8a8" stroke-width="4" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg>`;
+}
+
+function renderMap(){
+  const grid = $("#map-grid");
+  grid.innerHTML = "";
+  BLOCKS.forEach((b, i) => {
+    const card = document.createElement("button");
+    card.className = "rcard " + (b.state === "locked" ? "locked" : b.state === "completed" ? "done" : "");
+    card.setAttribute("aria-label", b.name);
+    let thumb = THUMB_BLEACH, sub = "", state = "", ring = "";
+    if (b.finale){ thumb = THUMB_BLEACH; sub = "长线目标"; state = '<span class="lockline">全部复苏后唤醒</span>'; }
+    else if (b.state === "completed"){ thumb = THUMB_DONE; sub = "复苏完成"; state = '<span class="ok">已完成</span>'; }
+    else if (b.state === "inProgress"){ thumb = THUMB_ALIVE; sub = "受损 · 修复中"; ring = miniRing(b.health); state = `<span class="ok">修复中 <b class="num">${b.health}%</b></span>`; }
+    else if (b.state === "unlocked"){ thumb = THUMB_BLEACH; sub = "白化待修复"; state = '<span class="ok">可修复</span>'; }
+    else { thumb = THUMB_BLEACH; sub = "未解锁"; state = `<span class="lockline">Lv.${b.needLevel} 解锁 · 当前 Lv.${G.level}</span>`; }
+    card.innerHTML = `<span class="thumb">${thumb}</span>
+      <span class="info">
+        <span><span class="name">${b.name}</span><br><span class="sub">${sub}</span></span>
+        <span class="state">${state}</span>
+      </span>${ring}`;
+    card.addEventListener("click", () => cmdOpenBlock(i));
+    grid.appendChild(card);
+  });
+  renderTrack($("#map-track"), BLOCKS.length, G.completed, G.completed < BLOCKS.length ? G.completed : -1);
+  $("#map-count").textContent = G.completed + "/12";
+  $("#map-level").textContent = "Lv." + G.level;
+}
+
+function cmdOpenBlock(i){
+  const b = BLOCKS[i];
+  if (b.finale){ toast("唤醒潮汐之心需要整片礁区复苏"); return; }
+  if (b.state === "locked"){
+    cardShake(i);
+    toast(`完成更多区块提升修复等级至 Lv.${b.needLevel}`);
+    return;
+  }
+  if (b.state === "completed"){ toast(b.name + " 已复苏完成"); return; }
+  cmdStartMission();
+}
+function cardShake(i){
+  const card = $("#map-grid").children[i];
+  if (!card) return;
+  card.classList.remove("shake");
+  void card.offsetWidth;
+  card.classList.add("shake");
+}
+
+/* ---------- 命令层（唯一状态修改入口） ---------- */
+function cmdStartMission(){
+  Object.assign(G, {
+    health:62, taskDone:0, algaeLeft:3, socketsFilled:0, feedAmount:0,
+    oxygen:62, durability:80, tool:"clean",
+    stats:{ clean:0, plant:0, feed:0 },
+    missionStart:Date.now(), missionActive:true, paused:false, finished:false,
+    step1Cleaned:false, step2Planted:false, step3Fed:false,
+  });
+  resetScene();
+  showScreen("SCR-003");
+  renderHUD();
+  if (!G.tutorialDone && !G.skipped) startTutorial(1);
+}
+
+function resetScene(){
+  $$("#coral-group .algae").forEach(a => { a.classList.remove("dead"); a.style.display = ""; });
+  $$("#coral-group .socket").forEach(s => s.classList.remove("filled"));
+  $("#planted-group").innerHTML = "";
+  const chip = $("#sprout-chip");
+  chip.classList.remove("drag");
+  chip.style.left = "78%"; chip.style.top = "72%";
+  const feed = document.querySelector("#polyp .feed-ring");
+  feed.style.strokeDashoffset = 201;
+  $("#tut-bubble").classList.remove("show");
+  $$(".target-highlight").forEach(el => el.classList.remove("target-highlight"));
+}
+
+function cmdSetTool(tool){
+  if (G.paused) return;
+  G.tool = tool;
+  $$(".tool").forEach(t => t.classList.toggle("active", t.dataset.tool === tool));
+  highlightForTool();
+}
+
+function highlightForTool(){
+  $$(".target-highlight").forEach(el => el.classList.remove("target-highlight"));
+  if (G.screen !== "SCR-003" || G.paused) return;
+  if (G.tutStep > 0 && !G.tutorialDone){
+    if (G.tutStep === 1) $$("#coral-group .algae:not(.dead)")[0]?.classList.add("target-highlight");
+    if (G.tutStep === 2) $("#sprout-chip").classList.add("target-highlight");
+    if (G.tutStep === 3) $("#polyp").classList.add("target-highlight");
+    return;
+  }
+  if (G.tool === "plant" && G.socketsFilled < 2) $("#sprout-chip").classList.add("target-highlight");
+  if (G.tool === "feed") $("#polyp").classList.add("target-highlight");
+}
+
+/* 清理 */
+function cmdClean(el){
+  if (G.paused || G.tool !== "clean" || el.classList.contains("dead")) return;
+  if (G.durability <= 0){ toast("工具耐久耗尽 · 上浮补给或切换工具"); return; }
+  el.classList.add("dead");
+  setTimeout(() => { el.style.display = "none"; }, 220);
+  G.durability = Math.max(0, G.durability - 4);
+  G.oxygen = Math.max(0, G.oxygen - 3);
+  G.stats.clean++;
+  if (G.algaeLeft > 0){
+    G.algaeLeft--;
+    if (G.taskDone < G.taskTotal){
+      G.taskDone++;
+      G.health = Math.min(100, G.health + 6);
+    }
+  } else {
+    G.health = Math.min(100, G.health + 2); /* 已清理区误点：轻量纠正反馈 */
+    toast("这里已经清理过了");
+  }
+  if (G.tutStep === 1 && !G.step1Cleaned){ G.step1Cleaned = true; tutorialAdvance(); }
+  afterAction();
+}
+
+/* 移植 */
+function cmdPlant(socketEl){
+  if (G.paused || socketEl.classList.contains("filled")) return;
+  socketEl.classList.add("filled");
+  const box = socketEl.querySelector(".socket-ring");
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.innerHTML = `<g stroke="#3ed8a8" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M${box.getAttribute("cx")} ${box.getAttribute("cy")} Q${box.getAttribute("cx") - 5} ${box.getAttribute("cy") - 16} ${box.getAttribute("cx")} ${box.getAttribute("cy") - 24}"/>
+    <path d="M${box.getAttribute("cx")} ${box.getAttribute("cy")} Q${box.getAttribute("cx") + 8} ${box.getAttribute("cy") - 12} ${box.getAttribute("cx") + 13} ${box.getAttribute("cy") - 17}"/></g>`;
+  $("#planted-group").appendChild(g);
+  G.socketsFilled++;
+  G.oxygen = Math.max(0, G.oxygen - 3);
+  G.stats.plant++;
+  G.health = Math.min(100, G.health + 5);
+  if (G.tutStep === 2 && !G.step2Planted){ G.step2Planted = true; tutorialAdvance(); }
+  afterAction();
+}
+
+/* 喂育（长按） */
+let feedTimer = null, feedHeld = false, feedProgressed = false;
+function feedStart(ev){
+  if (G.paused || G.tool !== "feed") return;
+  ev.preventDefault();
+  clearInterval(feedTimer);
+  feedHeld = true; feedProgressed = false;
+  feedTimer = setInterval(() => {
+    if (G.health >= 100 || G.oxygen <= 0){ feedStop(); return; }
+    G.feedAmount += 2;
+    feedProgressed = true;
+    G.oxygen = Math.max(0, G.oxygen - 1);
+    G.health = Math.min(100, G.health + 1);
+    const ring = document.querySelector("#polyp .feed-ring");
+    ring.style.strokeDashoffset = Math.max(0, 201 - 201 * Math.min(1, G.feedAmount / 100));
+    renderHUD();
+    if (G.tutStep === 3 && G.feedAmount >= 6 && !G.step3Fed){ G.step3Fed = true; tutorialAdvance(); }
+    if (G.health >= 100) cmdFinishMission();
+  }, 120);
+}
+function feedStop(){
+  if (feedHeld){
+    feedHeld = false;
+    if (feedProgressed) G.stats.feed++; /* 一次有效喂育计一次 */
+  }
+  clearInterval(feedTimer);
+}
+
+/* 每次操作后统一投影 + 结算检查 */
+function afterAction(){
+  renderHUD();
+  if (G.oxygen <= 0 && !G.finished){ openOverlay("SURFACE"); return; }
+  if (G.health >= 100 && !G.finished) cmdFinishMission();
+}
+
+function cmdSurface(){
+  G.oxygen = 100;
+  closeOverlay("SURFACE");
+  toast("氧气已补给 · 继续潜航");
+  renderHUD();
+}
+
+function cmdPause(){ if (G.finished) return; G.paused = true; openOverlay("PAUSE"); }
+function cmdResume(){ G.paused = false; closeOverlay("PAUSE"); }
+function cmdRetry(){ closeOverlay("PAUSE"); G.paused = false; cmdStartMission(); }
+function cmdExitToMap(){ G.paused = false; closeOverlay("PAUSE"); closeOverlay("SCR-005"); showScreen("SCR-002"); renderMap(); }
+
+function cmdFinishMission(){
+  if (G.finished) return;
+  G.finished = true;
+  G.health = 100;
+  feedStop();
+  const sec = Math.max(20, Math.round((Date.now() - G.missionStart) / 1000));
+  const mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, "0");
+  $("#st-clean").textContent = G.stats.clean + " 次";
+  $("#st-plant").textContent = G.stats.plant + " 株";
+  $("#st-feed").textContent = G.stats.feed + " 次";
+  $("#st-time").textContent = mm + ":" + ss;
+  $("#st-oxygen").textContent = G.oxygen + "%";
+  $$("#result-burst i").forEach(b => b.remove());
+  for (let i = 0; i < 8; i++){
+    const b = document.createElement("i");
+    const ang = Math.PI * 2 * i / 8;
+    b.style.setProperty("--dx", Math.cos(ang) * 70 + "px");
+    b.style.setProperty("--dy", Math.sin(ang) * 70 + "px");
+    $("#result-burst").appendChild(b);
+  }
+  $("#result-coral").classList.remove("bloom");
+  void $("#result-coral").offsetWidth;
+  $("#result-coral").classList.add("bloom");
+  const s5 = $("#SCR-005");
+  s5.classList.remove("play"); void s5.offsetWidth; s5.classList.add("play");
+  showScreen("SCR-005");
+}
+
+function cmdNextBlock(){
+  const b = BLOCKS[4];
+  b.state = "completed";
+  G.completed = 5;
+  BLOCKS[5].state = "unlocked";
+  G.tutorialDone = true;
+  closeOverlay("SCR-005");
+  toast("修复等级提升 · 潮汐洞窟已就绪");
+  cmdStartMission();
+}
+
+/* ---------- overlay 辅助 ---------- */
+function openOverlay(id){ document.getElementById(id).classList.add("active"); }
+function closeOverlay(id){ document.getElementById(id).classList.remove("active"); }
+
+/* ---------- 教学（SCR-004） ---------- */
+const TUT = {
+  1:{ eyebrow:"新手引导 · STEP 1/3", title:"点按清理海藻", cta:"开始清理",
+      figure:'<svg width="120" height="88" viewBox="0 0 120 88"><g stroke="#5c7a76" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 70 Q33 44 44 28"/></g><g stroke="#4c7d5c" stroke-width="5" stroke-linecap="round" fill="none"><path d="M74 70 Q69 44 80 28"/></g><circle cx="80" cy="46" r="16" fill="none" stroke="#ff7a4d" stroke-width="2.5" stroke-dasharray="5 6"/><path d="M80 34 l4 8 8 1 -6 6 2 8 -8 -4 -8 4 2 -8 -6 -6 8 -1 z" fill="#ff7a4d" opacity=".9"/><text x="60" y="84" text-anchor="middle" font-size="10" fill="#9fb8b5">点按海藻即可清除</text></svg>',
+      bubble:"点按 <em>海藻</em> 清除它", target:"algae" },
+  2:{ eyebrow:"新手引导 · STEP 2/3", title:"拖动移植珊瑚苗", cta:"去移植",
+      figure:'<svg width="120" height="88" viewBox="0 0 120 88"><g stroke="#3ed8a8" stroke-width="5" stroke-linecap="round" fill="none"><path d="M30 56 Q26 40 30 30"/></g><circle cx="86" cy="56" r="14" fill="none" stroke="#58c7e0" stroke-width="2.5" stroke-dasharray="5 6"/><path d="M44 42 Q58 42 74 52" stroke="#eaf6f4" stroke-width="2" fill="none" stroke-dasharray="3 5"/><path d="M62 40 l8 -4 -2 8 z" fill="#eaf6f4"/><text x="60" y="84" text-anchor="middle" font-size="10" fill="#9fb8b5">按住苗拖到虚线礁位</text></svg>',
+      bubble:"拖动 <em>珊瑚苗</em> 到礁位", target:"sprout" },
+  3:{ eyebrow:"新手引导 · STEP 3/3", title:"长按喂育珊瑚", cta:"去喂育",
+      figure:'<svg width="120" height="88" viewBox="0 0 120 88"><circle cx="60" cy="44" r="18" fill="#c9d6d2"/><path d="M60 20 a24 24 0 0 1 20 12" fill="none" stroke="#3ed8a8" stroke-width="4" stroke-linecap="round"/><path d="M60 12 v-6 M30 44 h-6 M60 76 v6 M90 44 h6" stroke="#9fb8b5" stroke-width="2"/><text x="60" y="84" text-anchor="middle" font-size="10" fill="#9fb8b5">长按充能，松手保留进度</text></svg>',
+      bubble:"长按 <em>珊瑚</em> 持续喂育", target:"polyp" },
+};
+
+function startTutorial(step){
+  G.tutStep = step;
+  const t = TUT[step];
+  $("#tut-eyebrow").textContent = t.eyebrow;
+  $("#tut-title").textContent = t.title;
+  $("#tut-figure").innerHTML = t.figure;
+  $("#tut-start").textContent = t.cta;
+  openOverlay("SCR-004");
+}
+function tutorialAdvance(){
+  const next = G.tutStep + 1;
+  $("#tut-bubble").classList.remove("show");
+  highlightForTool();
+  if (next <= 3){ startTutorial(next); }
+  else {
+    G.tutStep = 0; G.tutorialDone = true;
+    $("#tut-eyebrow").textContent = "新手引导 · 完成";
+    $("#tut-title").textContent = "修复站交给你了";
+    $("#tut-figure").innerHTML = '<svg width="120" height="88" viewBox="0 0 120 88"><g stroke="#3ed8a8" stroke-width="5" stroke-linecap="round" fill="none"><path d="M46 70 Q42 48 54 34"/><path d="M46 70 Q62 52 74 46"/></g><path d="M48 30 l6 6 12 -13" fill="none" stroke="#3ed8a8" stroke-width="4" stroke-linecap="round"/><text x="60" y="84" text-anchor="middle" font-size="10" fill="#9fb8b5">继续恢复这片礁区</text></svg>';
+    $("#tut-start").textContent = "开始修复";
+    openOverlay("SCR-004");
+    setTimeout(() => { if (G.tutStep === 0 && G.tutorialDone) closeOverlay("SCR-004"); }, 1400);
+  }
+}
+$("#tut-start").addEventListener("click", () => {
+  if (G.tutorialDone && G.tutStep === 0){ closeOverlay("SCR-004"); return; }
+  closeOverlay("SCR-004");
+  const t = TUT[G.tutStep];
+  const b = $("#tut-bubble");
+  const pos = { 1:[34,32], 2:[52,66], 3:[36,26] }[G.tutStep];
+  b.style.left = pos[0] + "%"; b.style.top = pos[1] + "%";
+  b.innerHTML = t.bubble;
+  b.classList.add("show");
+  highlightForTool();
+});
+$("#tut-skip").addEventListener("click", () => {
+  G.skipped = true; G.tutorialDone = true; G.tutStep = 0;
+  closeOverlay("SCR-004");
+  toast("已跳过教学 · 随时可在设置中重看");
+});
+
+/* ---------- 场景交互绑定 ---------- */
+$$("#coral-group .algae").forEach(a => {
+  a.addEventListener("click", () => cmdClean(a));
+  a.addEventListener("keydown", e => { if (e.key === "Enter") cmdClean(a); });
+});
+$$(".socket").forEach(s => {
+  s.addEventListener("click", () => {
+    if (G.tool !== "plant"){ toast("切换到「移植」工具后再放置珊瑚苗"); return; }
+    cmdPlant(s);
+  });
+});
+const polyp = $("#polyp");
+polyp.addEventListener("pointerdown", feedStart);
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => polyp.addEventListener(ev, feedStop));
+
+/* 苗床拖拽 */
+(function(){
+  const chip = $("#sprout-chip");
+  let dragging = false;
+  chip.addEventListener("pointerdown", (e) => {
+    if (G.tool !== "plant"){ toast("切换到「移植」工具后拖动珊瑚苗"); return; }
+    dragging = true;
+    chip.classList.add("drag");
+    chip.setPointerCapture(e.pointerId);
+  });
+  chip.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const stage = $("#stage").getBoundingClientRect();
+    chip.style.left = (e.clientX - stage.left - 22) + "px";
+    chip.style.top = (e.clientY - stage.top - 22) + "px";
+  });
+  chip.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    chip.classList.remove("drag");
+    const stage = $("#stage").getBoundingClientRect();
+    const cx = e.clientX - stage.left, cy = e.clientY - stage.top;
+    let best = null, bestD = 60;
+    $$("#coral-group .socket:not(.filled)").forEach(s => {
+      const ring = s.querySelector(".socket-ring");
+      const r = ring.getBoundingClientRect();
+      const d = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
+      if (d < bestD){ bestD = d; best = s; }
+    });
+    if (best){
+      chip.style.left = "78%"; chip.style.top = "72%";
+      cmdPlant(best);
+    } else {
+      chip.style.left = "78%"; chip.style.top = "72%";
+      toast("拖到虚线礁位上松手");
+    }
+  });
+})();
+
+/* ---------- UI 事件绑定 ---------- */
+$$(".tool").forEach(t => t.addEventListener("click", () => cmdSetTool(t.dataset.tool)));
+$("#btn-continue").addEventListener("click", cmdStartMission);
+$("#btn-map").addEventListener("click", () => { showScreen("SCR-002"); renderMap(); });
+$("#map-back").addEventListener("click", () => showScreen("SCR-001"));
+$("#btn-pause").addEventListener("click", cmdPause);
+$("#pause-resume").addEventListener("click", cmdResume);
+$("#pause-retry").addEventListener("click", cmdRetry);
+$("#pause-exit").addEventListener("click", cmdExitToMap);
+$("#btn-supply").addEventListener("click", () => { G.oxygen = Math.min(100, G.oxygen + 30); toast("氧气 +30（快捷补给）"); renderHUD(); });
+$("#surface-ok").addEventListener("click", cmdSurface);
+$("#surface-stay").addEventListener("click", () => { closeOverlay("SURFACE"); toast("注意氧气余量"); });
+$("#btn-next").addEventListener("click", cmdNextBlock);
+$("#btn-result-map").addEventListener("click", cmdExitToMap);
+$("#home-sound").addEventListener("click", () => toast("音效开关（原型占位）"));
+$("#home-setting").addEventListener("click", () => toast("设置页未实现（原型占位）"));
+$("#btn-codex").addEventListener("click", () => toast("珊瑚图鉴未实现（原型占位）"));
+$("#btn-about").addEventListener("click", () => toast("设置页未实现（原型占位）"));
+
+/* ---------- 启动与路由 ---------- */
+function renderHomeTrack(){ renderTrack($("#home-track"), 12, G.completed, G.completed < 12 ? G.completed : -1); }
+function boot(){
+  const hash = location.hash.replace("#", "");
+  const parts = hash ? hash.split("+") : [];
+  if (parts.includes("l1")) document.body.classList.add("l1");
+  renderHomeTrack();
+  const target = parts.find(p => /^SCR-/.test(p)) || "SCR-001";
+  if (target === "SCR-004"){
+    cmdStartMission();
+    startTutorial(1);
+  } else if (target === "SCR-005"){
+    G.missionStart = Date.now() - 161000;
+    Object.assign(G.stats, { clean:3, plant:2, feed:1 });
+    G.oxygen = 38;
+    cmdFinishMission();
+  } else {
+    showScreen(target);
+    if (target === "SCR-002") renderMap();
+  }
+  window.__ui = { G, showScreen, renderMap, renderHUD, startTutorial, cmdStartMission, cmdFinishMission, cmdPause, cmdResume, openOverlay };
+}
+boot();
+</script>
+</body>
+</html>

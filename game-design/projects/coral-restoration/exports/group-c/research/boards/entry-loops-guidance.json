@@ -1,0 +1,80 @@
+{
+  "boardId": "coral-restoration/BOARD-001",
+  "projectId": "coral-restoration",
+  "topic": "珊瑚修复站五界面研究收藏：入口聚合 / 选关网格与锁定卡 / HUD 分层 / 教学序列 / 进度与解锁",
+  "createdAt": "2026-02-14",
+  "accessMethod": "mcp",
+  "selection": {
+    "strategy": "flow-first",
+    "targetGameTypes": ["casual"],
+    "note": "按 GAME_BRIEF 五界面问题清单定向采集：先 list_flows 找 level_selection/game_entry/core_gameplay_loop，再逐屏 get_screen + get_screen_asset 实读"
+  },
+  "references": [
+    {
+      "ref": "antpixelpuzzle/SCR-001",
+      "role": "primary",
+      "reason": "Home 与选关一体的入口聚合骨架：全宽主入口条 + 2 列关卡网格 + 唯一解锁卡 + LOCKED 网格，直接映射界面 1 与界面 2"
+    },
+    {
+      "ref": "antpixelpuzzle/SCR-001/ELM-005",
+      "role": "counter-example",
+      "reason": "LOCKED 卡 disabled 压暗且无解锁条件提示（PAT-008 反例）：本作锁定区块卡必须附解锁路径与进度"
+    },
+    {
+      "ref": "antpixelpuzzle/SCR-002",
+      "role": "primary",
+      "reason": "世界画布居中 + 顶部工具条 + 底部 HUD 盒子的玩法分层骨架，映射界面 3 的场景与 HUD 关系"
+    },
+    {
+      "ref": "antpixelpuzzle/SCR-002/STATE-002-01",
+      "role": "supporting",
+      "reason": "像素 diff 证实状态变化局部收敛在洞口区（0.2%）：状态反馈的空间局部性原则"
+    },
+    {
+      "ref": "antpixelpuzzle/SCR-004",
+      "role": "primary",
+      "reason": "5 步教学弹窗序列（每步 eyebrow+标题+图示+唯一确认钮），映射界面 4 的渐进式引导结构"
+    },
+    {
+      "ref": "antpixelpuzzle/SCR-004/STATE-004-01",
+      "role": "supporting",
+      "reason": "教学首步全屏压暗蒙层（avgLum 27）：引导态与玩法态的视觉权重对比"
+    },
+    {
+      "ref": "crispy-squishy-3d/SCR-001",
+      "role": "primary",
+      "reason": "全屏场景打底 + 竖排 0.8 宽大按钮主入口量级，映射界面 1 的主按钮规格"
+    },
+    {
+      "ref": "crispy-squishy-3d/SCR-002",
+      "role": "primary",
+      "reason": "常驻四项统计数值 + 恢复按钮成对的 HUD 组织（PAT-001/PAT-007），映射界面 3 的氧气/耐久/健康度 HUD"
+    },
+    {
+      "ref": "crispy-squishy-3d/SCR-002/STATE-002-01",
+      "role": "supporting",
+      "reason": "按压形变 diff 13.5% 集中在主体 bbox：操作反馈必须落在被操作物体上的证据"
+    },
+    {
+      "ref": "plop-toys/SCR-001",
+      "role": "supporting",
+      "reason": "左下星+数字+圆点轨道进度指示与底部托盘骨架（ELM-004/ELM-002），映射界面 2 的章节轨道进度"
+    },
+    {
+      "ref": "plop-toys/SCR-001/STATE-001-02",
+      "role": "supporting",
+      "reason": "zen 态 diff 40.3% 全屏 UI 隐藏：沉浸模式的 UI 收敛极限参考"
+    },
+    {
+      "ref": "plop-toys/SCR-003",
+      "role": "supporting",
+      "reason": "drag 揭画玩法与进度环计数（FLOW-002 8 瓣一圈）：触控词汇 drag 与长线进度的可数单元表达"
+    }
+  ],
+  "limitations": [
+    "知识库全集 9 屏 × 3 游戏，研究级别 B；无水下主题、无倒计时类资源 HUD 先例",
+    "结算/完成事件界面零覆盖（antpixelpuzzle 结算与 plop Garden 终局均 unexplored），界面 5 为 invention 主导",
+    "plop-toys 为 partially_verified，且 PAT-001 与 PAT-004 名称与 observation 正文错位，按正文采信",
+    "离散截图不能证明同帧同步；涉及实时性的结论均为推断"
+  ]
+}

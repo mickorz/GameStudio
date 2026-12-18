@@ -407,3 +407,27 @@ export function getScreenWithElements(
     db.close();
   }
 }
+
+/** 按屏提取色板（elements style 中的 hex，去重保序） */
+export function screenColorsByScreen(gameId: string): Map<string, string[]> {
+  const db = getDb();
+  try {
+    const rows = db
+      .prepare("SELECT screen_id, style_json FROM elements WHERE game_id=? AND style_json IS NOT NULL")
+      .all(gameId) as { screen_id: string; style_json: string }[];
+    const map = new Map<string, string[]>();
+    for (const r of rows) {
+      try {
+        const st = JSON.parse(r.style_json) as Record<string, unknown>;
+        const arr = map.get(r.screen_id) ?? [];
+        for (const v of Object.values(st)) {
+          if (typeof v === "string" && /^#[0-9a-fA-F]{3,8}$/.test(v) && !arr.includes(v)) arr.push(v);
+        }
+        map.set(r.screen_id, arr);
+      } catch {}
+    }
+    return map;
+  } finally {
+    db.close();
+  }
+}

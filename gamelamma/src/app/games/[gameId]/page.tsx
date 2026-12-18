@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { marked } from "marked";
 import TagNav from "@/components/TagNav";
 import ScreenRail from "@/components/ScreenRail";
-import { getGame, listScreens, listFlows, listExplorations, screenElementCounts, hasDesignDoc } from "@/lib/queries";
+import { getGame, listScreens, listFlows, listExplorations, screenElementCounts, screenColorsByScreen, hasDesignDoc } from "@/lib/queries";
 import type { GameCoverage } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +36,7 @@ export default async function GameDetail({
   const coveragePct =
     exploredTotal > 0 && coverage ? Math.round((coverage.explored / exploredTotal) * 100) : null;
   const elementCounts = screenElementCounts(gameId);
+  const screenColors = screenColorsByScreen(gameId);
   const designExists = hasDesignDoc(gameId);
 
   const cover = screens.find((s) => s.image_path);
@@ -240,6 +241,7 @@ export default async function GameDetail({
               type: sc.type,
               imagePath: sc.image_path,
               elementCount: elementCounts.get(sc.screen_id) ?? 0,
+              colors: screenColors.get(sc.screen_id) ?? [],
             })),
           }))
           .filter((f) => f.screens.length > 0)}

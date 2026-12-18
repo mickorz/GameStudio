@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020e18">
+<title>深蓝修复站 · Group A 可交互原型</title>
+<style>
+:root{
+  --aqua:#3fd0c9; --aqua-soft:#a8e8df;
+  --coral:#ff7a5c; --gold:#ffd27a;
+  --ink:#ecf8f6; --dim:#8fb6bb;
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:radial-gradient(1200px 700px at 70% 20%,#0d2f44 0%,#071c2a 46%,#030e17 100%);
+  color:var(--ink);font-family:var(--font);overflow:hidden;
+  display:flex;flex-direction:column;user-select:none;
+}
+/* 顶栏 */
+header{
+  flex:0 0 auto;display:flex;align-items:center;gap:14px;
+  padding:14px 22px 12px;border-bottom:1px solid rgba(168,232,223,.12);
+}
+header .logo{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(135deg,rgba(255,122,92,.25),rgba(63,208,201,.18));
+  border:1px solid rgba(168,232,223,.3);
+  display:flex;align-items:center;justify-content:center;
+}
+header .logo svg{width:20px;height:20px}
+header h1{font-size:16px;font-weight:800;letter-spacing:2px}
+header .sub{font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:3px}
+header .spacer{flex:1}
+header .kbd-tip{font-size:11px;color:var(--dim);letter-spacing:.5px}
+header .kbd-tip b{
+  display:inline-block;min-width:18px;text-align:center;padding:1.5px 5px;margin:0 2px;
+  border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  font-size:10px;color:var(--aqua-soft);font-weight:700;
+}
+/* 主区 */
+main{flex:1;display:flex;align-items:center;justify-content:center;gap:34px;padding:16px 24px;min-height:0}
+/* 左侧导航 */
+nav{
+  flex:0 0 auto;display:flex;flex-direction:column;gap:9px;width:212px;
+}
+nav .nav-cap{font-size:10.5px;color:var(--dim);letter-spacing:3px;margin:2px 0 3px}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.045);border:1px solid rgba(168,232,223,.14);
+  color:var(--ink);font-family:var(--font);text-align:left;transition:all .18s;
+}
+.nav-btn:hover{background:rgba(255,255,255,.08)}
+.nav-btn.active{
+  border-color:rgba(63,208,201,.6);
+  background:linear-gradient(135deg,rgba(63,208,201,.16),rgba(63,208,201,.06));
+  box-shadow:0 6px 18px rgba(63,208,201,.15);
+}
+.nav-btn .no{
+  width:26px;height:26px;border-radius:8px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:var(--aqua-soft);
+  background:rgba(63,208,201,.14);border:1px solid rgba(63,208,201,.35);
+}
+.nav-btn.active .no{background:var(--aqua);color:#04222f;border-color:transparent}
+.nav-btn .nb-t{font-size:13px;font-weight:700;letter-spacing:1px}
+.nav-btn .nb-d{font-size:10px;color:var(--dim);margin-top:2px;letter-spacing:.5px}
+.nav-btn.active .nb-d{color:rgba(168,232,223,.85)}
+nav .nav-reload{
+  margin-top:6px;padding:9px 12px;border-radius:12px;cursor:pointer;
+  border:1px dashed rgba(168,232,223,.3);background:transparent;color:var(--dim);
+  font-family:var(--font);font-size:12px;letter-spacing:2px;transition:all .18s;
+}
+nav .nav-reload:hover{color:var(--aqua-soft);border-color:rgba(63,208,201,.5)}
+/* 设备框 */
+.device-wrap{flex:0 0 auto;transform-origin:center;position:relative}
+.device{
+  position:relative;padding:11px;border-radius:48px;
+  background:linear-gradient(160deg,#20323d,#0b141b 60%);
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(168,232,223,.14),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.device::before{ /* 灵动岛 */
+  content:"";position:absolute;top:21px;left:50%;transform:translateX(-50%);
+  width:108px;height:26px;border-radius:99px;background:#050b10;z-index:5;
+}
+.device iframe{
+  display:block;width:390px;height:844px;border:none;border-radius:38px;background:#041e30;
+}
+.device-caption{
+  position:absolute;bottom:-30px;left:0;right:0;text-align:center;
+  font-size:10.5px;color:var(--dim);letter-spacing:2px;
+}
+/* 右侧说明 */
+aside{flex:0 0 auto;width:220px;display:flex;flex-direction:column;gap:12px}
+aside .card{
+  background:rgba(255,255,255,.045);border:1px solid rgba(168,232,223,.14);
+  border-radius:16px;padding:14px 15px;
+}
+aside .card h3{font-size:11px;letter-spacing:3px;color:var(--aqua-soft);margin-bottom:9px}
+aside .card p{font-size:11.5px;color:var(--dim);line-height:1.8;letter-spacing:.5px}
+aside .card p b{color:var(--ink);font-weight:700}
+.flow{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.flow .fnode{
+  display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink);
+}
+.flow .fnode i{width:7px;height:7px;border-radius:50%;background:var(--aqua);flex:0 0 auto;box-shadow:0 0 8px rgba(63,208,201,.8)}
+.flow .farr{margin-left:3px;color:rgba(143,182,187,.6);font-size:10px;letter-spacing:2px}
+@media (max-width:1100px){aside{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><g stroke="#ff8f6b" stroke-width="2.2"><path d="M12 21 V13"/><path d="M12 13 C12 9 8 8 6.5 4.5"/><path d="M12 13 C12 8 16 7 17.5 3.5"/></g><circle cx="6.5" cy="4" r="1.6" fill="#ffc36b"/><circle cx="17.5" cy="3" r="1.6" fill="#ffc36b"/></svg>
+  </div>
+  <div>
+    <h1>深蓝修复站 · 可交互原型</h1>
+    <div class="sub">Group A 原生 AI 基线 · 海底珊瑚修复 · 390 x 844 竖屏</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="kbd-tip">快捷键：<b>1</b><b>2</b><b>3</b><b>4</b><b>5</b> 切换界面 · <b>R</b> 重载当前页</div>
+</header>
+
+<main>
+  <nav>
+    <div class="nav-cap">SCREENS · 五个界面</div>
+    <button class="nav-btn active" data-s="01">
+      <span class="no">1</span>
+      <span><span class="nb-t">游戏主界面</span><br><span class="nb-d">品牌呈现与入口</span></span>
+    </button>
+    <button class="nav-btn" data-s="02">
+      <span class="no">2</span>
+      <span><span class="nb-t">区块选择</span><br><span class="nb-d">进度、解锁与引导</span></span>
+    </button>
+    <button class="nav-btn" data-s="03">
+      <span class="no">3</span>
+      <span><span class="nb-t">核心玩法</span><br><span class="nb-d">工具 x 珊瑚作业 + HUD</span></span>
+    </button>
+    <button class="nav-btn" data-s="04">
+      <span class="no">4</span>
+      <span><span class="nb-t">新手教学</span><br><span class="nb-d">首个任务渐进引导</span></span>
+    </button>
+    <button class="nav-btn" data-s="05">
+      <span class="no">5</span>
+      <span><span class="nb-t">结算</span><br><span class="nb-d">奖励反馈与继续动机</span></span>
+    </button>
+    <button class="nav-reload" id="btnReload">重新载入当前界面</button>
+  </nav>
+
+  <div class="device-wrap" id="deviceWrap">
+    <div class="device">
+      <iframe id="screenFrame" src="../screens/01-home.html" title="原型画面"></iframe>
+    </div>
+    <div class="device-caption">画面内按钮可直接点击跳转，左侧导航可随时切换</div>
+  </div>
+
+  <aside>
+    <div class="card">
+      <h3>建议体验路径</h3>
+      <div class="flow">
+        <div class="fnode"><i></i>主界面：开始修复</div>
+        <div class="farr">v</div>
+        <div class="fnode"><i></i>地图：点选第 4 区块</div>
+        <div class="farr">v</div>
+        <div class="fnode"><i></i>玩法：选工具点珊瑚</div>
+        <div class="farr">v</div>
+        <div class="fnode"><i></i>结算：奖励与解锁</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>演示说明</h3>
+      <p>状态为<b>可模拟</b>：健康度、氧气、耐久、星级均按交互实时变化；<b>新手教学</b>需按引导点按目标；玩法页完成全部珊瑚后自动进入结算。</p>
+      <p style="margin-top:8px">美术为占位视觉（SVG 与渐变），用于验证布局、氛围与交互节奏。</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ============ 界面路由 ============ */
+var SRC={
+  '01':'../screens/01-home.html',
+  '02':'../screens/02-level-select.html',
+  '03':'../screens/03-gameplay.html?zone=4',
+  '04':'../screens/04-tutorial.html',
+  '05':'../screens/05-result.html?zone=4&o2=62&acc=94&time=2:47'
+};
+var current='01';
+var frame=document.getElementById('screenFrame');
+
+function setActive(p){
+  current=p;
+  document.querySelectorAll('.nav-btn').forEach(function(b){
+    b.classList.toggle('active',b.getAttribute('data-s')===p);
+  });
+}
+function go(p,keepQuery){
+  if(!SRC[p])return;
+  if(keepQuery){
+    /* 保留 iframe 内自然跳转产生的完整地址 */
+    setActive(p);return;
+  }
+  frame.src=SRC[p];
+  setActive(p);
+}
+document.querySelectorAll('.nav-btn').forEach(function(b){
+  b.addEventListener('click',function(){go(b.getAttribute('data-s'))});
+});
+document.getElementById('btnReload').addEventListener('click',function(){frame.src=SRC[current]});
+
+/* 接收子页面通知，同步左侧高亮（画面内按钮自然跳转时） */
+window.addEventListener('message',function(e){
+  var d=e.data;
+  if(d&&d.t==='nav'&&SRC[d.p]){
+    /* 仅更新高亮，不打断画面内的自然跳转与参数 */
+    setActive(d.p);
+  }
+});
+
+/* 键盘快捷键 */
+window.addEventListener('keydown',function(e){
+  var map={'1':'01','2':'02','3':'03','4':'04','5':'05'};
+  if(map[e.key]){go(map[e.key])}
+  else if(e.key==='r'||e.key==='R'){frame.src=SRC[current]}
+});
+
+/* 设备框整体缩放适配窗口 */
+var wrap=document.getElementById('deviceWrap');
+function fit(){
+  var availH=wrap.parentElement.clientHeight-70;
+  var availW=wrap.parentElement.clientWidth-(window.innerWidth>1100?560:320);
+  var s=Math.min(availW/414,availH/868,1);
+  wrap.style.transform='scale('+s+')';
+}
+window.addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

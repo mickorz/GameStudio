@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>珊瑚之息 · Group B 可交互原型</title>
+<style>
+/* 原型容器：左侧导航 + 390x844 手机框（视口不足时整体等比缩放） */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(1200px 700px at 70% 20%,#0c3350,#041527 65%);
+  color:#ecf7ff;
+  font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:48px;
+  padding:24px;overflow:hidden;
+}
+.side{width:300px;display:flex;flex-direction:column;gap:18px}
+.side h1{font-size:26px;letter-spacing:.1em}
+.side h1 em{display:block;font-style:normal;font-size:12px;letter-spacing:.4em;color:#7fb6d4;margin-top:4px}
+.meta{font-size:13px;color:#9fc6dc;line-height:1.6}
+nav{display:flex;flex-direction:column;gap:8px}
+.tab{
+  text-align:left;min-height:44px;padding:10px 16px;border-radius:12px;
+  font-size:14px;color:#cfe6f5;background:rgba(148,224,255,.06);
+  border:1px solid rgba(148,224,255,.16);
+  display:flex;align-items:center;gap:10px;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.tab i{font-style:normal;width:22px;height:22px;border-radius:50%;background:rgba(148,224,255,.14);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.tab:hover{background:rgba(148,224,255,.12)}
+.tab.active{background:linear-gradient(180deg,#ff8a6e,#d84a3d);border-color:transparent;color:#fff;font-weight:700;transform:translateX(4px)}
+.tip{font-size:12px;color:#6f9cb4;line-height:1.7}
+.tip b{color:#a8d8ef}
+.phone{
+  position:relative;width:390px;height:844px;flex:none;
+  border-radius:34px;padding:10px;
+  background:#122435;border:1px solid rgba(148,224,255,.25);
+  box-shadow:0 30px 80px rgba(0,10,24,.7);
+  transform-origin:center;
+}
+.phone-notch{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  width:150px;height:26px;background:#122435;border-radius:0 0 16px 16px;z-index:2;
+}
+.phone iframe{width:100%;height:100%;border:0;border-radius:24px;background:#04263f;display:block}
+@media (max-width:900px){
+  body{flex-direction:column;overflow:auto}
+  .side{width:390px;max-width:100%}
+}
+</style>
+</head>
+<body>
+  <aside class="side">
+    <h1>珊瑚之息<em>REEF REBORN · GROUP B PROTOTYPE</em></h1>
+    <p class="meta">休闲模拟 · 海底珊瑚修复站<br>竖屏 390 x 844 · 纯 HTML/CSS/JS · 双击即开</p>
+    <nav id="tabs">
+      <button class="tab active" data-page="01-home.html"><i>1</i>游戏主界面</button>
+      <button class="tab" data-page="02-level-select.html"><i>2</i>区块选择（进度与解锁）</button>
+      <button class="tab" data-page="03-gameplay.html"><i>3</i>核心玩法（修复操作）</button>
+      <button class="tab" data-page="04-tutorial.html"><i>4</i>新手教学（渐进引导）</button>
+      <button class="tab" data-page="05-result.html"><i>5</i>任务结算（奖励反馈）</button>
+    </nav>
+    <p class="tip">界面内的按钮同样可跳转：<b>主界面 → 地图 → 玩法 → 结算</b> 完整闭环。</p>
+    <p class="tip">演示线索：地图中 <b>叁号礁（当前）</b> 与锁定区块的即时提示；玩法中 <b>氧气倒计时 / 工具匹配 / 错误抖动</b>；教学页逐步聚光引导，可随时跳过。</p>
+  </aside>
+
+  <div class="phone" id="phone">
+    <div class="phone-notch"></div>
+    <iframe id="frame" src="../screens/01-home.html" title="原型画面"></iframe>
+  </div>
+
+<script>
+(function(){
+  var frame = document.getElementById('frame');
+  var tabs = document.querySelectorAll('.tab');
+  function setActive(page){
+    tabs.forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-page') === page); });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      var p = t.getAttribute('data-page');
+      frame.src = '../screens/' + p;
+      setActive(p);
+    });
+  });
+  /* 接收 iframe 内界面的导航消息 */
+  window.addEventListener('message',function(e){
+    if(e.data && e.data.reefNav){
+      frame.src = '../screens/' + e.data.reefNav;
+      setActive(e.data.reefNav);
+    }
+  });
+  /* 视口高度不足 844 时等比缩放，保证完整可见 */
+  function fit(){
+    var s = Math.min(1,(window.innerHeight - 48) / 864);
+    document.getElementById('phone').style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize',fit);
+  fit();
+})();
+</script>
+</body>
+</html>

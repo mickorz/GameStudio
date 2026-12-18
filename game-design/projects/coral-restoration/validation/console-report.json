@@ -1,0 +1,77 @@
+{
+  "group-a": {
+    "01-home.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "02-level-select.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "03-gameplay.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "04-tutorial.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "05-result.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "prototype/index.html": {
+      "consoleErrors": 0
+    }
+  },
+  "group-b": {
+    "01-home.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "02-level-select.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "03-gameplay.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "04-tutorial.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "05-result.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "prototype/index.html": {
+      "consoleErrors": 0
+    }
+  },
+  "group-c": {
+    "01-home.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "02-level-select.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "03-gameplay.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "04-tutorial.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "05-result.html": {
+      "consoleErrors": 0,
+      "png": "780x1688"
+    },
+    "prototype/index.html": {
+      "consoleErrors": 0
+    }
+  }
+}

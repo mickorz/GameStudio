@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "projectId": "coral-restoration",
+    "platform": "H5 mobile portrait",
+    "baseViewport": { "width": 390, "height": 844, "dpr": 2 },
+    "sourceOfTruth": "本文件是颜色唯一事实源；prototype/index.html 的 :root CSS 变量与此处一一对应",
+    "artDirection": "ART_DIRECTION.md §2/§5/§6"
+  },
+  "colors": {
+    "deep.tide": "#06222e",
+    "sea.far": "#0a3040",
+    "sea.mid": "#0e4a56",
+    "sea.near": "#12606a",
+    "coral.ember": "#ff7a4d",
+    "coral.ember.deep": "#e85d2f",
+    "sprout": "#3ed8a8",
+    "oxygen": "#58c7e0",
+    "durability": "#e8a13c",
+    "danger": "#ff5a5a",
+    "text.primary": "#eaf6f4",
+    "text.secondary": "#9fb8b5",
+    "panel": "#0b3140",
+    "veil": "rgba(4, 24, 34, 0.62)",
+    "highlight.inner": "rgba(255, 255, 255, 0.06)",
+    "outline.soft": "rgba(234, 246, 244, 0.4)",
+    "divider": "rgba(159, 184, 181, 0.18)",
+    "shadow.tide": "rgba(2, 12, 18, 0.45)",
+    "glow.ember": "rgba(255, 122, 77, 0.12)",
+    "glow.sprout": "rgba(62, 216, 168, 0.18)"
+  },
+  "colorSemantics": {
+    "deep.tide": "全局背景基调（海水深度）",
+    "sea.far": "场景渐变远端",
+    "sea.mid": "场景渐变中段",
+    "sea.near": "场景渐变近端",
+    "coral.ember": "品牌 CTA / 当前工具 / 生命与行动",
+    "coral.ember.deep": "CTA 按压态与渐变深端",
+    "sprout": "成功 / 健康 / 成长",
+    "oxygen": "氧气资源（玩法专属）",
+    "durability": "工具耐久（玩法专属）",
+    "danger": "氧气不足 / 误操作警示",
+    "text.primary": "主文字与图标",
+    "text.secondary": "次级文字 / 禁用",
+    "panel": "UI 面板与卡片底",
+    "veil": "弹层 / 暂停 / 教学蒙层",
+    "highlight.inner": "面板内侧水光高光",
+    "outline.soft": "描边按钮与分隔弱线",
+    "divider": "统计卡分隔线",
+    "shadow.tide": "悬浮投影（水中失重）",
+    "glow.ember": "仪式徽章光晕",
+    "glow.sprout": "健康度满格微光"
+  },
+  "radius": { "card": "20px", "panel": "24px", "pill": "999px", "small": "16px", "bubble": "16px" },
+  "space": { "xs": "4px", "s": "8px", "m": "12px", "l": "16px", "xl": "20px", "xxl": "24px" },
+  "typography": {
+    "fontDisplay": "'Baloo 2', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif",
+    "fontBody": "'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif",
+    "display": { "size": "32px", "lineHeight": "1.25", "weight": "700" },
+    "title": { "size": "20px", "lineHeight": "1.3", "weight": "700" },
+    "body": { "size": "15px", "lineHeight": "1.5", "weight": "400" },
+    "caption": { "size": "12px", "lineHeight": "1.35", "weight": "400" },
+    "numeric": "tabular-nums"
+  },
+  "motion": {
+    "duration.fast": "160ms",
+    "duration.base": "240ms",
+    "duration.press": "80ms",
+    "ease.ui": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "ceremony": "结算仪式段 >900ms（一次性奖励时刻豁免，见 ART_DIRECTION §6）"
+  },
+  "hitArea": { "minTouch": "44px", "toolButton": "0.19 x 0.115（相对 390x844）" },
+  "adaptation": {
+    "orientation": "portrait-first",
+    "letterbox": "容器 max-width 430px 居中，超宽屏两侧留 deep.tide",
+    "safeArea": "顶部 env(safe-area-inset-top)+12px，底部 +16px"
+  }
+}

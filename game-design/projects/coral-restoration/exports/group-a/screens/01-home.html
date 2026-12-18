@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041e30">
+<title>深蓝修复站 · 主界面</title>
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --deep:#03141f; --sea:#07334e; --mid:#0a4564;
+  --aqua:#3fd0c9; --aqua-soft:#a8e8df;
+  --coral:#ff7a5c; --coral-deep:#ff6a4d; --gold:#ffd27a;
+  --glass:rgba(6,36,54,.55); --glass-line:rgba(168,232,223,.18);
+  --ink:#ecf8f6; --dim:#9fc6cb;
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:#020e18;color:var(--ink);font-family:var(--font);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+/* ============ 舞台（390x844 竖屏基准）============ */
+.stage{
+  position:relative;width:390px;height:844px;flex:0 0 auto;
+  background:linear-gradient(180deg,#0d5a7d 0%,#0a4564 30%,#07334e 55%,#052438 78%,#03141f 100%);
+  overflow:hidden;transform-origin:center;
+}
+/* ============ 状态栏 ============ */
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:30px;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;font-size:12px;font-weight:600;color:rgba(236,248,246,.85);
+}
+.sb-right{display:flex;align-items:center;gap:5px}
+.sb-sig{width:15px;height:9px;background:
+  linear-gradient(to top,currentColor 0 0) left/3px 5px no-repeat,
+  linear-gradient(to top,currentColor 0 0) center/3px 7px no-repeat,
+  linear-gradient(to top,currentColor 0 0) right/3px 9px no-repeat;opacity:.9}
+.sb-batt{width:19px;height:9px;border:1px solid rgba(236,248,246,.8);border-radius:3px;position:relative;padding:1px}
+.sb-batt::before{content:"";display:block;width:70%;height:100%;background:var(--aqua);border-radius:1px}
+.sb-batt::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:rgba(236,248,246,.8);border-radius:0 2px 2px 0}
+/* ============ 水下场景 ============ */
+.scene{position:absolute;inset:0;pointer-events:none}
+.rays i{
+  position:absolute;top:-16%;width:130px;height:130%;
+  background:linear-gradient(180deg,rgba(190,255,240,.16),rgba(190,255,240,0) 72%);
+  transform:skewX(-14deg);filter:blur(7px);
+  animation:ray 8s ease-in-out infinite alternate;
+}
+@keyframes ray{from{opacity:.4;transform:skewX(-14deg) translateX(0)}to{opacity:.95;transform:skewX(-10deg) translateX(26px)}}
+.reef{position:absolute;left:0;right:0;bottom:0;width:100%;height:220px}
+.bubs i{
+  position:absolute;bottom:-50px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9),rgba(255,255,255,.08) 58%,rgba(255,255,255,0) 70%);
+  animation:rise linear infinite;
+}
+@keyframes rise{
+  0%{transform:translate(0,0);opacity:0}
+  8%{opacity:.9}
+  100%{transform:translate(26px,-900px);opacity:0}
+}
+.fish{position:absolute;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.f1{top:250px;left:-70px;animation:swim1 16s linear infinite}
+.f2{top:352px;left:-90px;transform:scale(.72);animation:swim1 21s linear 5s infinite}
+.f3{top:180px;right:-80px;transform:scale(.5) scaleX(-1);animation:swim2 24s linear 2s infinite}
+@keyframes swim1{0%{transform:translateX(0)}100%{transform:translateX(500px)}}
+@keyframes swim2{0%{transform:scale(.5) scaleX(-1) translateX(0)}100%{transform:scale(.5) scaleX(-1) translateX(520px)}}
+.glow-orb{
+  position:absolute;left:50%;top:200px;width:340px;height:340px;transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(63,208,201,.16),rgba(63,208,201,0) 66%);
+  animation:breathe 5s ease-in-out infinite alternate;
+}
+@keyframes breathe{from{opacity:.6;transform:translateX(-50%) scale(.92)}to{opacity:1;transform:translateX(-50%) scale(1.06)}}
+/* ============ 顶部操作 ============ */
+.top-actions{position:absolute;top:40px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:30}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--glass-line);
+  background:var(--glass);color:var(--aqua-soft);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(6px);transition:transform .15s;
+}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:20px;height:20px}
+/* ============ 品牌区 ============ */
+.brand{position:absolute;top:118px;left:0;right:0;text-align:center;z-index:20;animation:drop .9s ease both}
+@keyframes drop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+.logo-ring{position:relative;width:158px;height:158px;margin:0 auto 14px;animation:floaty 4.5s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(-4px)}to{transform:translateY(8px)}}
+.logo-ring svg{width:100%;height:100%;filter:drop-shadow(0 10px 26px rgba(255,122,92,.28))}
+.brand h1{
+  font-size:34px;letter-spacing:7px;text-indent:7px;font-weight:800;color:#f4fdfb;
+  text-shadow:0 0 22px rgba(63,208,201,.45),0 3px 10px rgba(0,0,0,.35);
+}
+.brand .en{margin-top:7px;font-size:11px;letter-spacing:5px;color:var(--aqua);font-weight:600}
+.brand .slogan{margin-top:11px;font-size:13px;color:var(--dim);letter-spacing:3px}
+/* ============ 存档进度卡 ============ */
+.save-card{
+  position:absolute;left:22px;right:22px;bottom:236px;z-index:20;
+  background:var(--glass);border:1px solid var(--glass-line);border-radius:18px;
+  padding:14px 16px;backdrop-filter:blur(8px);animation:up .9s .15s ease both;
+}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.save-card .row{display:flex;justify-content:space-between;align-items:baseline}
+.save-card .lab{font-size:12px;color:var(--dim);letter-spacing:1px}
+.save-card .val{font-size:14px;font-weight:700;color:var(--gold)}
+.bar{margin-top:9px;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--aqua),var(--gold));box-shadow:0 0 8px rgba(63,208,201,.6);transition:width .6s}
+.save-card .hint{margin-top:9px;font-size:11px;color:var(--dim)}
+/* ============ 主菜单 ============ */
+.menu{position:absolute;left:22px;right:22px;bottom:52px;z-index:20;animation:up .9s .3s ease both}
+.btn-primary{
+  width:100%;height:60px;border:none;border-radius:20px;cursor:pointer;
+  font-family:var(--font);font-size:19px;font-weight:800;letter-spacing:7px;text-indent:7px;color:#fff;
+  background:linear-gradient(135deg,#ff9a72 0%,var(--coral-deep) 100%);
+  box-shadow:0 12px 26px rgba(255,106,77,.38),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden;
+}
+.btn-primary::after{
+  content:"";position:absolute;top:0;left:-70%;width:44%;height:100%;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));
+  animation:sheen 3.2s ease-in-out infinite;
+}
+@keyframes sheen{0%{left:-70%}55%,100%{left:130%}}
+.btn-primary:active{transform:scale(.96);box-shadow:0 6px 14px rgba(255,106,77,.3)}
+.menu-row{display:flex;gap:12px;margin-top:14px}
+.btn-ghost{
+  flex:1;height:46px;border-radius:16px;cursor:pointer;font-family:var(--font);
+  font-size:14px;font-weight:600;letter-spacing:2px;color:var(--aqua-soft);
+  background:rgba(255,255,255,.07);border:1px solid var(--glass-line);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .15s,background .15s;
+}
+.btn-ghost:active{transform:scale(.96);background:rgba(255,255,255,.12)}
+.btn-ghost svg{width:15px;height:15px}
+.version{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:10px;color:rgba(159,198,203,.55);letter-spacing:1px;z-index:20}
+/* ============ 弹窗 ============ */
+.modal{
+  position:absolute;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(2,14,24,.62);backdrop-filter:blur(4px);
+}
+.modal.show{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{
+  width:100%;background:linear-gradient(180deg,#0a3d5c,#062a42);
+  border:1px solid var(--glass-line);border-bottom:none;
+  border-radius:26px 26px 0 0;padding:22px 22px 34px;
+  animation:sheetUp .32s cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes sheetUp{from{transform:translateY(60%)}to{transform:translateY(0)}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.sheet-head h2{font-size:18px;letter-spacing:2px}
+.sheet-close{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:var(--ink);font-size:15px;cursor:pointer}
+/* 图鉴网格 */
+.col-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.col-item{
+  aspect-ratio:1/1.18;border-radius:16px;background:rgba(255,255,255,.05);
+  border:1px solid var(--glass-line);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;padding:8px 4px;
+}
+.col-item svg{width:42px;height:42px}
+.col-item .nm{font-size:10px;color:var(--aqua-soft)}
+.col-item.lock{opacity:.45}
+.col-item.lock .q{font-size:26px;font-weight:800;color:var(--dim)}
+.col-item.lock .nm{color:var(--dim)}
+.col-count{margin-top:14px;text-align:center;font-size:11px;color:var(--dim)}
+/* 设置行 */
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+.set-row:last-of-type{border-bottom:none}
+.set-sub{font-size:10px;color:var(--dim);margin-top:3px}
+.switch{position:relative;width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.14);cursor:pointer;transition:background .2s;flex:0 0 auto}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#cfe8e4;transition:transform .2s}
+.switch.on{background:linear-gradient(90deg,var(--aqua),#2fa89f)}
+.switch.on::after{transform:translateX(20px);background:#fff}
+/* ============ Toast ============ */
+.toast{
+  position:absolute;left:50%;bottom:150px;transform:translate(-50%,16px);z-index:80;
+  padding:10px 18px;border-radius:99px;font-size:13px;color:#fff;letter-spacing:1px;
+  background:rgba(3,22,34,.9);border:1px solid var(--glass-line);
+  opacity:0;pointer-events:none;transition:all .28s;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- 状态栏 -->
+  <div class="statusbar">
+    <span class="sb-time">9:41</span>
+    <span class="sb-right"><i class="sb-sig"></i><i class="sb-batt"></i></span>
+  </div>
+
+  <!-- 水下场景背景 -->
+  <div class="scene">
+    <div class="glow-orb"></div>
+    <div class="rays">
+      <i style="left:6%"></i>
+      <i style="left:36%;animation-delay:1.8s"></i>
+      <i style="left:64%;animation-delay:3.4s"></i>
+    </div>
+    <svg class="reef" viewBox="0 0 390 220" preserveAspectRatio="none">
+      <path d="M0 92 L42 58 L82 88 L122 40 L152 84 L192 54 L232 92 L272 46 L312 86 L352 60 L390 90 L390 220 L0 220 Z" fill="rgba(4,34,52,.6)"/>
+      <path d="M0 132 L62 100 L112 134 L172 92 L232 136 L302 104 L362 136 L390 118 L390 220 L0 220 Z" fill="rgba(2,20,32,.82)"/>
+      <path d="M40 132 C46 112 60 108 66 92 M62 132 C66 118 80 116 84 104" stroke="rgba(63,208,201,.28)" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M320 136 C326 118 340 114 346 100 M342 136 C346 122 358 120 362 108" stroke="rgba(255,122,92,.24)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </svg>
+    <svg class="fish f1" viewBox="0 0 48 24"><path d="M2 12 C10 4 30 4 40 12 C30 20 10 20 2 12 Z" fill="#ffd27a"/><path d="M40 12 L48 4 L46 12 L48 20 Z" fill="#ffb14d"/><circle cx="12" cy="10" r="2" fill="#05243a"/></svg>
+    <svg class="fish f2" viewBox="0 0 48 24"><path d="M2 12 C10 4 30 4 40 12 C30 20 10 20 2 12 Z" fill="#7fe3ff"/><path d="M40 12 L48 4 L46 12 L48 20 Z" fill="#3fc0e0"/><circle cx="12" cy="10" r="2" fill="#05243a"/></svg>
+    <svg class="fish f3" viewBox="0 0 48 24"><path d="M2 12 C10 4 30 4 40 12 C30 20 10 20 2 12 Z" fill="#ff9a72"/><path d="M40 12 L48 4 L46 12 L48 20 Z" fill="#ff6a4d"/><circle cx="12" cy="10" r="2" fill="#05243a"/></svg>
+    <div class="bubs">
+      <i style="left:10%;width:10px;height:10px;animation-duration:9s"></i>
+      <i style="left:22%;width:6px;height:6px;animation-duration:12s;animation-delay:2s"></i>
+      <i style="left:48%;width:14px;height:14px;animation-duration:8.5s;animation-delay:1s"></i>
+      <i style="left:66%;width:8px;height:8px;animation-duration:11s;animation-delay:4s"></i>
+      <i style="left:82%;width:11px;height:11px;animation-duration:10s;animation-delay:2.6s"></i>
+      <i style="left:38%;width:5px;height:5px;animation-duration:13s;animation-delay:5s"></i>
+      <i style="left:58%;width:7px;height:7px;animation-duration:9.5s;animation-delay:6.2s"></i>
+    </div>
+  </div>
+
+  <!-- 顶部操作 -->
+  <div class="top-actions">
+    <button class="icon-btn" id="btnSound" title="声音">
+      <svg id="icoSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg id="icoSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    </button>
+    <button class="icon-btn" id="btnSettings" title="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.82-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.82l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.82 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <!-- 品牌区 -->
+  <div class="brand">
+    <div class="logo-ring">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="lgCoral" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#ffc36b"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="52" fill="rgba(63,208,201,.08)" stroke="rgba(168,232,223,.5)" stroke-width="2" stroke-dasharray="4 7"/>
+        <g stroke="url(#lgCoral)" stroke-width="9" stroke-linecap="round" fill="none">
+          <path d="M60 100 V64"/>
+          <path d="M60 66 C60 50 44 48 36 34"/>
+          <path d="M60 66 C60 48 78 46 86 30"/>
+          <path d="M60 84 C50 80 42 80 34 72"/>
+          <path d="M60 78 C70 74 78 72 88 64"/>
+        </g>
+        <circle cx="36" cy="32" r="5" fill="url(#lgCoral)"/>
+        <circle cx="87" cy="28" r="5" fill="url(#lgCoral)"/>
+        <circle cx="33" cy="70" r="4" fill="url(#lgCoral)"/>
+        <circle cx="89" cy="62" r="4" fill="url(#lgCoral)"/>
+        <circle cx="93" cy="86" r="2.5" fill="rgba(168,232,223,.7)"/>
+        <circle cx="28" cy="46" r="2" fill="rgba(168,232,223,.7)"/>
+      </svg>
+    </div>
+    <h1>深蓝修复站</h1>
+    <p class="en">REEF REVIVE STATION</p>
+    <p class="slogan">一株珊瑚 · 一片蓝海</p>
+  </div>
+
+  <!-- 存档进度卡 -->
+  <div class="save-card">
+    <div class="row"><span class="lab">珊瑚礁复苏进度</span><span class="val">3 / 12 区块</span></div>
+    <div class="bar"><i style="width:25%"></i></div>
+    <p class="hint">修复好的礁区已引来小丑鱼安家，第 4 区块「晨光珊瑚台」待修复</p>
+  </div>
+
+  <!-- 主菜单 -->
+  <div class="menu">
+    <button class="btn-primary" id="btnStart">开始修复</button>
+    <div class="menu-row">
+      <button class="btn-ghost" id="btnBook">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+        珊瑚图鉴
+      </button>
+      <button class="btn-ghost" id="btnDaily">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 15l2.5 2.5L15 13"/></svg>
+        每日任务
+      </button>
+    </div>
+  </div>
+  <p class="version">Deep Blue Reef Station · v0.4 原型 · Group A</p>
+
+  <!-- 珊瑚图鉴弹窗 -->
+  <div class="modal" id="mdBook">
+    <div class="sheet">
+      <div class="sheet-head"><h2>珊瑚图鉴</h2><button class="sheet-close" data-close>关闭</button></div>
+      <div class="col-grid">
+        <div class="col-item">
+          <svg viewBox="0 0 60 60"><g stroke="#ff7a5c" stroke-width="5" stroke-linecap="round" fill="none"><path d="M30 52 V32"/><path d="M30 34 C30 24 22 22 18 14"/><path d="M30 34 C30 22 40 20 44 12"/></g><circle cx="18" cy="12" r="3" fill="#ffc36b"/><circle cx="44" cy="10" r="3" fill="#ffc36b"/></svg>
+          <span class="nm">鹿角珊瑚</span>
+        </div>
+        <div class="col-item">
+          <svg viewBox="0 0 60 60"><path d="M10 46 C10 26 22 16 30 16 C38 16 50 26 50 46 Z" fill="#ffd27a"/><path d="M16 38 C24 32 36 32 44 38 M20 28 C27 24 33 24 40 28" stroke="rgba(160,90,30,.4)" stroke-width="2.5" fill="none"/></svg>
+          <span class="nm">脑珊瑚</span>
+        </div>
+        <div class="col-item">
+          <svg viewBox="0 0 60 60"><g stroke="#b083d6" stroke-width="3" fill="none" stroke-linecap="round"><path d="M30 50 C18 42 12 28 12 16"/><path d="M30 50 C30 38 30 24 30 14"/><path d="M30 50 C42 42 48 28 48 16"/></g></svg>
+          <span class="nm">海扇</span>
+        </div>
+        <div class="col-item lock"><span class="q">?</span><span class="nm">未知物种</span></div>
+        <div class="col-item lock"><span class="q">?</span><span class="nm">未知物种</span></div>
+        <div class="col-item lock"><span class="q">?</span><span class="nm">礁区伙伴</span></div>
+        <div class="col-item lock"><span class="q">?</span><span class="nm">礁区伙伴</span></div>
+        <div class="col-item lock"><span class="q">?</span><span class="nm">传说之物</span></div>
+      </div>
+      <p class="col-count">已收录 3 / 8 · 完成更多区块可解锁新图鉴</p>
+    </div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal" id="mdSetting">
+    <div class="sheet">
+      <div class="sheet-head"><h2>设置</h2><button class="sheet-close" data-close>关闭</button></div>
+      <div class="set-row"><div>背景音乐<div class="set-sub">海浪与鲸歌</div></div><div class="switch on" data-switch></div></div>
+      <div class="set-row"><div>音效<div class="set-sub">作业反馈与提示音</div></div><div class="switch on" data-switch></div></div>
+      <div class="set-row"><div>震动反馈</div><div class="switch" data-switch></div></div>
+      <div class="set-row"><div>语言</div><span style="color:var(--dim);font-size:13px">简体中文</span></div>
+      <p class="col-count">深蓝修复站 v0.4.2 · 本地原型，数据仅作演示</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* 舞台自适应缩放：保持 390x844 设计基准 */
+(function(){
+  var st=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(window.innerWidth/390,window.innerHeight/844,1);
+    st.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit);fit();
+})();
+
+/* 通知外层原型当前页面（嵌入 iframe 运行时） */
+try{
+  if(window.parent&&window.parent!==window){
+    window.parent.postMessage({t:'nav',p:'01'},'*');
+  }
+}catch(e){}
+
+/* Toast 提示 */
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show')},1800);
+}
+
+/* 弹窗开关 */
+function openModal(id){document.getElementById(id).classList.add('show')}
+document.querySelectorAll('.modal').forEach(function(m){
+  m.addEventListener('click',function(e){
+    if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('show');
+  });
+});
+
+/* 主流程入口：开始修复 -> 区块选择 */
+document.getElementById('btnStart').addEventListener('click',function(){
+  location.href='02-level-select.html';
+});
+
+/* 珊瑚图鉴 */
+document.getElementById('btnBook').addEventListener('click',function(){openModal('mdBook')});
+
+/* 每日任务（原型示意） */
+document.getElementById('btnDaily').addEventListener('click',function(){
+  toast('每日任务：修复 2 株珊瑚 · 明日刷新');
+});
+
+/* 设置弹窗与开关 */
+document.getElementById('btnSettings').addEventListener('click',function(){openModal('mdSetting')});
+document.querySelectorAll('[data-switch]').forEach(function(sw){
+  sw.addEventListener('click',function(){sw.classList.toggle('on')});
+});
+
+/* 声音开关图标切换 */
+document.getElementById('btnSound').addEventListener('click',function(){
+  var on=document.getElementById('icoSoundOn'),off=document.getElementById('icoSoundOff');
+  var isOn=on.style.display!=='none';
+  on.style.display=isOn?'none':'block';
+  off.style.display=isOn?'block':'none';
+  toast(isOn?'声音已关闭':'声音已开启');
+});
+</script>
+</body>
+</html>

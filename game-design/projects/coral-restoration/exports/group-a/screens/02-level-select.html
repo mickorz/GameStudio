@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041e30">
+<title>深蓝修复站 · 区块选择</title>
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --deep:#03141f; --sea:#07334e; --mid:#0a4564;
+  --aqua:#3fd0c9; --aqua-soft:#a8e8df;
+  --coral:#ff7a5c; --coral-deep:#ff6a4d; --gold:#ffd27a;
+  --glass:rgba(6,36,54,.55); --glass-line:rgba(168,232,223,.18);
+  --ink:#ecf8f6; --dim:#9fc6cb;
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:#020e18;color:var(--ink);font-family:var(--font);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.stage{
+  position:relative;width:390px;height:844px;flex:0 0 auto;
+  background:linear-gradient(180deg,#0d5a7d 0%,#0a4564 26%,#07334e 52%,#052438 78%,#03141f 100%);
+  overflow:hidden;transform-origin:center;
+}
+/* 状态栏 */
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:30px;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;font-size:12px;font-weight:600;color:rgba(236,248,246,.85);
+}
+.sb-right{display:flex;align-items:center;gap:5px}
+.sb-sig{width:15px;height:9px;background:
+  linear-gradient(to top,currentColor 0 0) left/3px 5px no-repeat,
+  linear-gradient(to top,currentColor 0 0) center/3px 7px no-repeat,
+  linear-gradient(to top,currentColor 0 0) right/3px 9px no-repeat;opacity:.9}
+.sb-batt{width:19px;height:9px;border:1px solid rgba(236,248,246,.8);border-radius:3px;position:relative;padding:1px}
+.sb-batt::before{content:"";display:block;width:70%;height:100%;background:var(--aqua);border-radius:1px}
+.sb-batt::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:rgba(236,248,246,.8);border-radius:0 2px 2px 0}
+/* 场景氛围 */
+.scene{position:absolute;inset:0;pointer-events:none}
+.rays i{position:absolute;top:-16%;width:120px;height:120%;background:linear-gradient(180deg,rgba(190,255,240,.12),rgba(190,255,240,0) 70%);transform:skewX(-14deg);filter:blur(8px);animation:ray 9s ease-in-out infinite alternate}
+@keyframes ray{from{opacity:.35}to{opacity:.8}}
+.bubs i{position:absolute;bottom:-50px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(255,255,255,.06) 58%,rgba(255,255,255,0) 70%);animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}8%{opacity:.7}100%{transform:translate(24px,-880px);opacity:0}}
+/* ============ 顶栏 ============ */
+.topbar{position:absolute;top:38px;left:14px;right:14px;z-index:30}
+.tb-row1{display:flex;align-items:center;gap:10px}
+.back-btn{
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--glass-line);
+  background:var(--glass);color:var(--ink);cursor:pointer;font-size:17px;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);transition:transform .15s;
+}
+.back-btn:active{transform:scale(.9)}
+.tb-title{flex:1;text-align:center;font-size:17px;font-weight:700;letter-spacing:3px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.tb-space{width:40px}
+/* 资源条 */
+.res-row{display:flex;gap:8px;margin-top:10px;justify-content:center}
+.res-chip{
+  display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;
+  background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(6px);
+  font-size:12px;font-weight:600;color:var(--aqua-soft);
+}
+.res-chip svg{width:13px;height:13px}
+/* ============ 主线目标卡 ============ */
+.goal-card{
+  position:absolute;left:16px;right:16px;top:142px;z-index:25;
+  background:linear-gradient(135deg,rgba(255,122,92,.16),rgba(6,36,54,.6));
+  border:1px solid rgba(255,158,125,.3);border-radius:18px;padding:13px 16px;backdrop-filter:blur(8px);
+}
+.goal-card .row{display:flex;justify-content:space-between;align-items:baseline}
+.goal-card .lab{font-size:12px;color:#ffc9b3;letter-spacing:1px}
+.goal-card .val{font-size:13px;font-weight:700;color:var(--gold)}
+.goal-card .bar{margin-top:8px;height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.goal-card .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--coral),var(--gold));box-shadow:0 0 8px rgba(255,122,92,.55)}
+.goal-card .hint{margin-top:7px;font-size:10.5px;color:var(--dim)}
+/* ============ 地图滚动区 ============ */
+.map-scroll{
+  position:absolute;left:0;right:0;top:216px;bottom:0;overflow-y:auto;
+  padding:14px 18px 40px;scrollbar-width:none;
+}
+.map-scroll::-webkit-scrollbar{display:none}
+/* 章节头 */
+.ch-head{
+  display:flex;align-items:center;gap:10px;margin:18px 0 12px;position:relative;z-index:2;
+}
+.ch-head .line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(168,232,223,.35))}
+.ch-head .tag{
+  padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:2px;
+  background:rgba(6,36,54,.7);border:1px solid var(--glass-line);color:var(--aqua-soft);white-space:nowrap;
+}
+.ch-head .tag.locked{color:var(--dim)}
+.ch-head .cnt{font-size:11px;color:var(--dim)}
+.ch-fog{filter:grayscale(.4) brightness(.8)}
+/* 区块节点 */
+.node{
+  position:relative;display:flex;align-items:center;gap:12px;
+  background:var(--glass);border:1px solid var(--glass-line);border-radius:18px;
+  padding:13px 14px;margin-bottom:14px;backdrop-filter:blur(7px);
+  cursor:pointer;transition:transform .15s,border-color .2s;
+  animation:nodeIn .5s ease both;
+}
+@keyframes nodeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.node:active{transform:scale(.98)}
+/* 轨道虚线 */
+.node::before{
+  content:"";position:absolute;left:37px;bottom:-15px;width:2px;height:15px;
+  background:repeating-linear-gradient(180deg,rgba(168,232,223,.35) 0 3px,transparent 3px 7px);
+}
+.node:last-child::before{display:none}
+.dot{
+  width:46px;height:46px;border-radius:50%;flex:0 0 auto;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.dot svg{width:26px;height:26px}
+.node.done .dot{background:rgba(63,208,201,.14);border:2px solid rgba(63,208,201,.55)}
+.node.now{
+  border-color:rgba(255,158,125,.6);
+  background:linear-gradient(135deg,rgba(255,122,92,.18),rgba(6,36,54,.6));
+  box-shadow:0 8px 24px rgba(255,106,77,.22);
+}
+.node.now .dot{background:rgba(255,122,92,.16);border:2px solid var(--coral);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,92,.4)}50%{box-shadow:0 0 0 9px rgba(255,122,92,0)}}
+.node.lock{opacity:.62;filter:saturate(.5)}
+.node.lock .dot{background:rgba(255,255,255,.06);border:2px solid rgba(159,198,203,.4)}
+.n-info{flex:1;min-width:0}
+.n-name{font-size:15px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.n-name .badge{font-size:9.5px;padding:2px 7px;border-radius:99px;letter-spacing:1px;font-weight:600}
+.node.now .badge{background:rgba(255,122,92,.25);color:#ffc9b3}
+.node.done .badge{background:rgba(63,208,201,.18);color:var(--aqua-soft)}
+.n-sub{margin-top:4px;font-size:11px;color:var(--dim)}
+.n-sub .req{color:#ffb39b}
+.n-hp{margin-top:6px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;width:86%}
+.n-hp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--aqua),var(--gold))}
+.n-act{flex:0 0 auto}
+.mini-btn{
+  padding:8px 15px;border-radius:99px;border:none;cursor:pointer;
+  font-family:var(--font);font-size:12.5px;font-weight:700;letter-spacing:1px;color:#fff;
+  background:linear-gradient(135deg,#ff9a72,var(--coral-deep));
+  box-shadow:0 6px 14px rgba(255,106,77,.32);transition:transform .15s;
+}
+.mini-btn:active{transform:scale(.92)}
+.mini-btn.ghost{background:rgba(63,208,201,.16);border:1px solid rgba(63,208,201,.4);color:var(--aqua-soft);box-shadow:none}
+.lock-ico{width:18px;height:18px;color:var(--dim)}
+.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+/* 潜水员标记 */
+.diver{
+  position:absolute;right:16px;top:-11px;font-size:10px;color:#04222f;font-weight:800;
+  background:linear-gradient(135deg,var(--aqua-soft),var(--aqua));padding:3px 10px;border-radius:99px;
+  box-shadow:0 4px 10px rgba(63,208,201,.4);letter-spacing:1px;z-index:2;
+}
+/* Toast */
+.toast{
+  position:absolute;left:50%;bottom:120px;transform:translate(-50%,16px);z-index:80;
+  padding:10px 18px;border-radius:99px;font-size:13px;color:#fff;letter-spacing:1px;
+  background:rgba(3,22,34,.92);border:1px solid var(--glass-line);
+  opacity:0;pointer-events:none;transition:all .28s;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="statusbar">
+    <span class="sb-time">9:41</span>
+    <span class="sb-right"><i class="sb-sig"></i><i class="sb-batt"></i></span>
+  </div>
+
+  <div class="scene">
+    <div class="rays"><i style="left:10%"></i><i style="left:58%;animation-delay:2.4s"></i></div>
+    <div class="bubs">
+      <i style="left:14%;width:9px;height:9px;animation-duration:11s"></i>
+      <i style="left:74%;width:12px;height:12px;animation-duration:9s;animation-delay:3s"></i>
+      <i style="left:46%;width:6px;height:6px;animation-duration:13s;animation-delay:1.4s"></i>
+    </div>
+  </div>
+
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div class="tb-row1">
+      <button class="back-btn" id="btnBack" title="返回主页">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="tb-title">珊瑚礁地图</div>
+      <div class="tb-space"></div>
+    </div>
+    <div class="res-row">
+      <span class="res-chip">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 C12 2 5 10.5 5 15 a7 7 0 0 0 14 0 C19 10.5 12 2 12 2z"/></svg>
+        氧气瓶 x3
+      </span>
+      <span class="res-chip">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 C12 3 6 10 6 14 a6 6 0 0 0 12 0 C18 10 12 3 12 3z" opacity=".9"/></svg>
+        珊瑚碎片 x46
+      </span>
+      <span class="res-chip">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="#0a4564"/></svg>
+        金币 x320
+      </span>
+    </div>
+  </div>
+
+  <!-- 长线目标 -->
+  <div class="goal-card">
+    <div class="row"><span class="lab">最终目标 · 唤醒整片珊瑚礁</span><span class="val">3 / 12 区块</span></div>
+    <div class="bar"><i style="width:25%"></i></div>
+    <p class="hint">每唤醒一个区块，就有新的鱼群回到这片海</p>
+  </div>
+
+  <!-- 区块地图 -->
+  <div class="map-scroll" id="map"></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* 舞台自适应缩放 */
+(function(){
+  var st=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(window.innerWidth/390,window.innerHeight/844,1);
+    st.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit);fit();
+})();
+try{if(window.parent&&window.parent!==window){window.parent.postMessage({t:'nav',p:'02'},'*')}}catch(e){}
+
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show')},1800);
+}
+
+/* 区块数据：done 已复苏 / now 当前推荐 / lock 锁定 */
+var ZONES=[
+  {id:1, ch:1, name:'向光台阶',  state:'done', hp:100},
+  {id:2, ch:1, name:'摇篮沙坪',  state:'done', hp:100},
+  {id:3, ch:1, name:'浅礁拱门',  state:'done', hp:100},
+  {id:4, ch:1, name:'晨光珊瑚台', state:'now',  hp:0},
+  {id:5, ch:2, name:'幽光小径',  state:'lock', need:'完成区块 4 后解锁'},
+  {id:6, ch:2, name:'蓝洞回廊',  state:'lock', need:'修复站达到 Lv.2'},
+  {id:7, ch:2, name:'灯笼礁林',  state:'lock', need:'前置区块未复苏'},
+  {id:8, ch:2, name:'星砂海谷',  state:'lock', need:'前置区块未复苏'},
+  {id:9, ch:3, name:'暮光阶地',  state:'lock', need:'章节未开放', fog:true},
+  {id:10,ch:3, name:'静水神殿',  state:'lock', need:'章节未开放', fog:true},
+  {id:11,ch:3, name:'深流花园',  state:'lock', need:'章节未开放', fog:true},
+  {id:12,ch:3, name:'初始之心',  state:'lock', need:'章节未开放', fog:true}
+];
+var CHAPTERS={
+  1:{name:'第 1 章 · 浅滩摇篮', desc:'阳光充足的浅水区，适合新手练习'},
+  2:{name:'第 2 章 · 幽光海谷', desc:'光线变弱，出现发光珊瑚与更复杂的地形'},
+  3:{name:'第 3 章 · 深渊花园', desc:'深层水域，藏有整片礁区的起源之谜'}
+};
+
+/* 小图标 */
+var ICO={
+  coral:'<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><g stroke="#ff8f6b" stroke-width="2.2"><path d="M12 21 V13"/><path d="M12 13 C12 9 8 8 6.5 4.5"/><path d="M12 13 C12 8 16 7 17.5 3.5"/><path d="M12 17 C9 15.5 7 15.5 5.5 13.5"/></g><circle cx="6.5" cy="4" r="1.6" fill="#ffc36b"/><circle cx="17.5" cy="3" r="1.6" fill="#ffc36b"/></svg>',
+  lock:'<svg class="lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10 V7 a4 4 0 0 1 8 0 v3"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="#3fd0c9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17 L19 7"/></svg>',
+  now:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff7a5c" stroke-width="2.2" stroke-linecap="round"><g stroke-width="2.2"><path d="M12 21 V13"/><path d="M12 13 C12 9 8 8 6.5 4.5"/><path d="M12 13 C12 8 16 7 17.5 3.5"/></g><circle cx="6.5" cy="4" r="1.6" fill="#ffc36b"/><circle cx="17.5" cy="3" r="1.6" fill="#ffc36b"/></svg>'
+};
+
+/* 渲染地图 */
+function render(){
+  var html='';
+  [1,2,3].forEach(function(ci){
+    var zones=ZONES.filter(function(z){return z.ch===ci});
+    var doneN=zones.filter(function(z){return z.state==='done'}).length;
+    var meta=CHAPTERS[ci];
+    var allLocked=zones.every(function(z){return z.state==='lock'});
+    html+='<div class="ch-head'+(allLocked?' ch-fog':'')+'">'
+      +'<span class="line"></span>'
+      +'<span class="tag'+(allLocked?' locked':'')+'">'+meta.name+'</span>'
+      +'<span class="cnt">'+doneN+' / '+zones.length+'</span>'
+      +'<span class="line"></span></div>';
+    zones.forEach(function(z){
+      var inner='';
+      if(z.state==='done'){
+        inner='<div class="dot">'+ICO.check+'</div>'
+          +'<div class="n-info"><div class="n-name">'+z.name+'<span class="badge">已复苏</span></div>'
+          +'<div class="n-sub">健康度 100% · 鱼群已回归</div>'
+          +'<div class="n-hp"><i style="width:100%"></i></div></div>'
+          +'<div class="n-act"><button class="mini-btn ghost" data-go="'+z.id+'">重玩</button></div>';
+      }else if(z.state==='now'){
+        inner='<div class="dot">'+ICO.now+'</div>'
+          +'<div class="n-info"><div class="n-name">'+z.name+'<span class="badge">推荐</span></div>'
+          +'<div class="n-sub">新区块 · 三株珊瑚待修复</div>'
+          +'<div class="n-hp"><i style="width:0%"></i></div></div>'
+          +'<div class="n-act"><button class="mini-btn" data-go="'+z.id+'">开始修复</button></div>';
+      }else{
+        inner='<div class="dot">'+ICO.lock+'</div>'
+          +'<div class="n-info"><div class="n-name">'+z.name+'</div>'
+          +'<div class="n-sub"><span class="req">'+z.need+'</span></div></div>'
+          +'<div class="n-act">'+ICO.lock+'</div>';
+      }
+      html+='<div class="node '+z.state+(z.fog?' ch-fog':'')+'" data-zone="'+z.id+'" style="animation-delay:'+((z.id-1)*0.05)+'s">'
+        +(z.state==='now'?'<span class="diver">潜水点</span>':'')
+        +inner+'</div>';
+    });
+  });
+  document.getElementById('map').innerHTML=html;
+}
+render();
+
+/* 交互：解锁判断与跳转 */
+document.getElementById('map').addEventListener('click',function(e){
+  var node=e.target.closest('.node');
+  if(!node)return;
+  var id=parseInt(node.getAttribute('data-zone'),10);
+  var z=ZONES.find(function(x){return x.id===id});
+  if(z.state==='lock'){
+    node.classList.remove('shake');void node.offsetWidth;
+    node.classList.add('shake');
+    toast(z.need+'，先修复前面的区块吧');
+    return;
+  }
+  location.href='03-gameplay.html?zone='+id;
+});
+
+/* 返回主页 */
+document.getElementById('btnBack').addEventListener('click',function(){
+  location.href='01-home.html';
+});
+</script>
+</body>
+</html>

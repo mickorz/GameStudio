@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>珊瑚之息 · 核心玩法</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+/* ---------- 核心玩法专属样式 ---------- */
+.play{gap:var(--sp-2);padding:var(--sp-3) var(--sp-4) 0}
+
+/* 场景层：UI 悬浮于水下场景之上，不遮挡核心视野 */
+.scene{position:absolute;inset:0;z-index:0;pointer-events:none}
+.scene svg{position:absolute}
+.sand{left:0;bottom:0;width:100%;height:110px}
+.seaweed{bottom:52px;width:34px;height:88px;transform-origin:bottom center;animation:weed 4.5s ease-in-out infinite alternate}
+@keyframes weed{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+
+/* 珊瑚：绝对定位摆放，交互时 pointer-events 打开 */
+.coral{position:absolute;pointer-events:auto;transition:filter .5s,transform var(--dur)}
+.coral:active{transform:scale(.96)}
+.coral svg{width:100%;height:100%;display:block}
+.coral--net{left:34px;bottom:96px;width:96px;height:120px}
+.coral--bleach{left:150px;bottom:110px;width:88px;height:96px}
+.coral--nutrient{right:36px;bottom:100px;width:104px;height:110px}
+/* 受损表现：渔网叠加线 / 白化褪色 / 营养不良暗淡 */
+.coral .dmg-net{opacity:1;transition:opacity .5s}
+.coral--bleach svg{filter:grayscale(.92) brightness(1.25);transition:filter .5s}
+.coral--nutrient svg{filter:brightness(.55) saturate(.45);transition:filter .5s}
+/* 复苏态：色彩绽放 + 光晕 */
+.coral.healed .dmg-net{opacity:0}
+.coral.healed--net svg{filter:none}
+.coral.healed--bleach svg{filter:none}
+.coral.healed--nutrient svg{filter:none}
+.coral.healed{filter:drop-shadow(0 0 16px rgba(49,214,178,.65))}
+
+/* 选中态 */
+.coral.selected{outline:none}
+.coral.selected::after{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:2px dashed rgba(255,199,106,.75);animation:spin 6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 健康度小牌（选中时显示） */
+.hp-tag{
+  position:absolute;top:-30px;left:50%;transform:translateX(-50%);
+  padding:3px 10px;border-radius:var(--r-pill);white-space:nowrap;
+  font-size:11px;font-weight:700;color:#04222f;
+  background:linear-gradient(180deg,#8ff0d8,var(--teal));
+  display:none;z-index:5;
+}
+.coral.selected .hp-tag{display:block}
+
+/* HUD：氧气 / 工具耐久 */
+.hud{position:relative;z-index:2;display:flex;gap:var(--sp-2);align-items:center}
+.hud .panel{padding:8px 12px;display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.hud .bar{flex:1}
+.hud .val{font-size:12px;font-weight:700;min-width:34px;text-align:right}
+.hud .lab{font-size:10px;color:var(--text-dim)}
+.o2-warn .bar-fill{background:linear-gradient(90deg,#ffb04d,var(--danger))}
+.o2-warn{animation:pulse-ring 1.2s ease-out infinite}
+
+/* 任务提示条 */
+.task{
+  position:relative;z-index:2;padding:8px 14px;
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;color:#eafff6;
+}
+.task b{color:var(--teal)}
+
+/* 底部工具坞 */
+.dock{
+  position:relative;z-index:2;margin-top:auto;
+  display:flex;flex-direction:column;gap:var(--sp-2);
+  padding-top:var(--sp-2);
+}
+.sel-hint{font-size:12px;color:var(--text-dim);text-align:center;min-height:18px}
+.tools{display:flex;gap:var(--sp-2)}
+.tool{
+  flex:1;min-height:76px;padding:10px 6px 8px;
+  border-radius:var(--r-m);
+  background:var(--surface);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:transform var(--dur),border-color var(--dur),filter var(--dur);
+}
+.tool:active{transform:scale(.94)}
+.tool.active{border-color:var(--coral);background:rgba(216,74,61,.2)}
+.tool svg{width:26px;height:26px;stroke-width:1.8;fill:none;stroke:var(--text);stroke-linecap:round;stroke-linejoin:round}
+.tool b{font-size:13px}
+.tool .mini-bar{width:44px}
+.tool[disabled]{filter:grayscale(.8) brightness(.6)}
+
+/* 修复粒子 */
+.pt{
+  position:absolute;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle,#d9fff2,var(--teal));
+  pointer-events:none;z-index:6;
+  animation:pt-fly .6s ease-out forwards;
+}
+@keyframes pt-fly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+
+/* 中央面板（暂停 / 氧气耗尽 / 完成 复用） */
+.mask{position:absolute;inset:0;z-index:20;background:rgba(2,14,28,.66);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center}
+.mask[hidden]{display:none}
+.modal{width:78%;padding:var(--sp-5);text-align:center;display:flex;flex-direction:column;gap:var(--sp-3)}
+.modal h3{font-size:20px}
+.modal p{font-size:13px;color:var(--text-dim)}
+.modal .btn{width:100%}
+</style>
+</head>
+<body>
+<div class="stage play safe-b">
+  <!-- 场景层 -->
+  <div class="scene">
+    <div class="beam" style="left:120px;--tilt:-4deg;opacity:.5"></div>
+    <div class="beam" style="left:250px;width:70px;--tilt:6deg;opacity:.4;animation-delay:-3s"></div>
+    <svg class="sand" viewBox="0 0 390 110" preserveAspectRatio="none">
+      <path d="M0 40 C90 18 170 44 250 30 C310 20 350 34 390 26 L390 110 L0 110 Z" fill="#33596e"/>
+      <path d="M0 62 C80 44 180 66 260 54 C320 46 356 56 390 50 L390 110 L0 110 Z" fill="#26485c"/>
+    </svg>
+    <svg class="seaweed" style="left:24px" viewBox="0 0 34 88">
+      <path d="M17 88 C10 66 24 52 15 32 C10 20 18 10 17 2" fill="none" stroke="#1f7a6d" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <svg class="seaweed" style="right:20px;animation-delay:-2s;height:70px" viewBox="0 0 34 88">
+      <path d="M17 88 C24 68 10 54 19 34 C24 22 16 12 17 4" fill="none" stroke="#1c6b60" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+
+    <!-- 珊瑚 1：鹿角珊瑚（渔网缠绕） -->
+    <div class="coral coral--net" id="c1">
+      <span class="hp-tag">健康度 0%</span>
+      <svg viewBox="0 0 96 120">
+        <g fill="none" stroke="#e8917f" stroke-width="8" stroke-linecap="round">
+          <path d="M48 118V78"/><path d="M48 84 C38 74 34 62 34 48"/>
+          <path d="M48 84 C58 74 63 60 63 46"/><path d="M34 60 C25 55 20 46 20 36"/>
+          <path d="M63 56 C72 51 77 42 77 33"/>
+        </g>
+        <g fill="#ffc9bd"><circle cx="20" cy="34" r="5"/><circle cx="34" cy="46" r="5"/><circle cx="63" cy="44" r="5"/><circle cx="77" cy="31" r="5"/></g>
+        <!-- 受损：废弃渔网叠加 -->
+        <g class="dmg-net" fill="none" stroke="rgba(240,244,248,.85)" stroke-width="2.6">
+          <path d="M18 52 L82 92 M82 50 L20 94 M30 40 L74 104 M70 38 L28 102 M44 34 L52 110 M56 36 L44 108"/>
+          <ellipse cx="50" cy="72" rx="34" ry="30"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 珊瑚 2：团扇珊瑚（白化） -->
+    <div class="coral coral--bleach" id="c2">
+      <span class="hp-tag">健康度 0%</span>
+      <svg viewBox="0 0 88 96">
+        <path d="M44 92 V64" stroke="#e8917f" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <path d="M44 64 C20 60 8 42 10 22 C30 14 58 14 78 22 C80 42 68 60 44 64 Z" fill="#f0b9ac" stroke="#e8917f" stroke-width="3"/>
+        <g stroke="#e8917f" stroke-width="2" opacity=".8">
+          <path d="M44 62V24 M30 60 L24 26 M58 60 L64 26 M20 54 L12 30 M68 54 L76 30"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 珊瑚 3：脑纹珊瑚（营养匮乏） -->
+    <div class="coral coral--nutrient" id="c3">
+      <span class="hp-tag">健康度 0%</span>
+      <svg viewBox="0 0 104 110">
+        <path d="M52 108 C24 100 10 80 12 56 C14 30 34 14 52 14 C70 14 90 30 92 56 C94 80 80 100 52 108 Z" fill="#d98a6f"/>
+        <g fill="none" stroke="#a85a44" stroke-width="4" stroke-linecap="round">
+          <path d="M30 78 C40 70 36 58 44 52 C52 46 50 36 58 32"/>
+          <path d="M70 80 C62 72 68 62 62 54 C56 46 62 40 66 34"/>
+          <path d="M26 56 C34 52 32 42 40 38 M76 58 C68 52 72 44 78 40"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- HUD：暂停 + 氧气 + 工具耐久 -->
+  <header class="hud">
+    <button class="icon-btn" id="pauseBtn" aria-label="暂停">
+      <svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+    </button>
+    <div class="panel" id="o2Box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9fdcff" stroke-width="2"><circle cx="9" cy="14" r="5"/><circle cx="17" cy="7" r="2.6"/></svg>
+      <div style="flex:1">
+        <div class="lab">氧气</div>
+        <div class="bar"><div class="bar-fill" id="o2Fill" style="width:100%"></div></div>
+      </div>
+      <span class="val" id="o2Val">100</span>
+    </div>
+    <div class="panel" id="durBox">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffd9a8" stroke-width="2"><path d="M14 6l4 4L8 20l-4 1 1-4L15 7z"/><path d="M13 7l4 4"/></svg>
+      <div style="flex:1">
+        <div class="lab">耐久</div>
+        <div class="bar"><div class="bar-fill" id="durFill" style="width:100%"></div></div>
+      </div>
+      <span class="val" id="durVal">100</span>
+    </div>
+  </header>
+
+  <!-- 任务目标条 -->
+  <div class="task panel">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#31d6b2" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+    清除受损状态，修复全部 3 株珊瑚 <b id="taskNum">（0/3）</b>
+  </div>
+
+  <!-- 底部工具坞 -->
+  <footer class="dock">
+    <div class="sel-hint" id="selHint">点击一株受损的珊瑚，选择对应工具开始修复</div>
+    <div class="tools">
+      <button class="tool" data-tool="brush" id="t-brush">
+        <svg viewBox="0 0 24 24"><path d="M4 20c0-3 2-5 5-5l7-9 3 2-7 9c0 3-2 5-5 5-2 0-3-1-3-2z"/><path d="M15 5l3 2"/></svg>
+        <b>清理刷</b>
+        <span class="mini-bar"><i id="dur-brush" style="width:100%"></i></span>
+      </button>
+      <button class="tool" data-tool="trowel" id="t-trowel">
+        <svg viewBox="0 0 24 24"><path d="M12 3v7M9 10h6l-1 5h-4l-1-5zM12 15v6"/></svg>
+        <b>移植铲</b>
+        <span class="mini-bar"><i id="dur-trowel" style="width:100%"></i></span>
+      </button>
+      <button class="tool" data-tool="feeder" id="t-feeder">
+        <svg viewBox="0 0 24 24"><path d="M10 3h4v4l3 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-3V3z"/><path d="M7 14h10"/></svg>
+        <b>喂育瓶</b>
+        <span class="mini-bar"><i id="dur-feeder" style="width:100%"></i></span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- 中央面板：暂停 / 氧气耗尽 / 任务完成 -->
+  <div class="mask" id="mask" hidden>
+    <div class="modal panel" id="modal"></div>
+  </div>
+</div>
+
+<script src="../shared/app.js"></script>
+<script>
+/* ============================================================
+   玩法状态机（模拟）：
+   珊瑚受损类型 -> 需要对应工具；正确操作 +34 健康度，3 次满格复苏
+   资源约束：氧气随时间消耗；工具每次正确操作消耗耐久
+   ============================================================ */
+var TYPES = {
+  net:     {tool:'brush',  label:'渔网缠绕', fix:'清理刷', healedCls:'healed--net'},
+  bleach:  {tool:'trowel', label:'珊瑚白化', fix:'移植铲', healedCls:'healed--bleach'},
+  nutrient:{tool:'feeder', label:'营养匮乏', fix:'喂育瓶', healedCls:'healed--nutrient'}
+};
+var NAMES = {net:'鹿角珊瑚', bleach:'团扇珊瑚', nutrient:'脑纹珊瑚'};
+var corals = [
+  {id:'c1', type:'net',      hp:0, healed:false, el:document.getElementById('c1')},
+  {id:'c2', type:'bleach',   hp:0, healed:false, el:document.getElementById('c2')},
+  {id:'c3', type:'nutrient', hp:0, healed:false, el:document.getElementById('c3')}
+];
+var toolDur = {brush:100, trowel:100, feeder:100};
+var curTool = null, curCoral = null;
+var healedCount = 0, o2 = 100, paused = false, finished = false;
+
+var $ = function(id){ return document.getElementById(id); };
+var o2Fill=$('o2Fill'), o2Val=$('o2Val'), o2Box=$('o2Box');
+var durFill=$('durFill'), durVal=$('durVal');
+
+/* ---------- 渲染 ---------- */
+function renderO2(){
+  o2Fill.style.width = o2 + '%';
+  o2Val.textContent = o2;
+  o2Box.classList.toggle('o2-warn', o2 <= 25);
+}
+function renderDur(){
+  Object.keys(toolDur).forEach(function(k){
+    $('dur-'+k).style.width = toolDur[k] + '%';
+    var btn = $('t-'+k);
+    btn.disabled = toolDur[k] <= 0;
+    if(toolDur[k] <= 0){ btn.classList.remove('active'); if(curTool===k) curTool=null; }
+  });
+  renderDur2();
+}
+function renderDur2(){
+  var d = curTool ? toolDur[curTool] : 100;
+  durFill.style.width = d + '%';
+  durVal.textContent = d;
+}
+function setHint(text){ $('selHint').textContent = text; }
+function renderTask(){
+  $('taskNum').textContent = '（' + healedCount + '/3）';
+}
+
+/* ---------- 交互：选中珊瑚 ---------- */
+corals.forEach(function(c){
+  c.el.addEventListener('click',function(){
+    if(c.healed){ reef.toast(NAMES[c.type] + ' 已复苏，去找下一株吧'); return; }
+    if(curCoral === c){ return; }
+    if(curCoral) curCoral.el.classList.remove('selected');
+    curCoral = c;
+    c.el.classList.add('selected');
+    c.el.querySelector('.hp-tag').textContent = '健康度 ' + c.hp + '%';
+    var t = TYPES[c.type];
+    setHint(NAMES[c.type] + ' · ' + t.label + '，建议使用「' + t.fix + '」');
+    if(curTool) tryApply();
+  });
+});
+
+/* ---------- 交互：选择工具 ---------- */
+document.querySelectorAll('.tool').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var k = btn.getAttribute('data-tool');
+    if(toolDur[k] <= 0){ reef.toast('该工具耐久耗尽，任务结束后可在商店补充'); return; }
+    curTool = k;
+    document.querySelectorAll('.tool').forEach(function(b){ b.classList.toggle('active', b===btn); });
+    renderDur2();
+    if(curCoral) tryApply();
+    else setHint('已选择「' + toolName(k) + '」，点击受损的珊瑚进行修复');
+  });
+});
+function toolName(k){ return {brush:'清理刷',trowel:'移植铲',feeder:'喂育瓶'}[k]; }
+
+/* ---------- 应用工具 ---------- */
+function tryApply(){
+  if(!curCoral || curCoral.healed || !curTool) return;
+  var t = TYPES[curCoral.type];
+  if(curTool === t.tool){
+    curCoral.hp = Math.min(100, curCoral.hp + 34);
+    curCoral.el.querySelector('.hp-tag').textContent = '健康度 ' + curCoral.hp + '%';
+    toolDur[curTool] = Math.max(0, toolDur[curTool] - 12);
+    spawnParticles(curCoral.el);
+    renderDur();
+    if(curCoral.hp >= 100) heal(curCoral);
+  }else{
+    curCoral.el.classList.remove('shake');
+    void curCoral.el.offsetWidth;
+    curCoral.el.classList.add('shake');
+    reef.toast('这株珊瑚是' + t.label + '，请使用「' + t.fix + '」');
+  }
+}
+
+/* ---------- 复苏 ---------- */
+function heal(c){
+  c.healed = true;
+  c.hp = 100;
+  c.el.classList.remove('selected');
+  c.el.classList.add('healed', TYPES[c.type].healedCls);
+  c.el.querySelector('.hp-tag').textContent = '已复苏';
+  curCoral = null;
+  healedCount++;
+  renderTask();
+  setHint('');
+  reef.toast(NAMES[c.type] + ' 复苏了！色彩重新绽放');
+  if(healedCount >= 3){
+    finished = true;
+    clearInterval(o2Timer);
+    setTimeout(function(){ openPanel('complete'); }, 900);
+  }
+}
+
+/* ---------- 粒子反馈 ---------- */
+function spawnParticles(el){
+  var r = el.getBoundingClientRect();
+  var s = document.querySelector('.stage').getBoundingClientRect();
+  var cx = r.left - s.left + r.width/2, cy = r.top - s.top + r.height/3;
+  for(var i=0;i<7;i++){
+    var p = document.createElement('span');
+    p.className = 'pt';
+    p.style.left = cx + 'px';
+    p.style.top = cy + 'px';
+    var ang = Math.random()*Math.PI*2, dist = 26 + Math.random()*30;
+    p.style.setProperty('--dx', Math.cos(ang)*dist + 'px');
+    p.style.setProperty('--dy', (Math.sin(ang)*dist - 24) + 'px');
+    document.querySelector('.stage').appendChild(p);
+    (function(node){ setTimeout(function(){ node.remove(); }, 650); })(p);
+  }
+}
+
+/* ---------- 氧气倒计时 ---------- */
+var o2Timer = setInterval(function(){
+  if(paused || finished) return;
+  o2--;
+  renderO2();
+  if(o2 === 25) reef.toast('氧气不足 25%，注意规划修复节奏');
+  if(o2 <= 0){ clearInterval(o2Timer); openPanel('o2out'); }
+}, 1000);
+
+/* ---------- 中央面板 ---------- */
+var mask = $('mask'), modal = $('modal');
+function openPanel(kind){
+  paused = true;
+  var html = '';
+  if(kind === 'pause'){
+    html = '<h3>任务暂停</h3><p>珊瑚在等你回来</p>' +
+      '<button class="btn btn--teal" data-act="resume">继续任务</button>' +
+      '<button class="btn btn--ghost" data-act="retry">重新开始</button>' +
+      '<button class="btn btn--ghost" data-goto="02-level-select.html">退出任务</button>';
+  }else if(kind === 'o2out'){
+    html = '<h3>氧气耗尽</h3><p>别担心，进度会保留。上浮补给后可继续修复。</p>' +
+      '<button class="btn btn--teal" data-act="refill">上浮补给（恢复氧气）</button>' +
+      '<button class="btn btn--ghost" data-goto="02-level-select.html">返回地图</button>';
+  }else{
+    html = '<h3>区块修复完成</h3><p>3 株珊瑚全部复苏，去看看结算与奖励吧</p>' +
+      '<button class="btn" data-goto="05-result.html">查看结算</button>' +
+      '<button class="btn btn--ghost" data-act="stay">留在场景中</button>';
+  }
+  modal.innerHTML = html;
+  mask.hidden = false;
+  modal.querySelectorAll('[data-act]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var act = btn.getAttribute('data-act');
+      mask.hidden = true;
+      if(act === 'resume'){ paused = false; }
+      else if(act === 'retry'){ location.reload(); }
+      else if(act === 'refill'){
+        o2 = 100; renderO2(); paused = false;
+        o2Timer = setInterval(tick, 1000);
+        reef.toast('氧气已补满，继续修复');
+      }
+      else if(act === 'stay'){ /* 场景观赏模式，氧气已停表 */ }
+    });
+  });
+}
+function tick(){
+  if(paused || finished) return;
+  o2--;
+  renderO2();
+  if(o2 <= 0){ clearInterval(o2Timer); openPanel('o2out'); }
+}
+
+$('pauseBtn').addEventListener('click',function(){ openPanel('pause'); });
+renderTask();
+setTimeout(function(){ reef.toast('提示：受损类型不同，需要的工具也不同'); }, 1200);
+</script>
+</body>
+</html>

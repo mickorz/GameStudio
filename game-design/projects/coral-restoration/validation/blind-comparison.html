@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Batch 4.4 匿名对照 · 《珊瑚礁修复站》三组 UI</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #10151c; color: #e2e8f0; margin: 0; padding: 24px; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; }
+  .note { font-size: 12px; color: #94a3b8; line-height: 1.6; max-width: 760px; }
+  table { border-collapse: collapse; margin-top: 12px; width: 100%; }
+  th, td { border: 1px solid #2b3648; padding: 10px; vertical-align: top; }
+  th { background: #1a2230; font-size: 13px; }
+  td { text-align: center; }
+  td img { width: 234px; height: auto; display: block; margin: 0 auto; border: 1px solid #2b3648; }
+  .score { margin-top: 6px; font-size: 11px; color: #94a3b8; }
+  .score input { width: 100px; }
+  .dims { font-size: 11px; color: #64748b; line-height: 1.5; margin-top: 4px; text-align: left; }
+  @media (max-width: 900px) { td img { width: 180px; } }
+</style>
+</head>
+<body>
+<h1>Batch 4.4 · 三组对照（匿名）</h1>
+<p class="note">
+同行 = 相同功能的界面（《珊瑚礁修复站》五界面：主界面 / 区块选择 / 核心玩法 / 新手教学 / 结算）；
+同列 = 同一方案的五张图。全部为 390×844@2x 真实渲染截图。<br>
+盲评顺序建议：先只看本页给每格按五维打分（视觉品质与美术一致性 30 / 玩法与交互适配度 25 /
+信息架构与流程完整性 20 / 原创性与游戏辨识度 15 / 工程可落地性 10，各维 1~10 分），
+完成全部打分后，再打开 <code>blind-mapping.json</code> 揭晓 X/Y/Z 对应的组别。<br>
+三组可交互原型路径：见 <code>exports/group-*/prototype/index.html</code>（揭晓分组后再交互试玩）。
+</p>
+
+<h2>① 游戏主界面</h2>
+<table><tr><th>X</th><th>Y</th><th>Z</th></tr><tr>
+<td><img src="screenshots/X/01-home.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Y/01-home.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Z/01-home.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+</tr></table>
+
+<h2>② 区块选择</h2>
+<table><tr><th>X</th><th>Y</th><th>Z</th></tr><tr>
+<td><img src="screenshots/X/02-level-select.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Y/02-level-select.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Z/02-level-select.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+</tr></table>
+
+<h2>③ 核心玩法</h2>
+<table><tr><th>X</th><th>Y</th><th>Z</th></tr><tr>
+<td><img src="screenshots/X/03-gameplay.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Y/03-gameplay.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Z/03-gameplay.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+</tr></table>
+
+<h2>④ 新手教学</h2>
+<table><tr><th>X</th><th>Y</th><th>Z</th></tr><tr>
+<td><img src="screenshots/X/04-tutorial.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Y/04-tutorial.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Z/04-tutorial.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+</tr></table>
+
+<h2>⑤ 结算</h2>
+<table><tr><th>X</th><th>Y</th><th>Z</th></tr><tr>
+<td><img src="screenshots/X/05-result.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Y/05-result.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+<td><img src="screenshots/Z/05-result.png"><div class="score">视觉<input type="number" min="1" max="10"> 适配<input type="number" min="1" max="10"> 架构<input type="number" min="1" max="10"> 原创<input type="number" min="1" max="10"> 落地<input type="number" min="1" max="10"></div></td>
+</tr></table>
+
+<h2>交互原型试玩（揭晓分组后）</h2>
+<p class="note">三组原型：<code>exports/group-a/prototype/index.html</code> ·
+<code>exports/group-b/prototype/index.html</code> ·
+<code>exports/group-c/prototype/index.html</code>（打开后按界内导航走
+主界面 → 区块选择 → 玩法 → 教学 → 结算 流程）。</p>
+</body>
+</html>

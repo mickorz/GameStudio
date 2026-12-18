@@ -1,0 +1,162 @@
+/* ============================================================
+   珊瑚之息 Reef Reborn · Group B 高保真原型
+   设计 tokens 与公共组件（五个界面统一引用，保证一致性）
+   ============================================================ */
+:root{
+  /* 色彩体系：深海渐层底 + 珊瑚暖强调 + 功能色 */
+  --bg-deep:#03203c;
+  --bg-mid:#0a4a6e;
+  --bg-shallow:#1187a0;
+  --surface:rgba(8,42,66,.78);
+  --surface-2:rgba(16,64,94,.66);
+  --line:rgba(148,224,255,.16);
+  --line-strong:rgba(148,224,255,.38);
+  --text:#ecf7ff;
+  --text-dim:#9fc6dc;
+  --text-faint:#61919f;
+  --coral:#ff6f5e;
+  --coral-deep:#d84a3d;
+  --teal:#31d6b2;
+  --gold:#ffc76a;
+  --danger:#ff5c5c;
+
+  /* 圆角 / 间距 / 触控热区 */
+  --r-s:10px;
+  --r-m:16px;
+  --r-l:22px;
+  --r-pill:999px;
+  --sp-1:4px;
+  --sp-2:8px;
+  --sp-3:12px;
+  --sp-4:16px;
+  --sp-5:20px;
+  --sp-6:24px;
+  --sp-8:32px;
+  --tap:44px;
+
+  /* 阴影与动效时长 */
+  --shadow-1:0 2px 10px rgba(0,12,26,.35);
+  --shadow-2:0 10px 28px rgba(0,12,26,.5);
+  --dur:.18s;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  min-height:100%;
+  display:flex;justify-content:center;align-items:flex-start;
+  background:#020e1c;color:var(--text);
+  font-family:"PingFang SC","HarmonyOS Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  line-height:1.5;
+  font-size:16px;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+
+/* 390x844 竖屏舞台（超矮视口时收缩高度，宽度基准不变） */
+.stage{
+  position:relative;width:390px;height:min(844px,100dvh);
+  overflow:hidden;flex:none;
+  background:linear-gradient(180deg,var(--bg-shallow) 0%,var(--bg-mid) 36%,var(--bg-deep) 82%,#02172b 100%);
+  display:flex;flex-direction:column;
+}
+
+/* 底部安全区 */
+.safe-b{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+
+/* 玻璃拟态面板 */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-m);
+  backdrop-filter:blur(10px);
+  box-shadow:var(--shadow-1);
+}
+
+/* 按钮体系：主 / 幽灵 / 青绿（成功向） / 通栏 */
+.btn{
+  min-height:52px;padding:12px 22px;border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);
+  font-weight:700;font-size:17px;letter-spacing:.04em;color:#fff;
+  background:linear-gradient(180deg,#ff8a6e,var(--coral) 55%,var(--coral-deep));
+  box-shadow:0 6px 18px rgba(216,74,61,.4),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform var(--dur),filter var(--dur);
+  user-select:none;
+}
+.btn:active{transform:scale(.96);filter:brightness(1.12)}
+.btn[disabled]{filter:grayscale(.8) brightness(.6);box-shadow:none}
+.btn--ghost{
+  background:rgba(148,224,255,.08);
+  border:1px solid var(--line-strong);
+  box-shadow:none;color:var(--text);
+}
+.btn--teal{
+  background:linear-gradient(180deg,#5ce6c4,var(--teal) 55%,#1ea88b);
+  box-shadow:0 6px 18px rgba(30,168,139,.4),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn--block{width:100%}
+.btn small{font-size:12px;font-weight:500;color:rgba(255,255,255,.85);letter-spacing:0}
+
+/* 44px 图标按钮 */
+.icon-btn{
+  width:var(--tap);height:var(--tap);border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(8,42,66,.6);border:1px solid var(--line);
+  transition:transform var(--dur),filter var(--dur);
+}
+.icon-btn:active{transform:scale(.92);filter:brightness(1.2)}
+.icon-btn svg{width:22px;height:22px;fill:none;stroke:var(--text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 通用进度条 */
+.bar{height:10px;border-radius:var(--r-pill);background:rgba(2,18,34,.6);overflow:hidden;border:1px solid var(--line)}
+.bar-fill{height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--teal),#8ff0d8);transition:width .4s ease}
+.bar-fill--warn{background:linear-gradient(90deg,#ffb04d,var(--danger))}
+
+/* toast 即时反馈 */
+.toast{
+  position:absolute;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,14px);z-index:90;
+  max-width:86%;padding:10px 16px;border-radius:var(--r-pill);
+  background:rgba(4,26,44,.92);border:1px solid var(--line-strong);
+  color:var(--text);font-size:14px;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity var(--dur),transform var(--dur);
+  box-shadow:var(--shadow-2);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 氛围：上升气泡 */
+@keyframes rise{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  12%{opacity:.8}
+  100%{transform:translateY(-115vh) translateX(14px);opacity:0}
+}
+.bub{
+  position:absolute;bottom:-30px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(190,235,255,.25) 58%,rgba(190,235,255,.06));
+  border:1px solid rgba(255,255,255,.28);
+  animation:rise linear infinite;pointer-events:none;
+}
+
+/* 氛围：水下光柱 */
+@keyframes sway{from{transform:translateX(-14px) rotate(var(--tilt,-6deg))}to{transform:translateX(14px) rotate(var(--tilt,6deg))}}
+.beam{
+  position:absolute;top:-12%;width:96px;height:70%;
+  background:linear-gradient(180deg,rgba(214,246,255,.34),rgba(214,246,255,0));
+  filter:blur(14px);transform-origin:top center;
+  animation:sway 7s ease-in-out infinite alternate;pointer-events:none;
+}
+
+/* 脉冲光环（当前目标引导） */
+@keyframes pulse-ring{
+  0%{box-shadow:0 0 0 0 rgba(49,214,178,.55)}
+  70%{box-shadow:0 0 0 12px rgba(49,214,178,0)}
+  100%{box-shadow:0 0 0 0 rgba(49,214,178,0)}
+}
+.pulse{animation:pulse-ring 1.6s ease-out infinite}
+
+/* 抖动（错误操作反馈） */
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-6px)}
+  40%,80%{transform:translateX(6px)}
+}
+.shake{animation:shake .4s ease}
