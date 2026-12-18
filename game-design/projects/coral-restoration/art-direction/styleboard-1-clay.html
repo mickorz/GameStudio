@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>美术方向 1 · 治愈系黏土风</title>
+<style>
+  body { margin:0; padding:32px; background:#FFF6EA; font-family:system-ui,sans-serif; color:#5B4636; }
+  h1 { font-size:22px; } .tag { display:inline-block; background:#FFD9B8; color:#8A5A2B; border-radius:999px; padding:4px 14px; font-size:12px; margin-right:8px; }
+  h2 { font-size:15px; margin:28px 0 12px; color:#8A5A2B; }
+  /* 黏土材质：双层厚阴影 + 低饱和暖色 + 无锐边 */
+  .clay { border-radius:24px; box-shadow: inset 0 -6px 0 rgba(0,0,0,0.08), inset 0 4px 0 rgba(255,255,255,0.45), 0 8px 0 rgba(0,0,0,0.06), 0 14px 24px rgba(0,0,0,0.08); }
+  .swatches { display:flex; gap:14px; }
+  .sw { width:72px; height:72px; }
+  .c1 { background:#FF9E7A; } .c2 { background:#7EC8A9; } .c3 { background:#6FA8DC; } .c4 { background:#FFD97D; } .c5 { background:#F2E8DC; }
+  .row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:12px 34px; font-size:15px; font-weight:700; color:#FFF6EA; background:#FF9E7A; border:none; cursor:pointer; }
+  .btn2 { display:inline-block; padding:12px 30px; font-size:14px; font-weight:700; color:#8A5A2B; background:#FFD97D; border:none; }
+  .card { width:150px; padding:16px; background:#F2E8DC; }
+  .card b { font-size:13px; } .card p { font-size:11px; line-height:1.5; opacity:0.75; margin-top:6px; }
+  /* 场景小样：黏土珊瑚 */
+  .scene { width:326px; height:200px; background:#BFE3D2; position:relative; overflow:hidden; }
+  .hill { position:absolute; border-radius:50% 50% 0 0; }
+  .coral { position:absolute; }
+  .blob { border-radius:46% 54% 52% 48%; }
+  .polyp { position:absolute; border-radius:50%; }
+</style></head><body>
+<h1>美术方向 ① · 治愈系黏土风（Claymorphic）</h1>
+<span class="tag">关键词</span><span class="tag">柔软材质</span><span class="tag">明亮低饱和</span><span class="tag">玩具感</span><span class="tag">厚实圆润</span>
+<h2>色彩体系（黏土色板）</h2>
+<div class="row swatches">
+  <div class="sw clay c1"></div><div class="sw clay c2"></div><div class="sw clay c3"></div>
+  <div class="sw clay c4"></div><div class="sw clay c5"></div>
+  <div style="font-size:11px; line-height:1.7;">珊瑚橙 #FF9E7A · 海藻绿 #7EC8A9<br>海水蓝 #6FA8DC · 沙金 #FFD97D · 米白底 #F2E8DC<br>文字 #5B4636（暖深棕，非纯黑）</div>
+</div>
+<h2>UI 组件样张</h2>
+<div class="row">
+  <button class="btn clay">开始修复</button>
+  <button class="btn2 clay">稍后再说</button>
+  <div class="card clay"><b>清理任务</b><p>移除海藻，让珊瑚重新呼吸。</p></div>
+  <div class="card clay"><b>移植任务</b><p>把健康珊瑚苗安放到新礁石上。</p></div>
+</div>
+<h2>场景小样（黏土珊瑚礁）</h2>
+<div class="scene clay">
+  <div class="hill" style="left:-40px; bottom:-60px; width:220px; height:140px; background:#A9D6BD;"></div>
+  <div class="hill" style="right:-30px; bottom:-80px; width:260px; height:170px; background:#96CBAA;"></div>
+  <div class="coral blob" style="left:36px; bottom:52px; width:56px; height:48px; background:#FF9E7A;"></div>
+  <div class="coral polyp" style="left:52px; bottom:92px; width:18px; height:18px; background:#FFB39A;"></div>
+  <div class="coral polyp" style="left:66px; bottom:88px; width:14px; height:14px; background:#FFB39A;"></div>
+  <div class="coral blob" style="left:130px; bottom:40px; width:44px; height:56px; background:#6FA8DC; border-radius:50% 50% 44% 56%;"></div>
+  <div class="coral blob" style="left:210px; bottom:56px; width:64px; height:40px; background:#7EC8A9;"></div>
+  <div class="coral polyp" style="left:226px; bottom:88px; width:16px; height:16px; background:#A9DCC0;"></div>
+  <div class="coral polyp" style="left:248px; bottom:84px; width:12px; height:12px; background:#A9DCC0;"></div>
+  <div class="coral polyp" style="right:36px; bottom:64px; width:26px; height:20px; background:#FFD97D; border-radius:50% 50% 40% 40%;"></div>
+</div>
+<p style="font-size:11px; margin-top:10px; opacity:0.7;">材质规则：所有元素双层内阴影（下暗上亮）模拟黏土厚度；无 1px 锐边；圆角永远不小于元素短边 40%。</p>
+</body></html>

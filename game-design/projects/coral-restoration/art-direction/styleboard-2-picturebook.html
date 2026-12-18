@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>美术方向 2 · 手绘海洋绘本风</title>
+<style>
+  body { margin:0; padding:32px; background:#F7F1E3; font-family:Georgia,'Songti SC',serif; color:#2E4057; }
+  h1 { font-size:22px; font-style:italic; } .tag { display:inline-block; border:1px solid #2E4057; border-radius:2px; padding:3px 12px; font-size:12px; margin-right:8px; }
+  h2 { font-size:15px; margin:28px 0 12px; color:#4A6FA5; }
+  .swatches { display:flex; gap:18px; align-items:flex-end; }
+  .sw-label { font-size:11px; text-align:center; margin-top:6px; font-style:italic; }
+  .btn { display:inline-block; padding:10px 32px; font-size:14px; color:#F7F1E3; background:#4A6FA5; border:2px solid #2E4057; border-radius:24px 20px 26px 18px; cursor:pointer; font-style:italic; }
+  .btn2 { display:inline-block; padding:10px 26px; font-size:13px; color:#2E4057; background:#E8C79A; border:2px solid #2E4057; border-radius:20px 26px 18px 24px; }
+  .card { width:170px; padding:14px 16px; background:#FFFDF7; border:2px solid #2E4057; border-radius:18px 14px 22px 12px; }
+  .card b { font-size:13px; } .card p { font-size:11px; line-height:1.6; opacity:0.8; margin-top:6px; }
+  .scene { width:326px; height:210px; background:#DDEBE8; border:2px solid #2E4057; border-radius:4px 10px 6px 14px; position:relative; overflow:hidden; }
+</style></head><body>
+<h1>美术方向 ② · 手绘海洋绘本风（Picture-book Watercolor）</h1>
+<span class="tag">关键词</span><span class="tag">水彩纹理</span><span class="tag">有机轮廓</span><span class="tag">留白呼吸</span><span class="tag">手写衬线</span>
+<h2>色彩体系（绘本水彩）</h2>
+<div class="swatches">
+  <div><svg width="80" height="60"><defs><filter id="wc1"><feTurbulence baseFrequency="0.04" numOctaves="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="12"/></filter></defs><rect width="80" height="60" fill="#4A6FA5" filter="url(#wc1)" opacity="0.85"/></svg><div class="sw-label">深海蓝</div></div>
+  <div><svg width="80" height="60"><rect width="80" height="60" fill="#E8C79A" filter="url(#wc1)" opacity="0.85"/></svg><div class="sw-label">沙滩米</div></div>
+  <div><svg width="80" height="60"><rect width="80" height="60" fill="#7FB8A4" filter="url(#wc1)" opacity="0.85"/></svg><div class="sw-label">海草青</div></div>
+  <div><svg width="80" height="60"><rect width="80" height="60" fill="#D97B7B" filter="url(#wc1)" opacity="0.85"/></svg><div class="sw-label">珊瑚红</div></div>
+  <div style="font-size:11px; line-height:1.7; margin-left:8px;">纸底 #F7F1E3 · 墨线 #2E4057<br>色块带 feTurbulence 置换 = 手绘晕染边</div>
+</div>
+<h2>UI 组件样张</h2>
+<div class="row">
+  <button class="btn">Begin Dive</button>
+  <button class="btn2">稍后再说</button>
+  <div class="card"><b>清理任务</b><p>移除海藻，让珊瑚重新呼吸。</p></div>
+  <div class="card"><b>移植任务</b><p>把健康珊瑚苗安放到新礁石上。</p></div>
+</div>
+<h2>场景小样（绘本海底）</h2>
+<div class="scene">
+  <svg width="322" height="206" viewBox="0 0 322 206">
+    <defs><filter id="wc"><feTurbulence baseFrequency="0.05" numOctaves="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="10"/></filter></defs>
+    <rect width="322" height="206" fill="#DDEBE8"/>
+    <ellipse cx="90" cy="40" rx="70" ry="30" fill="#BFD8D2" filter="url(#wc)" opacity="0.7"/>
+    <path d="M40 206 Q 60 150 50 120 Q 55 140 45 170 Z" fill="#7FB8A4" filter="url(#wc)"/>
+    <path d="M70 206 Q 90 140 82 110 Q 92 130 80 175 Z" fill="#5E9E8C" filter="url(#wc)"/>
+    <circle cx="180" cy="150" r="22" fill="#D97B7B" filter="url(#wc)"/>
+    <circle cx="172" cy="142" r="6" fill="#E8A0A0" filter="url(#wc)"/>
+    <circle cx="190" cy="145" r="5" fill="#E8A0A0" filter="url(#wc)"/>
+    <ellipse cx="250" cy="170" rx="40" ry="14" fill="#E8C79A" filter="url(#wc)"/>
+    <path d="M230 60 Q 260 90 290 55" stroke="#2E4057" stroke-width="1.5" fill="none" stroke-dasharray="4 5" opacity="0.6"/>
+    <circle cx="295" cy="50" r="4" fill="#D97B7B"/>
+    <text x="16" y="30" font-family="Georgia" font-style="italic" font-size="13" fill="#2E4057" opacity="0.75">The Reef, slowly waking...</text>
+  </svg>
+</div>
+<p style="font-size:11px; margin-top:10px; opacity:0.7;">材质规则：色块一律 feTurbulence 置换边；组件轮廓不对称圆角；标题用衬线斜体；留白 ≥30%。</p>
+</body></html>
