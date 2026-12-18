@@ -1,0 +1,4 @@
+[submodule "thirdparties/midscene-skills"]
+	path = thirdparties/midscene-skills
+	url = https://github.com/web-infra-dev/midscene-skills.git
+	branch = main

@@ -7,6 +7,7 @@
 | ID | 项目 | 仓库 | 本地路径 | 固定 commit | License | 复用策略 | 研究目的 |
 |---|---|---|---|---|---|---|---|
 | REF-001 | appllama | https://github.com/mickorz/webbuild-kb.git（子目录） | `E:\WorkProjects\webbuild-kb\workspace\appllama`（junction 链接到 `thirdparties/appllama`） | 引入时 webbuild-kb @ b9c8e5f | 未发现 LICENSE 文件 | 归属 mickorz（本人维护），可按需复用；123MB 采集产物不入库，仅本机链接查阅 | appllama 站点采集产物与回放报告（archive-appllama、replay-report.md、URL 清单），作为游戏站采集工作流参考 |
+| REF-002 | midscene-skills | https://github.com/web-infra-dev/midscene-skills.git | `thirdparties/midscene-skills`（submodule @ e683697，main） | e6836973627a20edc34b844a2e20d4180602ae5d | MIT License | 只读研究 | AI 视觉驱动的 UI 自动化 skills（自然语言操作界面），参考其技能编排与 AI 操作模式，服务 game-experience-capture-spec 的 AI 操作环节与 game-design-mcp 能力设计 |
 
 > 引入说明：appllama 是 webbuild-kb 仓库内的子目录（非独立 git 仓库），无法用 Submodule 引入；用 Windows junction 链接，`.gitignore` 排除内容不入库，本表仅登记元信息。固定 commit 指引入时 webbuild-kb 仓库的 HEAD。
 
