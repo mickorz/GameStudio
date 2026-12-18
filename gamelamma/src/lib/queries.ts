@@ -32,7 +32,7 @@ export function listGames(): GameListItem[] {
       .prepare("SELECT * FROM games ORDER BY captured_at DESC, game_id")
       .all() as GameRow[];
     const deckStmt = db.prepare(
-      "SELECT screen_id, name, image_path, video_path, video_bg FROM screens WHERE game_id=? AND image_path != '' ORDER BY screen_id LIMIT 6"
+      "SELECT screen_id, name, image_path, video_path, video_bg FROM screens WHERE game_id=? AND image_path != '' ORDER BY video_path IS NULL, screen_id LIMIT 6"
     );
     return rows.map((r) => ({
       gameId: r.game_id,
