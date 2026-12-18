@@ -162,6 +162,8 @@
 
   document.getElementById("btn-start").addEventListener("click", () => {
     modal.remove();
+    // P0-1：Stage B 起容器不再拦截 pointer（真实点击可命中玩法层目标）
+    teaching.style.pointerEvents = "none";
     // 目标环定位到实验体中心（屏幕空间投影，Fidelity Law 2）
     const r = target.getBoundingClientRect();
     ring.style.left = (r.left + r.width / 2 - 48) + "px";
@@ -172,6 +174,7 @@
   });
   document.getElementById("btn-skip").addEventListener("click", () => {
     modal.remove();
+    teaching.style.pointerEvents = "none";
     hint.textContent = "已跳过教学，可随时从工具栏重看";
     hint.classList.add("done");
     teaching.querySelector(".mask").remove();

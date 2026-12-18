@@ -1,0 +1,12 @@
+{
+  "commit": "58832a3",
+  "generatedAt": "2026-12-17",
+  "packageCount": 3,
+  "packages": {
+    "antpixelpuzzle": "91bee3e984148874e5cf75883d6144512a6518608731329040cebb7176496f01",
+    "crispy-squishy-3d": "4d8966b55898f3774d44d75498fbaa5dc12e028b55027c5756c8fedd4144dbc2",
+    "plop-toys": "c158313937fe92df5665a969124a38c332a5e2a42d1c3d4e358b090b75fa3cb9"
+  },
+  "files": 83,
+  "note": "T1 冻结：4.4-T3 执行时以实验开始时点的 git checkout 为准并重新生成本清单（packages/game-design-core computeFingerprint 同口径）"
+}
