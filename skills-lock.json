@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "android-device-automation": {
+      "commit": "e6836973627a20edc34b844a2e20d4180602ae5d",
+      "computedHash": "d8ecfa81561989eb285a204b7800e75899cea8607f86933a46956e5bf1a4dede",
+      "skillPath": "skills/android-automation/SKILL.md",
+      "source": "web-infra-dev/midscene-skills",
+      "sourceType": "github"
+    },
+    "browser-automation": {
+      "commit": "e6836973627a20edc34b844a2e20d4180602ae5d",
+      "computedHash": "fa576268c9fc3bd9148755f935fb4fefc88422929a54c775ee500927d1962b25",
+      "skillPath": "skills/browser/SKILL.md",
+      "source": "web-infra-dev/midscene-skills",
+      "sourceType": "github"
+    },
+    "computer-automation": {
+      "commit": "e6836973627a20edc34b844a2e20d4180602ae5d",
+      "computedHash": "fac6953ee5586eccab6ae044b376975b1c54d1fdd8c344023a0e699bca5e474b",
+      "skillPath": "skills/computer-automation/SKILL.md",
+      "source": "web-infra-dev/midscene-skills",
+      "sourceType": "github"
+    },
+    "harmonyos-device-automation": {
+      "commit": "e6836973627a20edc34b844a2e20d4180602ae5d",
+      "computedHash": "836beff1e8a7e561c1bb3c83d88690e8d4ee3d9fe984027a4c87a07c9f531713",
+      "skillPath": "skills/harmony-automation/SKILL.md",
+      "source": "web-infra-dev/midscene-skills",
+      "sourceType": "github"
+    },
+    "ios-device-automation": {
+      "commit": "e6836973627a20edc34b844a2e20d4180602ae5d",
+      "computedHash": "029b9bbd10e2b7c281a0cd9a9e93945a5ea629527c03fcc16968d6520aefdd5c",
+      "skillPath": "skills/ios-automation/SKILL.md",
+      "source": "web-infra-dev/midscene-skills",
+      "sourceType": "github"
+    },
+    "vitest-midscene-e2e": {
+      "commit": "e6836973627a20edc34b844a2e20d4180602ae5d",
+      "computedHash": "4ec0a5db3147ea887aa3f1be2ed2a325a2cdb041c7d44f290990101b75a1267c",
+      "skillPath": "skills/vitest-midscene-e2e/SKILL.md",
+      "source": "web-infra-dev/midscene-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
