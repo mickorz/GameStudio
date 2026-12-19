@@ -68,10 +68,6 @@ export default async function GameDetail({
   };
   const grouped = new Map<string, typeof screens>();
   const ungrouped: typeof screens = [];
-  // 组内排序：有视频的屏排最前（对齐 appllama 首 tile 视频）
-  for (const [, list] of grouped) {
-    list.sort((a, b) => Number(!!b.video_path) - Number(!!a.video_path));
-  }
 
   for (const s of screens) {
     const pf = primaryFlowOf(s);
@@ -94,6 +90,11 @@ export default async function GameDetail({
     } else {
       ungrouped.push(s);
     }
+  }
+
+  // 组内排序：有视频的屏排最前（对齐 appllama 首 tile 视频）
+  for (const [, list] of grouped) {
+    list.sort((a, b) => Number(!!b.video_path) - Number(!!a.video_path));
   }
 
   // 三大核心指标（票根区超大数字）
