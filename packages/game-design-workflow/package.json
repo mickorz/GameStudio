@@ -1,0 +1,16 @@
+{
+  "name": "@gamestudio/game-design-workflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GameStudio 接入统一持久化执行底座：游戏需求文档生成 Workflow 的业务入口（Web 页面 + 后端代理），经 workflow-client SDK 远程调用 pi-durable 执行服务",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@pi-durable-bot/workflow-client": "file:./vendor/pi-durable-bot-workflow-client-0.1.0.tgz"
+  }
+}
