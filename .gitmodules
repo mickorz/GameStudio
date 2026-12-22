@@ -6,3 +6,7 @@
 	path = thirdparties/open-pencil
 	url = https://github.com/open-pencil/open-pencil.git
 	branch = master
+[submodule "thirdparties/awesome-gamedev-agent-skills"]
+	path = thirdparties/awesome-gamedev-agent-skills
+	url = https://github.com/gamedev-skills/awesome-gamedev-agent-skills.git
+	branch = main
