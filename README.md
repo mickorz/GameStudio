@@ -51,11 +51,26 @@ docker compose up -d --build --project-directory gamelamma gamelamma
 `node scripts/ingestExample.mjs --prefix gamelamma`（36 项）、
 `node scripts/consistency-check.mts --prefix gamelamma`（Web↔MCP 一致性，34 项）。
 
+### 需求文档生成工作流（统一执行底座接入，Node 22+）
+
+依赖外部执行服务（[pi-durable-assistant](../pi-durable-assistant)）：需先启动统一持久化执行底座（`WORKFLOW_ENABLED=1` + 真实模型），并把 `packages/game-design-workflow/workflows/game-design-doc.workflow.js` 部署到其工作区 `.opencode/workflows/`。详见 [dev-docs/design/pi-durable-workflow-integration.md](dev-docs/design/pi-durable-workflow-integration.md)。
+
+```bash
+# SDK 经 vendor tarball 独立安装（依赖声明于 packages/game-design-workflow/package.json）
+npm install --prefix packages/game-design-workflow
+
+# 启动接入服务（业务页面 + API 代理；环境变量 EXEC_BASE_URL 指向执行服务，默认 127.0.0.1:3000）
+npm start --prefix packages/game-design-workflow   # 浏览器打开 http://127.0.0.1:8080
+```
+
+验收（需执行服务与 DASHSCOPE_API_KEY）：t59 真实模型全链——发起/幂等/事件流/产物 GDD.md/导入 GameLibrary/取消。
+
 ## 目录结构
 
 ```text
-GameLibrary/   游戏立项与开发项目（需求文档、源码工程）
+GameLibrary/   游戏立项与开发项目（需求文档、源码工程；workflow-exports/ 为工作流产物入库目录）
 game-research/ 游戏设计调研资料包
+packages/      工程化子包（game-design-core 契约与能力、game-design-mcp 检索入口、game-design-workflow 统一执行底座接入）
 docs/          读者向文档（含 zh-CN 中文版）
 dev-docs/      开发过程文档（随仓库入库）
 dev-examples/  开发期沙盒（随仓库入库，运行产物除外）
