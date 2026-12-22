@@ -10,3 +10,7 @@
 	path = thirdparties/awesome-gamedev-agent-skills
 	url = https://github.com/gamedev-skills/awesome-gamedev-agent-skills.git
 	branch = main
+[submodule "thirdparties/screenbench"]
+	path = thirdparties/screenbench
+	url = https://github.com/xintu1314/screenbench.git
+	branch = main
