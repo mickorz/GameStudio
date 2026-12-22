@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CanvasEditorElement, CanvasAnnotation } from "@/components/ModeSwitchTypes";
 
-// Screen Canvas Editor（Batch A.1：统一坐标系修复）
-// 三层结构：Viewport（裁剪）→ Scene（居中/缩放/平移，尺寸=图片基准）→ Image + Elements + Annotations
-// 截图与所有标注共享同一 Scene transform；标注用百分比定位（相对 Scene = 相对截图，严格对齐）
-// Fit to View 只操作 Scene 的 zoom/pan
+// Screen Canvas Editor（Batch A.2 终版）：
+// 五种尺寸分离：Viewport（容器裁剪）/ Scene（尺寸=图片真实尺寸）/ Image（100% 填充）/ Elements+Annotations（% 定位）/ Camera（等比 zoom+pan）
+// 尺寸未初始化时显示加载态（禁止固定尺寸兜底导致变形）
 
 type Tool = "select" | "rect";
 
@@ -29,7 +28,7 @@ export default function ScreenCanvasEditor({
   savedAt?: number | null;
   error?: string | null;
 }) {
-  const [zoom, setZoom] = useState<number | null>(null); // null = 待 Fit
+  const [zoom, setZoom] = useState<number | null>(null);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [tool, setTool] = useState<Tool>("select");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -38,33 +37,42 @@ export default function ScreenCanvasEditor({
   const [container, setContainer] = useState<{ w: number; h: number } | null>(null);
   const [drawStart, setDrawStart] = useState<{ x: number; y: number } | null>(null);
   const [draft, setDraft] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
-  const historyRef = useRef<{ undo: CanvasAnnotation[][]; redo: CanvasAnnotation[][] }>({ undo: [], redo: [] });
+  const undoStack = useRef<CanvasAnnotation[][]>([]);
+  const redoStack = useRef<CanvasAnnotation[][]>([]);
   const [historyVersion, setHistoryVersion] = useState(0);
   const viewportRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    mode: "pan" | "draw" | "move";
+    startX: number;
+    startY: number;
+    originPan: { x: number; y: number };
+    annId?: string;
+    origBounds?: { x: number; y: number; width: number; height: number } | null;
+  } | null>(null);
 
   const pushHistory = useCallback(
     (prev: CanvasAnnotation[]) => {
-      historyRef.current.undo = [...historyRef.current.undo.slice(-49), prev];
-      historyRef.current.redo = [];
+      undoStack.current = [...undoStack.current.slice(-49), prev];
+      redoStack.current = [];
       setHistoryVersion((v) => v + 1);
     },
     [],
   );
 
   const undo = useCallback(() => {
-    const prev = historyRef.current.undo.pop();
+    const prev = undoStack.current.pop();
     if (prev) {
-      historyRef.current.redo.push(annotations);
+      redoStack.current.push(annotations);
       onAnnotationsChange(prev);
       setHistoryVersion((v) => v + 1);
     }
   }, [annotations, onAnnotationsChange]);
 
   const redo = useCallback(() => {
-    const next = historyRef.current.redo.pop();
+    const next = redoStack.current.pop();
     if (next) {
-      historyRef.current.undo.push(annotations);
+      undoStack.current.push(annotations);
       onAnnotationsChange(next);
       setHistoryVersion((v) => v + 1);
     }
@@ -97,37 +105,65 @@ export default function ScreenCanvasEditor({
   }, []);
   const viewportElRef = useRef<HTMLDivElement | null>(null);
 
-  // Fit to View：只操作 Scene 的 zoom/pan（居中）
-  const fitToView = useCallback(() => {
-    if (!imgSize || !container) return;
-    const nz = Math.max(0.1, Math.min(3, Math.min(container.w / imgSize.w, container.h / imgSize.h) * 0.96));
-    setZoom(nz);
-    setPan({ x: (container.w - imgSize.w * nz) / 2, y: (container.h - imgSize.h * nz) / 2 });
-  }, [imgSize, container]);
+  // 图片尺寸初始化（P0）：纯 JS Image 探测（不依赖 DOM 渲染，缓存/网络/hydration 全覆盖）
+  // 未初始化不渲染 Scene（禁止固定尺寸兜底导致变形）
+  const [imgReady, setImgReady] = useState(false);
 
   useEffect(() => {
-    if (zoom === null && imgSize && container) fitToView();
-  }, [imgSize, container, zoom, fitToView]);
+    setImgSize(null);
+    setImgReady(false);
+    setZoom(null);
+    fitDoneRef.current = false;
+    let cancelled = false;
+    const probe = new Image();
+    probe.onload = () => {
+      if (cancelled) return;
+      setImgSize({ w: probe.naturalWidth, h: probe.naturalHeight });
+      setImgReady(true);
+    };
+    probe.onerror = () => {
+      if (!cancelled) setImgReady(true); // 加载失败也放行（显示占位）
+    };
+    probe.src = imageUrl;
+    return () => {
+      cancelled = true;
+    };
+  }, [imageUrl]);
 
-  // 窗口 resize 后重新适配（仅未手动缩放过时；简化：提供按钮手动触发）
-  const hasManualZoom = zoom !== null;
+  const fitDoneRef = useRef(false);
+
+  // Fit to View：imgSize + container 就绪后执行一次
+  useEffect(() => {
+    if (!imgReady || !imgSize || !container) return;
+    if (fitDoneRef.current) return;
+    const z = Math.max(0.1, Math.min(3, Math.min(container.w / imgSize.w, container.h / imgSize.h) * 0.96));
+    setZoom(z);
+    setPan({ x: (container.w - imgSize.w * z) / 2, y: (container.h - imgSize.h * z) / 2 });
+    fitDoneRef.current = true;
+  }, [imgReady, imgSize, container]);
+
+  const fitToView = useCallback(() => {
+    if (!imgSize || !container) return;
+    const z = Math.max(0.1, Math.min(3, Math.min(container.w / imgSize.w, container.h / imgSize.h) * 0.96));
+    setZoom(z);
+    setPan({ x: (container.w - imgSize.w * z) / 2, y: (container.h - imgSize.h * z) / 2 });
+  }, [imgSize, container]);
 
   // 滚轮缩放（围绕鼠标位置）
   const onWheel = useCallback(
     (e: React.WheelEvent) => {
       e.preventDefault();
-      if (!sceneRef.current) return;
-      const rect = sceneRef.current.getBoundingClientRect();
-      // 鼠标在 viewport 中的位置（scene 坐标系）
+      const scene = sceneRef.current;
+      if (!scene) return;
+      const rect = scene.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
       const factor = e.deltaY > 0 ? 0.9 : 1.1;
-      setZoom((z) => {
-        const nz = Math.max(0.1, Math.min(4, (z ?? 1) * factor));
-        // 围绕鼠标缩放：调整 pan 使鼠标下的场景点不动
+      setZoom((z0) => {
+        const nz = Math.max(0.1, Math.min(4, (z0 ?? 1) * factor));
         setPan((p) => ({
-          x: mx - ((mx - p.x) * nz) / (z ?? 1),
-          y: my - ((my - p.y) * nz) / (z ?? 1),
+          x: mx - ((mx - p.x) * nz) / (z0 ?? 1),
+          y: my - ((my - p.y) * nz) / (z0 ?? 1),
         }));
         return nz;
       });
@@ -135,28 +171,26 @@ export default function ScreenCanvasEditor({
     [],
   );
 
-
-  // 统一坐标转换入口：client 坐标 → 截图归一化坐标（0~1）
-  const clientToNormalized = useCallback((clientX: number, clientY: number) => {
-    const rect = sceneRef.current!.getBoundingClientRect();
-    return {
-      x: (clientX - rect.left) / rect.width,
-      y: (clientY - rect.top) / rect.height,
-    };
-  }, []);
-
-  const dragRef = useRef<{ mode: "pan" | "draw" | "move"; startX: number; startY: number; originPan: { x: number; y: number }; annId?: string; origBounds?: NonNullable<CanvasAnnotation["bounds"]> } | null>(null);
+  // 统一坐标转换：client → 截图归一化（0~1，相对 Scene 渲染尺寸）
+  const clientToNormalized = useCallback(
+    (clientX: number, clientY: number) => {
+      const scene = sceneRef.current;
+      if (!scene) return { x: 0, y: 0 };
+      const r = scene.getBoundingClientRect();
+      return { x: (clientX - r.left) / r.width, y: (clientY - r.top) / r.height };
+    },
+    [],
+  );
 
   function onViewportPointerDown(e: React.PointerEvent) {
-    // Space 或中键 = 平移 viewport
     if (spaceDown || e.button === 1) {
-      dragRef.current = { mode: "pan", startX: e.clientX, startY: e.clientY, originPan: pan };
+      dragRef.current = { mode: "pan", startX: e.clientX, startY: e.clientY, originPan: { ...pan } };
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
       return;
     }
     if (tool === "rect" && e.button === 0) {
       const p = clientToNormalized(e.clientX, e.clientY);
-      dragRef.current = { mode: "draw", startX: p.x, startY: p.y, originPan: pan };
+      dragRef.current = { mode: "draw", startX: p.x, startY: p.y, originPan: { ...pan } };
       setDrawStart(p);
       setDraft({ x: p.x, y: p.y, width: 0, height: 0 });
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -185,10 +219,10 @@ export default function ScreenCanvasEditor({
     if (d.mode === "draw") {
       const p = clientToNormalized(e.clientX, e.clientY);
       const bounds = {
-        x: +(Math.min(d.startX, p.x)).toFixed(4),
-        y: +(Math.min(d.startY, p.y)).toFixed(4),
-        width: +(Math.abs(p.x - d.startX)).toFixed(4),
-        height: +(Math.abs(p.y - d.startY)).toFixed(4),
+        x: +Math.min(d.startX, p.x).toFixed(4),
+        y: +Math.min(d.startY, p.y).toFixed(4),
+        width: +Math.abs(p.x - d.startX).toFixed(4),
+        height: +Math.abs(p.y - d.startY).toFixed(4),
       };
       if (bounds.width > 0.005 && bounds.height > 0.005) {
         const id = `ANN-${Date.now().toString(36)}`;
@@ -205,7 +239,7 @@ export default function ScreenCanvasEditor({
     if (!ann.bounds) return;
     e.stopPropagation();
     const p = clientToNormalized(e.clientX, e.clientY);
-    dragRef.current = { mode: "move", startX: p.x, startY: p.y, originPan: pan, annId: ann.id, origBounds: ann.bounds };
+    dragRef.current = { mode: "move", startX: p.x, startY: p.y, originPan: { ...pan }, annId: ann.id, origBounds: { ...ann.bounds } };
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     setSelectedId(ann.id);
   }
@@ -234,11 +268,10 @@ export default function ScreenCanvasEditor({
     onAnnotationsChange(annotations.map((a) => (a.id === id ? { ...a, ...patch } : a)));
   }
 
-  const hasUndo = historyVersion > 0 || historyRef.current.undo.length > 0;
-
-  // 渲染基准：截图 CSS 尺寸（Scene 尺寸 = 图片基准尺寸）
-  const sceneW = imgSize?.w ?? 390;
-  const sceneH = imgSize?.h ?? 844;
+  const hasUndo = historyVersion > 0 || undoStack.current.length > 0;
+  const hasRedo = redoStack.current.length > 0;
+  const sceneW = imgSize?.w ?? 0;
+  const sceneH = imgSize?.h ?? 0;
 
   const selAnnotation = annotations.find((a) => a.id === selectedId) ?? null;
   const selElement = elements.find((e) => e.id === selectedId) ?? null;
@@ -247,7 +280,14 @@ export default function ScreenCanvasEditor({
     <div className="flex flex-col gap-3">
       {/* 工具栏 */}
       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-        <span className="text-label-tertiary">缩放 {zoom != null ? (zoom * 100).toFixed(0) : "-"}%</span>
+        <span className="text-label-tertiary">
+          缩放{" "}
+          {zoom != null ? (
+            (zoom * 100).toFixed(0) + "%"
+          ) : (
+            <span className="text-brand">初始化中…</span>
+          )}
+        </span>
         <button onClick={() => setZoom((z) => Math.max(0.1, (z ?? 1) * 0.85))} className="rounded border border-sep px-1.5 py-0.5 text-label-secondary">−</button>
         <button onClick={fitToView} className="rounded border border-sep px-1.5 py-0.5 text-label-secondary">适应画布</button>
         <button onClick={() => setZoom((z) => Math.min(4, (z ?? 1) * 1.15))} className="rounded border border-sep px-1.5 py-0.5 text-label-secondary">+</button>
@@ -259,6 +299,7 @@ export default function ScreenCanvasEditor({
           {tool === "rect" ? "绘制标注中（Esc 退出）" : "新建标注"}
         </button>
         <button onClick={undo} disabled={!hasUndo} className="rounded border border-sep px-2 py-0.5 text-label-secondary enabled:hover:text-label-primary disabled:opacity-40">撤销</button>
+        <button onClick={redo} disabled={!hasRedo} className="rounded border border-sep px-2 py-0.5 text-label-secondary enabled:hover:text-label-primary disabled:opacity-40">重做</button>
         <span className="ml-auto flex items-center gap-3">
           {saving && <span className="text-label-tertiary">保存中…</span>}
           {savedAt && !saving && <span className="text-brand">已保存 ✓</span>}
@@ -273,7 +314,7 @@ export default function ScreenCanvasEditor({
         </span>
       </div>
 
-      {/* 三栏：图层 / 画布 / 属性 */}
+      {/* 三栏：图层 / 画布 Viewport / 属性 */}
       <div className="flex min-h-0 gap-4" style={{ height: "calc(100vh - 240px)", minHeight: 480 }}>
         {/* 图层 */}
         <div className="w-[240px] shrink-0 overflow-hidden rounded-[18px] border border-sep bg-ink-soft">
@@ -299,7 +340,7 @@ export default function ScreenCanvasEditor({
           </ul>
         </div>
 
-        {/* 画布 Viewport（Scene 统一坐标系） */}
+        {/* 画布 Viewport（Scene 统一坐标系：截图与标注共享 transform） */}
         <div
           ref={(el) => {
             viewportElRef.current = el;
@@ -308,96 +349,105 @@ export default function ScreenCanvasEditor({
           className="relative min-w-0 flex-1 overflow-hidden rounded-[18px] border border-sep bg-ink"
           onWheel={onWheel}
         >
-          {/* Scene：尺寸 = 截图基准，transform 统一（截图与标注同层） */}
-          <div
-            ref={sceneRef}
-            className="absolute left-0 top-0 origin-top-left"
-            style={{
-              width: sceneW,
-              height: sceneH,
-              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom ?? 1})`,
-              cursor: spaceDown ? "grab" : tool === "rect" ? "crosshair" : "default",
-            }}
-            onPointerDown={onViewportPointerDown}
-            onPointerMove={onViewportPointerMove}
-            onPointerUp={onViewportPointerUp}
-          >
-            {/* 原始截图（100% 填充 Scene） */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imageUrl}
-              alt={alt}
-              className="pointer-events-none block select-none"
-              draggable={false}
-              style={{ width: "100%", height: "100%" }}
-              onLoad={(e) => setImgSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
-            />
-            {/* 元素标注框（采集只读，点击选中） */}
-            {elements
-              .filter((el) => el.bounds)
-              .map((el) => {
-                const b = el.bounds!;
-                const sel = selectedId === el.id;
-                return (
-                  <div
-                    key={el.id}
-                    title={el.name ?? el.id}
-                    onClick={() => setSelectedId(el.id)}
-                    className="absolute border transition-colors"
-                    style={{
-                      left: `${b.x * 100}%`,
-                      top: `${b.y * 100}%`,
-                      width: `${b.width * 100}%`,
-                      height: `${b.height * 100}%`,
-                      borderWidth: sel ? 2 : 1,
-                      borderStyle: "solid",
-                      borderColor: sel ? "#ffb300" : "rgba(255,179,0,0.35)",
-                      background: sel ? "rgba(255,179,0,0.08)" : "transparent",
-                      pointerEvents: "auto",
-                    }}
-                  />
-                );
-              })}
-            {/* 人工标注矩形（可拖动） */}
-            {annotations
-              .filter((a) => a.bounds)
-              .map((a) => {
-                const b = a.bounds!;
-                const sel = selectedId === a.id;
-                return (
-                  <div
-                    key={a.id}
-                    title={a.name}
-                    onPointerDown={(e) => onAnnotationPointerDown(e as unknown as React.PointerEvent, a)}
-                    onPointerMove={onAnnotationPointerMove}
-                    onPointerUp={onAnnotationPointerUp}
-                    className="absolute cursor-move border-2"
-                    style={{
-                      left: `${b.x * 100}%`,
-                      top: `${b.y * 100}%`,
-                      width: `${b.width * 100}%`,
-                      height: `${b.height * 100}%`,
-                      borderColor: a.color ?? "#ffb300",
-                      background: sel ? "rgba(255,179,0,0.12)" : "rgba(255,179,0,0.04)",
-                    }}
-                  />
-                );
-              })}
-            {/* 绘制草稿 */}
-            {draft && (
-              <div
-                className="pointer-events-none absolute border-2 border-brand bg-brand/10"
-                style={{
-                  left: `${draft.x * 100}%`,
-                  top: `${draft.y * 100}%`,
-                  width: `${draft.width * 100}%`,
-                  height: `${draft.height * 100}%`,
-                }}
+          {/* 尺寸未初始化：加载占位，不渲染变形画面 */}
+          {!imgReady ? (
+            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-label-tertiary">图片尺寸初始化中…</div>
+          ) : (
+            <div
+              ref={sceneRef}
+              className="absolute left-0 top-0 origin-top-left"
+              style={{
+                width: sceneW,
+                height: sceneH,
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom ?? 1})`,
+                cursor: spaceDown ? "grab" : tool === "rect" ? "crosshair" : "default",
+              }}
+              onPointerDown={onViewportPointerDown}
+              onPointerMove={onViewportPointerMove}
+              onPointerUp={onViewportPointerUp}
+            >
+              {/* 原始截图（等比填充 Scene：Scene 宽高比 = 图片宽高比，无变形） */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt={alt}
+                className="pointer-events-none block select-none"
+                draggable={false}
+                style={{ width: sceneW, height: sceneH }}
               />
-            )}
-          </div>
+              {/* 元素标注框（采集只读，点击选中） */}
+              {elements
+                .filter((el) => el.bounds)
+                .map((el) => {
+                  const b = el.bounds!;
+                  const sel = selectedId === el.id;
+                  return (
+                    <div
+                      key={el.id}
+                      title={el.name ?? el.id}
+                      onClick={() => setSelectedId(el.id)}
+                      className="absolute border transition-colors"
+                      style={{
+                        left: `${b.x * 100}%`,
+                        top: `${b.y * 100}%`,
+                        width: `${b.width * 100}%`,
+                        height: `${b.height * 100}%`,
+                        borderWidth: sel ? 2 : 1,
+                        borderStyle: "solid",
+                        borderColor: sel ? "#ffb300" : "rgba(255,179,0,0.35)",
+                        background: sel ? "rgba(255,179,0,0.08)" : "transparent",
+                        pointerEvents: "auto",
+                      }}
+                    />
+                  );
+                })}
+              {/* 人工标注矩形（可拖动） */}
+              {annotations
+                .filter((a) => a.bounds)
+                .map((a) => {
+                  const b = a.bounds!;
+                  const sel = selectedId === a.id;
+                  return (
+                    <div
+                      key={a.id}
+                      title={a.name}
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        const p = clientToNormalized(e.clientX, e.clientY);
+                        dragRef.current = { mode: "move", startX: p.x, startY: p.y, originPan: { ...pan }, annId: a.id, origBounds: a.bounds ? { ...a.bounds } : null };
+                        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+                        setSelectedId(a.id);
+                      }}
+                      onPointerMove={onAnnotationPointerMove}
+                      onPointerUp={onAnnotationPointerUp}
+                      className="absolute cursor-move border-2"
+                      style={{
+                        left: `${b.x * 100}%`,
+                        top: `${b.y * 100}%`,
+                        width: `${b.width * 100}%`,
+                        height: `${b.height * 100}%`,
+                        borderColor: a.color ?? "#ffb300",
+                        background: sel ? "rgba(255,179,0,0.12)" : "rgba(255,179,0,0.04)",
+                      }}
+                    />
+                  );
+                })}
+              {/* 绘制草稿 */}
+              {draft && (
+                <div
+                  className="pointer-events-none absolute border-2 border-brand bg-brand/10"
+                  style={{
+                    left: `${draft.x * 100}%`,
+                    top: `${draft.y * 100}%`,
+                    width: `${draft.width * 100}%`,
+                    height: `${draft.height * 100}%`,
+                  }}
+                />
+              )}
+            </div>
+          )}
 
-          {/* Viewport 底部提示 */}
+          {/* Viewport 提示 */}
           <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] text-label-tertiary/70">
             {spaceDown ? "Space 平移模式" : "滚轮缩放 · Space+拖拽平移"}
           </span>
