@@ -2,3 +2,7 @@
 	path = thirdparties/midscene-skills
 	url = https://github.com/web-infra-dev/midscene-skills.git
 	branch = main
+[submodule "thirdparties/open-pencil"]
+	path = thirdparties/open-pencil
+	url = https://github.com/open-pencil/open-pencil.git
+	branch = master
