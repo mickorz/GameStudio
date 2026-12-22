@@ -53,7 +53,7 @@ COPY --from=build /packages/game-design-core/node_modules /packages/game-design-
 RUN mkdir -p node_modules/@gamestudio && ln -sf /packages/game-design-core node_modules/@gamestudio/game-design-core
 
 # 数据目录
-RUN mkdir -p /data/db && chown -R lamma:nodejs /data /app
+RUN mkdir -p /data/db /data/annotations && chown -R lamma:nodejs /data /app
 USER lamma
 
 COPY --chmod=755 gamelamma/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

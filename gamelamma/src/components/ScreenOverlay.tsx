@@ -1,19 +1,13 @@
 "use client";
 
+import type { CanvasEditorElement } from "@/components/ModeSwitchTypes";
+
 import { useState } from "react";
 
 // 元素标注叠层（P1 T9，清单 B5）：截图上按 bounds 画框，框与下方列表双向联动
 // bounds 为 0~1 归一化坐标，直接换算百分比定位；无需知道图片实际尺寸
 
-export interface OverlayElement {
-  id: string;
-  name?: string;
-  type?: string;
-  position?: string;
-  bounds?: { x: number; y: number; width: number; height: number };
-  style?: Record<string, unknown>;
-  source?: string;
-}
+
 
 export default function ScreenOverlay({
   imageUrl,
@@ -22,7 +16,7 @@ export default function ScreenOverlay({
 }: {
   imageUrl: string;
   alt: string;
-  elements: OverlayElement[];
+  elements: CanvasEditorElement[];
 }) {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);

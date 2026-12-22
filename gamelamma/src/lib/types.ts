@@ -163,3 +163,22 @@ export interface PaletteEntry {
   hex: string;
   scenes: string;
 }
+
+// 画布编辑器共享类型（ModeSwitchTypes re-export；ScreenDetailClient/ScreenCanvasEditor/queries 共用）
+export interface CanvasEditorElement {
+  id: string;
+  name?: string | null;
+  type?: string | null;
+  position?: string | null;
+  bounds?: { x: number; y: number; width: number; height: number } | null;
+  style?: Record<string, unknown> | null;
+  source?: string | null;
+}
+
+export interface CanvasAnnotation {
+  id: string;
+  name?: string;
+  note?: string;
+  bounds?: { x: number; y: number; width: number; height: number } | null;
+  color?: string;
+}
