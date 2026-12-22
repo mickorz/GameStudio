@@ -1,146 +1,288 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CanvasEditorElement, CanvasAnnotation } from "@/components/ModeSwitchTypes";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-// Screen Canvas Editor v1（界面画布编辑器）：
-// 原始截图锁定背景 + UI Elements 自动转标注矩形 + 图层列表 + 属性面板
-// + 平移缩放 + 新增/编辑标注 + 撤销重做 + 保存（标注单独存 captures/annotations，不污染采集证据）
-
-
-export interface CanvasDoc {
-  elements: CanvasEditorElement[]; // 来自采集（只读）
-  annotations: CanvasAnnotation[]; // 人工标注（可编辑）
-}
+// Screen Canvas Editor（Batch A.1：统一坐标系修复）
+// 三层结构：Viewport（裁剪）→ Scene（居中/缩放/平移，尺寸=图片基准）→ Image + Elements + Annotations
+// 截图与所有标注共享同一 Scene transform；标注用百分比定位（相对 Scene = 相对截图，严格对齐）
+// Fit to View 只操作 Scene 的 zoom/pan
 
 type Tool = "select" | "rect";
 
 export default function ScreenCanvasEditor({
   imageUrl,
   alt,
-  doc,
-  onSave,
+  elements,
+  annotations,
+  onAnnotationsChange,
   saving,
   savedAt,
+  error,
 }: {
   imageUrl: string;
   alt: string;
-  doc: CanvasDoc;
-  onSave: (annotations: CanvasAnnotation[]) => void;
+  elements: CanvasEditorElement[];
+  annotations: CanvasAnnotation[];
+  onAnnotationsChange: (next: CanvasAnnotation[]) => void;
   saving?: boolean;
   savedAt?: number | null;
+  error?: string | null;
 }) {
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState<number | null>(null); // null = 待 Fit
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [tool, setTool] = useState<Tool>("select");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [annotations, setAnnotations] = useState<CanvasAnnotation[]>(doc.annotations);
-  const [undoStack, setUndoStack] = useState<CanvasAnnotation[][]>([]);
-  const [redoStack, setRedoStack] = useState<CanvasAnnotation[][]>([]);
+  const [spaceDown, setSpaceDown] = useState(false);
+  const [imgSize, setImgSize] = useState<{ w: number; h: number } | null>(null);
+  const [container, setContainer] = useState<{ w: number; h: number } | null>(null);
   const [drawStart, setDrawStart] = useState<{ x: number; y: number } | null>(null);
-  const [draft, setDraft] = useState<CanvasAnnotation["bounds"] | null>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const [draft, setDraft] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const historyRef = useRef<{ undo: CanvasAnnotation[][]; redo: CanvasAnnotation[][] }>({ undo: [], redo: [] });
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
 
-  const allLayers = useMemo(
-    () => [
-      ...doc.elements.map((e) => ({ kind: "element" as const, id: e.id, name: e.name, el: e as unknown as CanvasEditorElement, isAnn: false })),
-      ...annotations.map((a) => ({ kind: "annotation" as const, id: a.id, name: a.name, el: a as unknown as CanvasEditorElement, isAnn: true })),
-    ],
-    [doc.elements, annotations],
-  );
-  const active = allLayers.find((l) => l.id === selectedId) ?? null;
-  const activeAnnotation = annotations.find((a) => a.id === selectedId) ?? null;
-
-  const commit = useCallback(
-    (next: CanvasAnnotation[]) => {
-      setUndoStack((u) => [...u.slice(-49), annotations]);
-      setRedoStack([]);
-      setAnnotations(next);
+  const pushHistory = useCallback(
+    (prev: CanvasAnnotation[]) => {
+      historyRef.current.undo = [...historyRef.current.undo.slice(-49), prev];
+      historyRef.current.redo = [];
+      setHistoryVersion((v) => v + 1);
     },
-    [annotations],
+    [],
   );
 
   const undo = useCallback(() => {
-    setUndoStack((u) => {
-      if (!u.length) return u;
-      setRedoStack((r) => [...r, annotations]);
-      setAnnotations(u[u.length - 1]);
-      return u.slice(0, -1);
-    });
-  }, [annotations]);
-  const redo = useCallback(() => {
-    setRedoStack((r) => {
-      if (!r.length) return r;
-      setUndoStack((u) => [...u, annotations]);
-      setAnnotations(r[r.length - 1]);
-      return r.slice(1);
-    });
-  }, [annotations]);
-
-  // 画布内相对坐标（0~1，与 bounds 坐标系一致）
-  function toRel(e: React.PointerEvent) {
-    const r = stageRef.current!.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-  }
-
-  function onStagePointerDown(e: React.PointerEvent) {
-    if (tool !== "rect") return;
-    const p = toRel(e);
-    setDrawStart(p);
-    setDraft({ x: p.x, y: p.y, width: 0, height: 0 });
-  }
-  function onStagePointerMove(e: React.PointerEvent) {
-    if (!drawStart) return;
-    const p = toRel(e);
-    setDraft({
-      x: Math.min(drawStart.x, p.x),
-      y: Math.min(drawStart.y, p.y),
-      width: Math.abs(p.x - drawStart.x),
-      height: Math.abs(p.y - drawStart.y),
-    });
-  }
-  function onStagePointerUp() {
-    if (drawStart && draft && draft.width > 0.01 && draft.height > 0.01) {
-      const id = `ANN-${Date.now().toString(36)}`;
-      commit([...annotations, { id, name: `新标注 ${annotations.length + 1}`, bounds: draft, color: "#ffb300" }]);
-      setSelectedId(id);
+    const prev = historyRef.current.undo.pop();
+    if (prev) {
+      historyRef.current.redo.push(annotations);
+      onAnnotationsChange(prev);
+      setHistoryVersion((v) => v + 1);
     }
-    setDrawStart(null);
-    setDraft(null);
+  }, [annotations, onAnnotationsChange]);
+
+  const redo = useCallback(() => {
+    const next = historyRef.current.redo.pop();
+    if (next) {
+      historyRef.current.undo.push(annotations);
+      onAnnotationsChange(next);
+      setHistoryVersion((v) => v + 1);
+    }
+  }, [annotations, onAnnotationsChange]);
+
+  // Space 平移模式
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.code === "Space") setSpaceDown(true);
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code === "Space") setSpaceDown(false);
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  // Viewport 尺寸（ResizeObserver）
+  const viewportRefCb = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      const r = entries[0].contentRect;
+      setContainer({ w: r.width, h: r.height });
+    });
+    ro.observe(el);
+  }, []);
+  const viewportElRef = useRef<HTMLDivElement | null>(null);
+
+  // Fit to View：只操作 Scene 的 zoom/pan（居中）
+  const fitToView = useCallback(() => {
+    if (!imgSize || !container) return;
+    const nz = Math.max(0.1, Math.min(3, Math.min(container.w / imgSize.w, container.h / imgSize.h) * 0.96));
+    setZoom(nz);
+    setPan({ x: (container.w - imgSize.w * nz) / 2, y: (container.h - imgSize.h * nz) / 2 });
+  }, [imgSize, container]);
+
+  useEffect(() => {
+    if (zoom === null && imgSize && container) fitToView();
+  }, [imgSize, container, zoom, fitToView]);
+
+  // 窗口 resize 后重新适配（仅未手动缩放过时；简化：提供按钮手动触发）
+  const hasManualZoom = zoom !== null;
+
+  // 滚轮缩放（围绕鼠标位置）
+  const onWheel = useCallback(
+    (e: React.WheelEvent) => {
+      e.preventDefault();
+      if (!sceneRef.current) return;
+      const rect = sceneRef.current.getBoundingClientRect();
+      // 鼠标在 viewport 中的位置（scene 坐标系）
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const factor = e.deltaY > 0 ? 0.9 : 1.1;
+      setZoom((z) => {
+        const nz = Math.max(0.1, Math.min(4, (z ?? 1) * factor));
+        // 围绕鼠标缩放：调整 pan 使鼠标下的场景点不动
+        setPan((p) => ({
+          x: mx - ((mx - p.x) * nz) / (z ?? 1),
+          y: my - ((my - p.y) * nz) / (z ?? 1),
+        }));
+        return nz;
+      });
+    },
+    [],
+  );
+
+
+  // 统一坐标转换入口：client 坐标 → 截图归一化坐标（0~1）
+  const clientToNormalized = useCallback((clientX: number, clientY: number) => {
+    const rect = sceneRef.current!.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) / rect.width,
+      y: (clientY - rect.top) / rect.height,
+    };
+  }, []);
+
+  const dragRef = useRef<{ mode: "pan" | "draw" | "move"; startX: number; startY: number; originPan: { x: number; y: number }; annId?: string; origBounds?: NonNullable<CanvasAnnotation["bounds"]> } | null>(null);
+
+  function onViewportPointerDown(e: React.PointerEvent) {
+    // Space 或中键 = 平移 viewport
+    if (spaceDown || e.button === 1) {
+      dragRef.current = { mode: "pan", startX: e.clientX, startY: e.clientY, originPan: pan };
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      return;
+    }
+    if (tool === "rect" && e.button === 0) {
+      const p = clientToNormalized(e.clientX, e.clientY);
+      dragRef.current = { mode: "draw", startX: p.x, startY: p.y, originPan: pan };
+      setDrawStart(p);
+      setDraft({ x: p.x, y: p.y, width: 0, height: 0 });
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    }
+  }
+
+  function onViewportPointerMove(e: React.PointerEvent) {
+    const d = dragRef.current;
+    if (!d) return;
+    if (d.mode === "pan") {
+      setPan({ x: d.originPan.x + (e.clientX - d.startX), y: d.originPan.y + (e.clientY - d.startY) });
+    } else if (d.mode === "draw") {
+      const p = clientToNormalized(e.clientX, e.clientY);
+      setDraft({
+        x: Math.min(d.startX, p.x),
+        y: Math.min(d.startY, p.y),
+        width: Math.abs(p.x - d.startX),
+        height: Math.abs(p.y - d.startY),
+      });
+    }
+  }
+
+  function onViewportPointerUp(e: React.PointerEvent) {
+    const d = dragRef.current;
+    if (!d) return;
+    if (d.mode === "draw") {
+      const p = clientToNormalized(e.clientX, e.clientY);
+      const bounds = {
+        x: +(Math.min(d.startX, p.x)).toFixed(4),
+        y: +(Math.min(d.startY, p.y)).toFixed(4),
+        width: +(Math.abs(p.x - d.startX)).toFixed(4),
+        height: +(Math.abs(p.y - d.startY)).toFixed(4),
+      };
+      if (bounds.width > 0.005 && bounds.height > 0.005) {
+        const id = `ANN-${Date.now().toString(36)}`;
+        pushHistory(annotations);
+        onAnnotationsChange([...annotations, { id, name: `标注 ${annotations.length + 1}`, bounds, color: "#ffb300" }]);
+        setSelectedId(id);
+      }
+      setDraft(null);
+    }
+    dragRef.current = null;
+  }
+
+  function onAnnotationPointerDown(e: React.PointerEvent, ann: CanvasAnnotation) {
+    if (!ann.bounds) return;
+    e.stopPropagation();
+    const p = clientToNormalized(e.clientX, e.clientY);
+    dragRef.current = { mode: "move", startX: p.x, startY: p.y, originPan: pan, annId: ann.id, origBounds: ann.bounds };
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    setSelectedId(ann.id);
+  }
+
+  function onAnnotationPointerMove(e: React.PointerEvent) {
+    const d = dragRef.current;
+    if (d?.mode !== "move" || !d.origBounds) return;
+    const p = clientToNormalized(e.clientX, e.clientY);
+    const dx = +(p.x - d.startX).toFixed(4);
+    const dy = +(p.y - d.startY).toFixed(4);
+    onAnnotationsChange(
+      annotations.map((a) =>
+        a.id === d.annId && a.bounds
+          ? { ...a, bounds: { ...a.bounds, x: +(d.origBounds!.x + dx).toFixed(4), y: +(d.origBounds!.y + dy).toFixed(4) } }
+          : a,
+      ),
+    );
+  }
+
+  function onAnnotationPointerUp() {
+    dragRef.current = null;
   }
 
   function updateAnnotation(id: string, patch: Partial<CanvasAnnotation>) {
-    commit(annotations.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+    pushHistory(annotations);
+    onAnnotationsChange(annotations.map((a) => (a.id === id ? { ...a, ...patch } : a)));
   }
 
-  const canSave = JSON.stringify(annotations) !== JSON.stringify(doc.annotations);
+  const hasUndo = historyVersion > 0 || historyRef.current.undo.length > 0;
 
-  // 键盘：Delete 删除选中标注、Ctrl+Z/Y 撤销重做
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "INPUT" || (e.target as HTMLElement)?.tagName === "TEXTAREA") return;
-      if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); undo(); }
-      if ((e.ctrlKey || e.metaKey) && (e.key === "y" || (e.shiftKey && e.key === "Z"))) { e.preventDefault(); redo(); }
-      if (e.key === "Delete" && selectedId?.startsWith("ANN-")) {
-        commit(annotations.filter((a) => a.id !== selectedId));
-        setSelectedId(null);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [annotations, selectedId, undo, redo, commit]);
+  // 渲染基准：截图 CSS 尺寸（Scene 尺寸 = 图片基准尺寸）
+  const sceneW = imgSize?.w ?? 390;
+  const sceneH = imgSize?.h ?? 844;
+
+  const selAnnotation = annotations.find((a) => a.id === selectedId) ?? null;
+  const selElement = elements.find((e) => e.id === selectedId) ?? null;
 
   return (
-    <div className="flex flex-col gap-4 lg:flex-row">
-      {/* 左：图层列表 */}
-      <div className="order-2 lg:order-1 lg:w-[240px] lg:shrink-0">
-        <div className="rounded-[18px] border border-sep bg-ink-soft">
-          <div className="border-b border-sep px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-label-tertiary">
-            图层
-          </div>
-          <ul className="max-h-[320px] overflow-y-auto text-xs">
-            {allLayers.map((l) => (
+    <div className="flex flex-col gap-3">
+      {/* 工具栏 */}
+      <div className="flex flex-wrap items-center gap-2 text-[11px]">
+        <span className="text-label-tertiary">缩放 {zoom != null ? (zoom * 100).toFixed(0) : "-"}%</span>
+        <button onClick={() => setZoom((z) => Math.max(0.1, (z ?? 1) * 0.85))} className="rounded border border-sep px-1.5 py-0.5 text-label-secondary">−</button>
+        <button onClick={fitToView} className="rounded border border-sep px-1.5 py-0.5 text-label-secondary">适应画布</button>
+        <button onClick={() => setZoom((z) => Math.min(4, (z ?? 1) * 1.15))} className="rounded border border-sep px-1.5 py-0.5 text-label-secondary">+</button>
+        <span className="mx-1 text-label-tertiary/60">|</span>
+        <button
+          onClick={() => setTool(tool === "rect" ? "select" : "rect")}
+          className={`rounded border px-2 py-0.5 transition-colors ${tool === "rect" ? "border-brand bg-brand/15 text-brand" : "border-sep text-label-secondary"}`}
+        >
+          {tool === "rect" ? "绘制标注中（Esc 退出）" : "新建标注"}
+        </button>
+        <button onClick={undo} disabled={!hasUndo} className="rounded border border-sep px-2 py-0.5 text-label-secondary enabled:hover:text-label-primary disabled:opacity-40">撤销</button>
+        <span className="ml-auto flex items-center gap-3">
+          {saving && <span className="text-label-tertiary">保存中…</span>}
+          {savedAt && !saving && <span className="text-brand">已保存 ✓</span>}
+          {error && <span className="text-critical">{error}</span>}
+          <button
+            onClick={() => onAnnotationsChange(annotations)}
+            disabled={saving}
+            className="rounded-full bg-brand px-4 py-1.5 text-[12px] font-semibold text-brand-ink transition-colors hover:bg-brand-bright disabled:opacity-40"
+          >
+            保存画布标注
+          </button>
+        </span>
+      </div>
+
+      {/* 三栏：图层 / 画布 / 属性 */}
+      <div className="flex min-h-0 gap-4" style={{ height: "calc(100vh - 240px)", minHeight: 480 }}>
+        {/* 图层 */}
+        <div className="w-[240px] shrink-0 overflow-hidden rounded-[18px] border border-sep bg-ink-soft">
+          <div className="border-b border-sep px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-label-tertiary">图层</div>
+          <ul className="max-h-[52vh] overflow-y-auto text-xs">
+            {[
+              ...elements.map((e) => ({ kind: "element" as const, id: e.id, name: e.name ?? e.id, isAnn: false })),
+              ...annotations.map((a) => ({ kind: "annotation" as const, id: a.id, name: a.name ?? a.id, isAnn: true })),
+            ].map((l) => (
               <li key={l.kind + l.id}>
                 <button
                   onMouseEnter={() => setSelectedId(l.id)}
@@ -149,82 +291,99 @@ export default function ScreenCanvasEditor({
                     selectedId === l.id ? "bg-surface-raised text-brand" : "text-label-secondary hover:bg-ink-hover"
                   }`}
                 >
-                  <span className="w-8 shrink-0 font-mono text-[9px] text-label-tertiary">{l.kind === "element" ? l.id.slice(4) : "标注"}</span>
-                  <span className="truncate">{l.name || "未命名"}</span>
-                  {l.kind === "element" && <span className="ml-auto shrink-0 text-[9px] text-label-tertiary">采集</span>}
+                  <span className="w-10 shrink-0 font-mono text-[9px] text-label-tertiary">{l.isAnn ? "标注" : "采集"}</span>
+                  <span className="truncate">{l.name}</span>
                 </button>
               </li>
             ))}
           </ul>
         </div>
-        <div className="mt-3 flex gap-2">
-          <button onClick={undo} disabled={!undoStack.length} className="flex-1 rounded-lg border border-sep py-1.5 text-[11px] text-label-secondary transition-colors enabled:hover:text-label-primary disabled:opacity-40">
-            撤销
-          </button>
-          <button onClick={redo} disabled={!redoStack.length} className="flex-1 rounded-lg border border-sep py-1.5 text-[11px] text-label-secondary transition-colors enabled:hover:text-label-primary disabled:opacity-40">
-            重做
-          </button>
-        </div>
-        <div className="mt-2 flex gap-2">
-          <button
-            onClick={() => setTool(tool === "rect" ? "select" : "rect")}
-            className={`flex-1 rounded-lg border py-1.5 text-[11px] transition-colors ${
-              tool === "rect" ? "border-brand bg-brand/15 text-brand" : "border-sep text-label-secondary hover:text-label-primary"
-            }`}
-          >
-            {tool === "rect" ? "绘制中" : "新建标注"}
-          </button>
-        </div>
-      </div>
 
-      {/* 中：画布（截图锁定背景 + 标注矩形，平移缩放） */}
-      <div className="order-1 min-w-0 flex-1 lg:order-2">
-        <div className="mb-2 flex items-center gap-2 text-[11px] text-label-tertiary">
-          <span>缩放 {(zoom * 100).toFixed(0)}%</span>
-          <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.15))} className="rounded border border-sep px-1.5">−</button>
-          <button onClick={() => setZoom(1)} className="rounded border border-sep px-1.5">100%</button>
-          <button onClick={() => setZoom((z) => Math.min(3, z + 0.15))} className="rounded border border-sep px-1.5">+</button>
-          {tool === "rect" && <span className="text-brand">· 在截图上拖拽绘制标注框</span>}
-        </div>
-        <div className="overflow-auto rounded-[18px] border border-sep bg-ink" style={{ maxHeight: "72vh" }}>
+        {/* 画布 Viewport（Scene 统一坐标系） */}
+        <div
+          ref={(el) => {
+            viewportElRef.current = el;
+            viewportRefCb(el);
+          }}
+          className="relative min-w-0 flex-1 overflow-hidden rounded-[18px] border border-sep bg-ink"
+          onWheel={onWheel}
+        >
+          {/* Scene：尺寸 = 截图基准，transform 统一（截图与标注同层） */}
           <div
-            ref={stageRef}
-            className="relative origin-top-left"
+            ref={sceneRef}
+            className="absolute left-0 top-0 origin-top-left"
             style={{
-              transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)`,
-              width: "fit-content",
-              cursor: tool === "rect" ? "crosshair" : "default",
+              width: sceneW,
+              height: sceneH,
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom ?? 1})`,
+              cursor: spaceDown ? "grab" : tool === "rect" ? "crosshair" : "default",
             }}
-            onPointerDown={onStagePointerDown}
-            onPointerMove={onStagePointerMove}
-            onPointerUp={onStagePointerUp}
+            onPointerDown={onViewportPointerDown}
+            onPointerMove={onViewportPointerMove}
+            onPointerUp={onViewportPointerUp}
           >
-            {/* 原始截图：锁定背景（不可选中不可编辑） */}
+            {/* 原始截图（100% 填充 Scene） */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imageUrl} alt={alt} className="block max-w-none select-none align-top" draggable={false} style={{ width: 390 * 1.6 }} />
-            {/* 元素标注矩形（来自采集，只读展示） */}
-            {doc.elements.filter(el => el.bounds).map((el) => {
-              const b = el.bounds!;
-              const sel = selectedId === el.id;
-              return (
-                <div
-                  key={el.id}
-                  className="absolute border transition-colors"
-                  style={{
-                    left: `${b.x * 100}%`,
-                    top: `${b.y * 100}%`,
-                    width: `${b.width * 100}%`,
-                    height: `${b.height * 100}%`,
-                    borderWidth: sel ? 2 : 1,
-                    borderStyle: "solid",
-                    borderColor: sel ? "#ffb300" : "rgba(255,179,0,0.35)",
-                    background: sel ? "rgba(255,179,0,0.10)" : "transparent",
-                    pointerEvents: "none",
-                  }}
-                />
-              );
-            })}
-            {/* 拖拽中的草稿框 */}
+            <img
+              src={imageUrl}
+              alt={alt}
+              className="pointer-events-none block select-none"
+              draggable={false}
+              style={{ width: "100%", height: "100%" }}
+              onLoad={(e) => setImgSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+            />
+            {/* 元素标注框（采集只读，点击选中） */}
+            {elements
+              .filter((el) => el.bounds)
+              .map((el) => {
+                const b = el.bounds!;
+                const sel = selectedId === el.id;
+                return (
+                  <div
+                    key={el.id}
+                    title={el.name ?? el.id}
+                    onClick={() => setSelectedId(el.id)}
+                    className="absolute border transition-colors"
+                    style={{
+                      left: `${b.x * 100}%`,
+                      top: `${b.y * 100}%`,
+                      width: `${b.width * 100}%`,
+                      height: `${b.height * 100}%`,
+                      borderWidth: sel ? 2 : 1,
+                      borderStyle: "solid",
+                      borderColor: sel ? "#ffb300" : "rgba(255,179,0,0.35)",
+                      background: sel ? "rgba(255,179,0,0.08)" : "transparent",
+                      pointerEvents: "auto",
+                    }}
+                  />
+                );
+              })}
+            {/* 人工标注矩形（可拖动） */}
+            {annotations
+              .filter((a) => a.bounds)
+              .map((a) => {
+                const b = a.bounds!;
+                const sel = selectedId === a.id;
+                return (
+                  <div
+                    key={a.id}
+                    title={a.name}
+                    onPointerDown={(e) => onAnnotationPointerDown(e as unknown as React.PointerEvent, a)}
+                    onPointerMove={onAnnotationPointerMove}
+                    onPointerUp={onAnnotationPointerUp}
+                    className="absolute cursor-move border-2"
+                    style={{
+                      left: `${b.x * 100}%`,
+                      top: `${b.y * 100}%`,
+                      width: `${b.width * 100}%`,
+                      height: `${b.height * 100}%`,
+                      borderColor: a.color ?? "#ffb300",
+                      background: sel ? "rgba(255,179,0,0.12)" : "rgba(255,179,0,0.04)",
+                    }}
+                  />
+                );
+              })}
+            {/* 绘制草稿 */}
             {draft && (
               <div
                 className="pointer-events-none absolute border-2 border-brand bg-brand/10"
@@ -237,54 +396,124 @@ export default function ScreenCanvasEditor({
               />
             )}
           </div>
+
+          {/* Viewport 底部提示 */}
+          <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] text-label-tertiary/70">
+            {spaceDown ? "Space 平移模式" : "滚轮缩放 · Space+拖拽平移"}
+          </span>
         </div>
 
-        {/* 属性面板（选中元素/标注时显示） */}
-        <div className="mt-4 rounded-[18px] border border-sep bg-ink-soft">
-          <div className="border-b border-sep px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-label-tertiary">
-            属性
-          </div>
-          {active && (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-2 p-4 text-xs md:grid-cols-3">
-              <Prop k="ID" v={active.id} />
-              <Prop k="名称" v={active.name || "未命名"} />
-              <Prop k="类型" v={active.isAnn ? "标注" : active.el.type ?? "element"} />
-              <Prop
-                k="位置/尺寸"
-                v={active.el.bounds ? `${active.el.bounds.x},${active.el.bounds.y} · ${active.el.bounds.width}×${active.el.bounds.height}` : "-"}
-              />
-              <Prop k="来源" v={active.isAnn ? "人工标注" : active.el.source ?? "采集"} />
-              {"style" in active.el && active.el.style && Object.keys(active.el.style as Record<string, unknown>).length > 0 && (
-                <Prop k="样式" v={JSON.stringify(active.el.style).slice(0, 60)} />
+        {/* 属性面板 */}
+        <div className="w-[280px] shrink-0 overflow-hidden rounded-[18px] border border-sep bg-ink-soft">
+          <div className="border-b border-sep px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-label-tertiary">属性</div>
+          {selAnnotation && (
+            <div className="space-y-3 p-4 text-xs">
+              <div>
+                <div className="gate-label mb-1">标注名称</div>
+                <input
+                  value={selAnnotation.name ?? ""}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    pushHistory(annotations);
+                    onAnnotationsChange(annotations.map((a) => (a.id === selAnnotation.id ? { ...a, name: v } : a)));
+                  }}
+                  className="w-full rounded border border-sep bg-field px-2 py-1 text-label-primary"
+                />
+              </div>
+              <div>
+                <div className="gate-label mb-1">颜色</div>
+                <input
+                  type="color"
+                  value={selAnnotation.color ?? "#ffb300"}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    pushHistory(annotations);
+                    onAnnotationsChange(annotations.map((a) => (a.id === selAnnotation.id ? { ...a, color: v } : a)));
+                  }}
+                  className="h-7 w-full rounded border border-sep bg-field"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {(["x", "y", "width", "height"] as const).map((k) => (
+                  <div key={k}>
+                    <div className="gate-label mb-0.5">{k.toUpperCase()}</div>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={selAnnotation.bounds?.[k] ?? 0}
+                      onChange={(e) => {
+                        const v = +e.target.value;
+                        pushHistory(annotations);
+                        onAnnotationsChange(
+                          annotations.map((a) => (a.id === selAnnotation.id ? { ...a, bounds: { ...a.bounds!, [k]: v } } : a)),
+                        );
+                      }}
+                      className="w-full rounded border border-sep bg-field px-2 py-1 font-mono text-[11px] text-label-secondary"
+                    />
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={() => {
+                  pushHistory(annotations);
+                  onAnnotationsChange(annotations.filter((a) => a.id !== selAnnotation.id));
+                  setSelectedId(null);
+                }}
+                className="w-full rounded border border-critical/50 py-1.5 text-[11px] text-critical hover:bg-critical/10"
+              >
+                删除此标注
+              </button>
+            </div>
+          )}
+          {selElement && !selAnnotation && (
+            <div className="space-y-3 p-4 text-xs">
+              <div>
+                <div className="gate-label mb-1">ID</div>
+                <div className="font-mono text-label-secondary">{selElement.id}</div>
+              </div>
+              <div>
+                <div className="gate-label mb-1">名称</div>
+                <div className="text-label-primary">{selElement.name ?? "未命名"}</div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {(["x", "y", "width", "height"] as const).map((k) => (
+                  <div key={k}>
+                    <div className="gate-label mb-0.5">{k.toUpperCase()}</div>
+                    <div className="font-mono text-label-secondary">{selElement.bounds?.[k] ?? "-"}</div>
+                  </div>
+                ))}
+              </div>
+              {selElement.style && Object.keys(selElement.style).length > 0 && (
+                <div>
+                  <div className="gate-label mb-1">样式</div>
+                  <div className="space-y-1">
+                    {Object.entries(selElement.style).map(([k, v]) => (
+                      <div key={k} className="flex items-center gap-1.5">
+                        <span className="text-label-tertiary">{k}</span>
+                        {typeof v === "string" && /^#[0-9a-fA-F]{3,8}$/.test(v) ? (
+                          <span className="inline-flex items-center gap-1">
+                            <span className="inline-block h-3 w-3 rounded-sm border border-white/20" style={{ backgroundColor: v }} />
+                            <span className="font-mono text-[10px] text-label-secondary">{v}</span>
+                          </span>
+                        ) : (
+                          <span className="truncate font-mono text-[10px] text-label-secondary">{String(v).slice(0, 30)}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {selElement.source && (
+                <div>
+                  <div className="gate-label mb-1">来源</div>
+                  <div className="text-label-secondary">{selElement.source}</div>
+                </div>
               )}
             </div>
           )}
-          {!active && <p className="px-4 py-3 text-xs text-label-tertiary">在画布或图层列表中选择元素/标注查看属性。</p>}
-        </div>
-
-        {/* 保存（标注单独保存，不污染采集数据） */}
-        <div className="mt-4 flex items-center justify-end gap-3 text-xs">
-          {saving && <span className="text-label-tertiary">保存中…</span>}
-          {savedAt && !saving && <span className="text-brand">已保存</span>}
-          <button
-            onClick={() => onSave(annotations)}
-            disabled={!canSave || saving}
-            className="rounded-full bg-brand px-5 py-2 text-[13px] font-semibold text-brand-ink transition-colors hover:bg-brand-bright disabled:opacity-40"
-          >
-            保存画布标注
-          </button>
+          {!selElement && !selAnnotation && <p className="p-4 text-xs text-label-tertiary">在画布或图层列表中选择元素查看属性。</p>}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Prop({ k, v }: { k: string; v?: string | null }) {
-  if (!v) return null;
-  return (
-    <div className="min-w-0">
-      <div className="gate-label mb-0.5">{k}</div>
-      <div className="truncate text-label-secondary">{v}</div>
     </div>
   );
 }

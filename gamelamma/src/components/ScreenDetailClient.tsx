@@ -27,6 +27,7 @@ export default function ScreenDetailClient({
   const [annotations, setAnnotations] = useState<CanvasAnnotation[]>(initialAnnotations);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const onSave = useCallback(
     async (next: CanvasAnnotation[]) => {
@@ -37,7 +38,8 @@ export default function ScreenDetailClient({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ annotations: next }),
         });
-        if (res.ok) setSavedAt(Date.now());
+        if (res.ok) { setAnnotations(next); setSavedAt(Date.now()); setSaveError(null); }
+        else setSaveError(`保存失败（HTTP ${res.status}）`);
       } finally {
         setSaving(false);
       }
@@ -69,17 +71,24 @@ export default function ScreenDetailClient({
         </span>
       </div>
 
+      {/* 画布模式独占全宽；原图模式限宽居中（宽度约束放在原图模式内部） */}
       {mode === "canvas" ? (
+        <div className="w-full min-w-0">
         <ScreenCanvasEditor
           imageUrl={imageUrl}
           alt={alt}
-          doc={{ elements: elements as unknown as CanvasEditorElement[], annotations }}
-          onSave={onSave}
+          elements={elements}
+          annotations={annotations}
+          onAnnotationsChange={setAnnotations}
           saving={saving}
           savedAt={savedAt}
+          error={saveError}
         />
+        </div>
       ) : (
-        <ScreenOverlay imageUrl={imageUrl} alt={alt} elements={elements.map(e => ({ ...e, type: e.type ?? null }))} />
+        <div className="mx-auto max-w-md">
+          <ScreenOverlay imageUrl={imageUrl} alt={alt} elements={elements.map(e => ({ ...e, type: e.type ?? null }))} />
+        </div>
       )}
     </div>
   );
