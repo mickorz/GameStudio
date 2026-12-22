@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|---|---|
 | REF-001 | appllama | https://github.com/mickorz/webbuild-kb.git（子目录） | `E:\WorkProjects\webbuild-kb\workspace\appllama`（junction 链接到 `thirdparties/appllama`） | 引入时 webbuild-kb @ b9c8e5f | 未发现 LICENSE 文件 | 归属 mickorz（本人维护），可按需复用；123MB 采集产物不入库，仅本机链接查阅 | appllama 站点采集产物与回放报告（archive-appllama、replay-report.md、URL 清单），作为游戏站采集工作流参考 |
 | REF-002 | midscene-skills | https://github.com/web-infra-dev/midscene-skills.git | `thirdparties/midscene-skills`（submodule @ e683697，main） | e6836973627a20edc34b844a2e20d4180602ae5d | MIT License | 只读研究 | AI 视觉驱动的 UI 自动化 skills（自然语言操作界面），参考其技能编排与 AI 操作模式，服务 game-experience-capture-spec 的 AI 操作环节与 game-design-mcp 能力设计 |
+| REF-003 | open-pencil | https://github.com/open-pencil/open-pencil.git | thirdparties/open-pencil（submodule @ a1da7f0，master） | a1da7f0c7e9da184c9b081d39811a932dd851194 | MIT License | 只读研究 | 开源 AI-native 设计编辑器（Vue SDK + CanvasKit WASM + Figma Plugin API 兼容），参考其画布引擎架构与 .pen 声明式节点树格式，为 Screen Canvas Editor 提供画布引擎选型与数据交换格式参考 |
 
 > 引入说明：appllama 是 webbuild-kb 仓库内的子目录（非独立 git 仓库），无法用 Submodule 引入；用 Windows junction 链接，`.gitignore` 排除内容不入库，本表仅登记元信息。固定 commit 指引入时 webbuild-kb 仓库的 HEAD。
 
