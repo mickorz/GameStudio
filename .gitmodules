@@ -18,3 +18,7 @@
 	path = thirdparties/op-studio
 	url = https://github.com/ZSeven-W/op-studio.git
 	branch = main
+[submodule "thirdparties/godogen"]
+	path = thirdparties/godogen
+	url = https://github.com/htdt/godogen.git
+	branch = master
