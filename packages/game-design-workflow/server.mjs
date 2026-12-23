@@ -1,5 +1,5 @@
 // GameStudio 工作流接入服务：游戏需求文档生成的业务入口。
-// 经 @pi-durable-bot/workflow-client SDK 远程调用统一持久化执行底座（pi-durable-assistant），
+// 经 @mickorz/workflow-client SDK 远程调用统一持久化执行底座（pi-durable-assistant），
 // 本服务不执行任何 Workflow 逻辑——只做发起/查询/事件/产物/取消的代理与产物入库。
 // 环境变量：EXEC_BASE_URL（执行服务地址，默认 http://127.0.0.1:3000）、PORT（默认 8080）
 // 启动：npm start（或 node server.mjs）
@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { WorkflowClient, WorkflowApiError, isTerminalStatus } from "@pi-durable-bot/workflow-client";
+import { WorkflowClient, WorkflowApiError, isTerminalStatus } from "@mickorz/workflow-client";
 
 const EXEC_BASE_URL = process.env.EXEC_BASE_URL || "http://127.0.0.1:3000";
 const PORT = Number(process.env.PORT || 8080);

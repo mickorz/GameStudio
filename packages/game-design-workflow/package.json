@@ -11,6 +11,6 @@
     "start": "node server.mjs"
   },
   "dependencies": {
-    "@pi-durable-bot/workflow-client": "file:./vendor/pi-durable-bot-workflow-client-0.1.0.tgz"
+    "@mickorz/workflow-client": "^0.1.0"
   }
 }
