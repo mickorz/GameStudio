@@ -14,3 +14,7 @@
 	path = thirdparties/screenbench
 	url = https://github.com/xintu1314/screenbench.git
 	branch = main
+[submodule "thirdparties/op-studio"]
+	path = thirdparties/op-studio
+	url = https://github.com/ZSeven-W/op-studio.git
+	branch = main
