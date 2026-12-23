@@ -37,3 +37,4 @@ dev-examples/batch44-t4/.chrome-t4-profile/
 # Midscene 运行产物（report/截图等）
 midscene_run/
 **/midscene_run/
+gamelamma/public/op-canvas/
