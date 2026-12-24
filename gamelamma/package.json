@@ -17,7 +17,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "@gamestudio/game-design-core": "file:../packages/game-design-core",
-    "ajv": "^8.20.0"
+    "ajv": "^8.20.0",
+    "@gamestudio/game-design-canvas": "file:../packages/game-design-canvas"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.12",

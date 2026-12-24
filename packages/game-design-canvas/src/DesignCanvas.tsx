@@ -1,8 +1,10 @@
 'use client';
 
-// T02 POC：OP Studio Portable Editor 无 iframe 原生挂载
-// 生命周期策略采用方案 A：实例随浏览器 Document 存活，模块级单例 + 完整页面导航，
-// 切换文档走 open(json)，不做实例销毁重建（上游无 destroy API，且每页仅允许一实例）
+// GameStudio 统一设计工作台画布：OP Studio Portable Editor 无 iframe 原生挂载封装。
+//
+// 生命周期采用方案 A：编辑器实例随浏览器 Document 存活（每 Document 仅一个，上游强制），
+// 模块级 Promise 单例 + 完整页面导航；切换文档走 open(json)，不做实例销毁重建。
+// 挂载与文档交换细节见 dev-docs/progress-result/POC-执行报告.md。
 import { useEffect, useRef, useState } from 'react';
 
 type PortableCanvas = {
@@ -19,8 +21,17 @@ type Glue = {
   mount_portable(canvasId: string, assets: Record<string, Uint8Array>): Promise<PortableCanvas>;
 };
 
-// 每个浏览器 Document 仅一个实例（上游强制约束），Promise 单例保证 StrictMode 双调用安全
+export type DesignCanvasProps = {
+  /** 游戏 ID，决定持久化接口路径 /api/games/{gameId}/design */
+  gameId: string;
+  /** 覆盖初始文档来源（测试夹具等场景）；缺省走持久化接口，404 时打开空白文档 */
+  docUrl?: string;
+  /** 静态资源根路径，默认 /op-canvas（由 build-wasm.sh 部署到 public 目录） */
+  assetsBase?: string;
+};
+
 let editorSingleton: Promise<PortableCanvas> | null = null;
+let singletonBase = '/op-canvas';
 
 const ASSET_FILES = [
   'fonts/Inter-VF.ttf',
@@ -29,45 +40,56 @@ const ASSET_FILES = [
   'iconify-catalog-core.json',
 ];
 
-async function mountEditor(): Promise<PortableCanvas> {
-  if (editorSingleton) return editorSingleton;
+async function mountEditor(assetsBase: string): Promise<PortableCanvas> {
+  if (editorSingleton && singletonBase === assetsBase) return editorSingleton;
+  singletonBase = assetsBase;
   editorSingleton = (async () => {
     // 变量传参避免 TS 静态解析路径报类型错误；webpackIgnore 使其保留为运行时原生 import（产物在 public 目录）
-    const glueUrl = '/op-canvas/op_host_web.js';
+    const glueUrl = `${assetsBase}/op_host_web.js`;
     const glue = (await import(/* webpackIgnore: true */ glueUrl)) as unknown as Glue;
-    const wasmBytes = await (await fetch('/op-canvas/op_host_web_bg.wasm')).arrayBuffer();
+    const wasmBytes = await (await fetch(`${assetsBase}/op_host_web_bg.wasm`)).arrayBuffer();
     await glue.default({ module_or_path: wasmBytes });
     const assets: Record<string, Uint8Array> = {};
     for (const name of ASSET_FILES) {
-      assets[name] = new Uint8Array(await (await fetch(`/op-canvas/assets/${name}`)).arrayBuffer());
+      assets[name] = new Uint8Array(await (await fetch(`${assetsBase}/assets/${name}`)).arrayBuffer());
     }
     return glue.mount_portable('op', assets);
   })();
   return editorSingleton;
 }
 
-export default function DesignCanvasPoc({ docUrl }: { docUrl?: string }) {
+export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas' }: DesignCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const editorRef = useRef<PortableCanvas | null>(null);
   const [phase, setPhase] = useState('初始化中');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState('');
+  const [saveState, setSaveState] = useState('');
 
   useEffect(() => {
     let disposed = false;
     (async () => {
       try {
-        const editor = await mountEditor();
+        const editor = await mountEditor(assetsBase);
         if (disposed) return;
         editorRef.current = editor;
-        // POC 便捷通道：T05 文档往返与 Pi Agent 演练需要从页面上下文直取编辑器实例
-        (window as unknown as { __opEditor?: PortableCanvas }).__opEditor = editor;
         editor.set_theme(false);
-        setPhase('就绪');
+        // POC 便捷通道保留：自动化验证与 Pi Agent 演练需要从页面上下文直取编辑器实例
+        (window as unknown as { __opEditor?: PortableCanvas }).__opEditor = editor;
+
+        let json: string | null = null;
         if (docUrl) {
-          const json = await (await fetch(docUrl)).text();
+          json = await (await fetch(docUrl)).text();
+        } else {
+          const resp = await fetch(`/api/games/${gameId}/design`);
+          if (resp.ok) json = (await resp.json()).doc ?? null;
+        }
+        if (disposed) return;
+        if (json) {
           editor.open(json);
           setPhase('已加载文档');
+        } else {
+          setPhase('空白文档');
         }
         setInfo(`status: ${editor.status()} | snapshot: ${editor.snapshot().length} bytes`);
       } catch (e) {
@@ -80,7 +102,7 @@ export default function DesignCanvasPoc({ docUrl }: { docUrl?: string }) {
     return () => {
       disposed = true;
     };
-  }, [docUrl]);
+  }, [gameId, docUrl, assetsBase]);
 
   useEffect(() => {
     const onResize = () => editorRef.current?.fit();
@@ -88,9 +110,25 @@ export default function DesignCanvasPoc({ docUrl }: { docUrl?: string }) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  const save = async () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    setSaveState('保存中');
+    try {
+      const resp = await fetch(`/api/games/${gameId}/design`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        body: editor.snapshot(),
+      });
+      setSaveState(resp.ok ? `已保存 ${new Date().toLocaleTimeString()}` : `保存失败 ${resp.status}`);
+    } catch (e) {
+      setSaveState(`保存失败 ${String(e).slice(0, 80)}`);
+    }
+  };
+
   if (error) {
     return (
-      <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: "#f5f6f8", zIndex: 1000 }}>
+      <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: '#f5f6f8', zIndex: 1000 }}>
         <div style={{ maxWidth: 640, padding: 24 }}>
           <p>编辑器初始化失败（每页仅允许一个 portable 实例，同文档内重复挂载会被上游拒绝）</p>
           <p style={{ color: '#b00', wordBreak: 'break-all' }}>{error}</p>
@@ -101,10 +139,12 @@ export default function DesignCanvasPoc({ docUrl }: { docUrl?: string }) {
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: "#f5f6f8", zIndex: 1000 }}>
+    <div style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: '#f5f6f8', zIndex: 1000 }}>
       <header style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid #ddd' }}>
-        <strong>设计工作台 POC</strong>
+        <strong>设计工作台</strong>
         <span>阶段: {phase}</span>
+        <button onClick={save}>保存</button>
+        <span style={{ fontSize: 12 }}>{saveState}</span>
         <button
           onClick={() => {
             const e = editorRef.current;

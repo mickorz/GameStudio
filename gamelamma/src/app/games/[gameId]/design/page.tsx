@@ -1,8 +1,8 @@
-// T02 POC：独立设计工作台路由（完整页面导航入口，非客户端路由跳转）
-import DesignCanvasPoc from '@/components/DesignCanvasPoc';
+// T02 正式版：独立设计工作台路由（完整页面导航入口，非客户端路由跳转）
+import { DesignCanvas } from "@gamestudio/game-design-canvas";
 
 export const metadata = {
-  title: '设计工作台',
+  title: "设计工作台",
 };
 
 export default async function DesignPage({
@@ -14,5 +14,5 @@ export default async function DesignPage({
 }) {
   const { gameId } = await params;
   const { doc } = await searchParams;
-  return <DesignCanvasPoc docUrl={doc} />;
+  return <DesignCanvas gameId={gameId} docUrl={doc} />;
 }

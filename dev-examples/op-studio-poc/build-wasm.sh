@@ -87,6 +87,7 @@ cp dist/wasm/op_host_web.js dist/wasm/op_host_web_bg.wasm "$DEST/"
 cp -r dist/wasm/snippets "$DEST/"
 cp dist/wasm/assets/fonts/Inter-VF.ttf dist/wasm/assets/fonts/Roboto-Regular.ttf dist/wasm/assets/fonts/NotoSansSC-VF.ttf "$DEST/assets/fonts/"
 cp dist/wasm/assets/iconify-catalog-core.json "$DEST/assets/"
+cp -r dist/wasm/assets/i18n "$DEST/assets/"
 cp buddy/每周任务看板.op "$DEST/op-demo.op"
 du -sh "$DEST"
 

@@ -1,0 +1,20 @@
+{
+  "name": "@gamestudio/game-design-canvas",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "GameStudio 统一设计工作台画布：OP Studio Portable Editor 的无 iframe 原生挂载封装（挂载、单例生命周期、文档加载与持久化回调）",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -38,3 +38,4 @@ dev-examples/batch44-t4/.chrome-t4-profile/
 midscene_run/
 **/midscene_run/
 gamelamma/public/op-canvas/
+gamelamma/.data/
