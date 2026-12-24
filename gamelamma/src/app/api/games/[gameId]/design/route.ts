@@ -1,34 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "node:fs";
-import path from "node:path";
+import { readDoc, writeDoc } from "@/lib/designStore";
+import { tokenOk } from "@/lib/apiGate";
 
-// 设计工作台 .op 文档持久化（一个游戏一份设计文档，业务关联数据走 sidecar，不污染 .op 规范文档）
-// 存储位置：GAME_DESIGNS_ROOT/<gameId>/design.op（可写卷，与只读采集数据分离）
-
-const DESIGNS_ROOT = process.env.GAME_DESIGNS_ROOT ?? path.resolve(process.cwd(), ".data/designs");
-
-function resolveSafe(gameId: string): { err: string } | { dir: string; file: string } {
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(gameId)) return { err: "非法游戏ID" };
-  const dir = path.resolve(DESIGNS_ROOT, gameId);
-  const file = path.resolve(dir, "design.op");
-  if (!file.startsWith(path.resolve(DESIGNS_ROOT) + path.sep)) return { err: "非法路径" };
-  return { dir, file };
-}
+// 设计工作台 .op 文档持久化（P10.4：原子写入 + 服务端版本 + If-Match 条件更新）
+// GET  → { doc, rev }；404 = 尚无文档（可开空白），500 = 服务器错误（前端禁用保存）
+// PUT  → If-Match: <rev> 条件更新；409 = 版本过期；无 If-Match = 强制覆盖（兼容模式）
+// 写操作受 GAMESTUDIO_API_TOKEN 令牌门保护（P10.5）
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ gameId: string }> },
 ) {
   const { gameId } = await params;
-  const r = resolveSafe(gameId);
-  if ("err" in r) return NextResponse.json({ error: r.err }, { status: 400 });
-  const { file } = r;
-  if (!fs.existsSync(file)) return NextResponse.json({ error: "设计文档不存在" }, { status: 404 });
   try {
-    const doc = fs.readFileSync(file, "utf8");
-    return NextResponse.json({ doc });
-  } catch {
-    return NextResponse.json({ error: "读取失败" }, { status: 500 });
+    const r = readDoc(gameId);
+    if (!r) return NextResponse.json({ error: "设计文档不存在" }, { status: 404 });
+    return NextResponse.json({ doc: r.doc, rev: r.rev });
+  } catch (e) {
+    return NextResponse.json({ error: String(e).slice(0, 120) }, { status: 500 });
   }
 }
 
@@ -37,19 +26,15 @@ export async function PUT(
   { params }: { params: Promise<{ gameId: string }> },
 ) {
   const { gameId } = await params;
-  const r = resolveSafe(gameId);
-  if ("err" in r) return NextResponse.json({ error: r.err }, { status: 400 });
-  const { dir, file } = r;
-  const body = await req.text();
-  try {
-    const parsed = JSON.parse(body);
-    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.children)) {
-      return NextResponse.json({ error: "非 .op 文档结构" }, { status: 400 });
-    }
-  } catch {
-    return NextResponse.json({ error: "文档不是合法 JSON" }, { status: 400 });
+  if (!tokenOk(req)) return NextResponse.json({ error: "令牌缺失或不匹配" }, { status: 401 });
+  const ifMatch = req.headers.get("if-match");
+  const expectedRev = ifMatch === null ? null : Number.parseInt(ifMatch, 10);
+  if (ifMatch !== null && !Number.isFinite(expectedRev)) {
+    return NextResponse.json({ error: "If-Match 必须为版本号" }, { status: 400 });
   }
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(file, body, "utf8");
-  return NextResponse.json({ ok: true, bytes: Buffer.byteLength(body, "utf8") });
+  const body = await req.text();
+  const r = await writeDoc(gameId, body, expectedRev);
+  if (r.ok) return NextResponse.json({ ok: true, rev: r.rev, bytes: r.bytes });
+  const status = r.code === "conflict" ? 409 : 400;
+  return NextResponse.json({ error: r.error, currentRev: r.currentRev }, { status });
 }

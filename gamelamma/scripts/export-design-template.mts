@@ -42,6 +42,9 @@ for (const gameId of targets) {
 
   fs.writeFileSync(path.resolve(outDir, "design.op"), doc, "utf8");
   if (meta) fs.writeFileSync(path.resolve(outDir, "design.meta.json"), JSON.stringify(meta, null, 2), "utf8");
+  // P10.6 模板等级：迁移产物（截图底图）属 L1 资料模板，含他人游戏截图，授权受限
+  const level = "L1";
+  const assetLicense = "research-only-internal";
   fs.writeFileSync(
     path.resolve(outDir, "template.json"),
     JSON.stringify(
@@ -49,6 +52,9 @@ for (const gameId of targets) {
         id: templateId,
         name: `${meta?.gameTitle ?? gameId} 界面设计模板`,
         version: "1.0.0",
+        level,
+        assetLicense,
+        licenseNote: "含他人游戏截图（研究采集），仅限内部竞品研究，禁止对外发布或商用",
         source: { kind: "gamestudio-design", gameId, docVersion: parsed.version },
         exportedAt: new Date().toISOString(),
         boardCount,

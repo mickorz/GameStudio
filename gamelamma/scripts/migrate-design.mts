@@ -22,6 +22,10 @@ const dryRun = args.includes("--dry-run");
 const onlyGame = argOf("--game");
 const researchRoot = path.resolve(argOf("--root") ?? process.env.GAME_RESEARCH_ROOT ?? path.resolve(process.cwd(), "../game-research"));
 const designsRoot = path.resolve(process.env.GAME_DESIGNS_ROOT ?? path.resolve(process.cwd(), ".data/designs"));
+// 旧标注读取路径链（P10.1-A）：写入端落 GAME_ANNOTATIONS_ROOT/<gameId>/<screenId>.json（与 annotations API 一致），
+// 兼容 queries.ts 历史路径 <researchRoot>/<gameId>/screens/annotations/
+const annotationsRoot = path.resolve(process.env.GAME_ANNOTATIONS_ROOT ?? path.resolve(process.cwd(), ".data/annotations"));
+const force = args.includes("--force");
 const dbFile = process.env.GAMELAMMA_DB ?? path.resolve(process.cwd(), "data/gamelamma.db");
 
 // PNG IHDR 尺寸（字节 16-24 大端宽高），避免整图解码依赖
@@ -38,13 +42,29 @@ function logicalSize(natural: { width: number; height: number }) {
 }
 
 function readAnnotations(gameId: string, screenId: string): { id: string; name?: string; note?: string; bounds?: { x: number; y: number; width: number; height: number } | null; color?: string }[] {
-  const file = path.resolve(researchRoot, gameId, "screens", "annotations", `${screenId}.annotations.json`);
-  try {
-    const j = JSON.parse(fs.readFileSync(file, "utf8"));
-    return Array.isArray(j.annotations) ? j.annotations : [];
-  } catch {
-    return [];
+  const candidates = [
+    path.resolve(annotationsRoot, gameId, `${screenId}.annotations.json`),
+    path.resolve(researchRoot, gameId, "screens", "annotations", `${screenId}.annotations.json`),
+  ];
+  for (const file of candidates) {
+    try {
+      const j = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (Array.isArray(j.annotations)) return j.annotations;
+    } catch {}
   }
+  return [];
+}
+
+// P10.1-B：旧画布坐标为 0..1 归一化（画布渲染 width*100%），转画板像素坐标
+function denormalize(bounds: { x: number; y: number; width: number; height: number }, board: { width: number; height: number }) {
+  const normalized = bounds.width <= 1 && bounds.height <= 1 && bounds.x <= 1 && bounds.y <= 1;
+  if (!normalized) return bounds;
+  return {
+    x: Math.round(bounds.x * board.width),
+    y: Math.round(bounds.y * board.height),
+    width: Math.round(bounds.width * board.width),
+    height: Math.round(bounds.height * board.height),
+  };
 }
 
 const db = new Database(dbFile, { readonly: true });
@@ -85,7 +105,7 @@ for (const game of games) {
     }
     const logical = logicalSize(natural);
 
-    // 截图作锁定底图图层（fill image fit，data URI 内嵌，文档自包含）
+    // 截图作锁定底图图层（fill image fit，data URI 内嵌，文档自包含；locked 契约见 op-pen-loader payload）
     const children: object[] = [
       {
         type: "rectangle",
@@ -95,6 +115,7 @@ for (const game of games) {
         y: 0,
         width: logical.width,
         height: logical.height,
+        locked: true,
         fill: [{ type: "image", url: `data:image/png;base64,${png.toString("base64")}`, mode: "fit" }],
       },
     ];
@@ -103,17 +124,34 @@ for (const game of games) {
     const annotations = readAnnotations(game.game_id, screen.screen_id);
     for (const a of annotations) {
       if (!a.bounds) continue;
+      const px = denormalize(a.bounds, logical);
+      const color = a.color || "#F04438";
+      const label = a.note || a.name || "标注";
       children.push({
         type: "rectangle",
         id: `anno-${a.id}`,
-        name: a.note || a.name || "标注",
-        x: a.bounds.x,
-        y: a.bounds.y,
-        width: a.bounds.width,
-        height: a.bounds.height,
+        name: label,
+        x: px.x,
+        y: px.y,
+        width: px.width,
+        height: px.height,
         fill: [],
-        stroke: { thickness: 2, fill: [{ type: "solid", color: a.color || "#F04438" }], align: "inside" },
+        stroke: { thickness: 2, fill: [{ type: "solid", color }], align: "inside" },
       });
+      if (a.note) {
+        children.push({
+          type: "text",
+          id: `anno-${a.id}-note`,
+          name: `标注说明 ${a.id}`,
+          x: px.x,
+          y: Math.max(0, px.y - 22),
+          width: Math.max(px.width, 120),
+          height: 22,
+          content: a.note,
+          fontSize: 14,
+          color,
+        });
+      }
       annotationCount += 1;
     }
 
@@ -140,8 +178,8 @@ for (const game of games) {
     });
     cursorX += logical.width + 60;
     totalBoards += 1;
-    totalAnnotations += annotationCount;
   }
+  totalAnnotations += annotationCount;
 
   const doc = { version: "1.1", name: `${game.title} 界面设计`, children: boards };
   const meta = {
@@ -153,9 +191,22 @@ for (const game of games) {
   };
 
   const outDir = path.resolve(designsRoot, game.game_id);
+  const docFile = path.resolve(outDir, "design.op");
+  // P10.1-D：目标已存在时默认拒绝（用户可能已手工编辑）；--force 时先备份
+  if (fs.existsSync(docFile) && !force) {
+    console.warn(`  跳过 ${game.game_id}（design.op 已存在；确认覆盖请加 --force，将自动备份）`);
+    continue;
+  }
   console.log(`${game.title}（${game.game_id}）: ${boards.length} 画板, ${annotationCount} 标注 → ${path.relative(process.cwd(), outDir)}`);
   if (!dryRun) {
     fs.mkdirSync(outDir, { recursive: true });
+    if (fs.existsSync(docFile)) {
+      const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+      fs.copyFileSync(docFile, path.resolve(outDir, `design.op.bak-${stamp}`));
+      const metaSrc = path.resolve(outDir, "design.meta.json");
+      if (fs.existsSync(metaSrc)) fs.copyFileSync(metaSrc, path.resolve(outDir, `design.meta.json.bak-${stamp}`));
+      console.log(`  已备份原设计 → design.op.bak-${stamp}`);
+    }
     fs.writeFileSync(path.resolve(outDir, "design.op"), JSON.stringify(doc), "utf8");
     fs.writeFileSync(path.resolve(outDir, "design.meta.json"), JSON.stringify(meta, null, 2), "utf8");
   }

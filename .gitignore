@@ -39,3 +39,4 @@ midscene_run/
 **/midscene_run/
 gamelamma/public/op-canvas/
 gamelamma/.data/
+gamelamma/.prod-standalone/

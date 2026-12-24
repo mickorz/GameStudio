@@ -1,16 +1,30 @@
-// P7 Pi Agent 画布操作接口：六步约束流程
-// 1 snapshot+revision 获取快照 → 2 结构化修改生成候选 → 3 合法性校验
+// P7/P10.3 Pi Agent 画布操作接口：六步约束流程 + 明确失败状态机
+// 1 snapshot+generation+revision 获取快照 → 2 结构化修改（支持异步）→ 3 合法性校验
 // → 4 版本冲突检查 → 5 apply_shared 应用（保留撤销）→ 6 持久化
-// 禁止无限制覆盖画布 JSON：任何一步失败即中止，画布保持原状。
+//
+// 状态机（P10.3）：rejected 校验/快照失败未应用；conflict 版本冲突未应用；
+// applied_unsaved 已应用但持久化失败（画布为新版、磁盘仍旧版）；committed 全部成功。
+// 禁止无限制覆盖画布 JSON：前四步任何失败即中止，画布保持原状。
 import { getMountedEditor, type PortableCanvas } from "./editor.ts";
 
+export type AgentEditStatus = "rejected" | "conflict" | "applied_unsaved" | "committed";
+
 export type AgentEditResult = {
+  status: AgentEditStatus;
+  /** 兼容字段：status 为 committed 或 applied_unsaved 时 true */
   applied: boolean;
   /** 各步骤执行轨迹（诊断用） */
   steps: string[];
   reason?: string;
   revisionBefore?: number;
   revisionAfter?: number;
+  /** 持久化后的服务端版本（committed 时为新 rev；applied_unsaved 的 409 时为服务端当前 rev） */
+  serverRev?: number | null;
+};
+
+export type AgentEditOptions = {
+  /** 持久化时的服务端版本（来自读取时 GET 的 rev）；提供则走 If-Match 条件更新 */
+  serverRev?: number | null;
 };
 
 type OpNode = {
@@ -22,12 +36,14 @@ type OpNode = {
   children?: unknown;
 };
 
-function revision(editor: PortableCanvas): number {
-  try {
-    return JSON.parse(editor.status()).revision ?? 0;
-  } catch {
-    return 0;
+// 版本键：generation + revision 二元组（P10.3：避免切文档后 revision 撞号）。
+// status 解析失败抛错（调用方按 rejected 处理），不做 0 降级。
+function versionKey(editor: PortableCanvas): string {
+  const st = JSON.parse(editor.status()) as { generation?: unknown; revision?: unknown };
+  if (typeof st.generation !== "number" || typeof st.revision !== "number") {
+    throw new Error(`status 缺少 generation/revision 数值字段: ${editor.status().slice(0, 80)}`);
   }
+  return `${st.generation}:${st.revision}`;
 }
 
 // 合法性校验：结构、节点 ID 唯一性、screen 路由唯一性、events 交互形态、图片资产引用
@@ -77,7 +93,7 @@ export function validateOpDoc(doc: unknown): string[] {
           !url.startsWith("http://") &&
           !url.startsWith("op-image:")
         ) {
-          errs.push(`节点 ${String(node.id)} 图片引用必须为 data: 或 https:// 地址`);
+          errs.push(`节点 ${String(node.id)} 图片引用必须为 data:、http(s): 或 op-image: 地址`);
         }
       }
     }
@@ -90,70 +106,105 @@ export function validateOpDoc(doc: unknown): string[] {
 }
 
 /**
- * 执行一次 Agent 设计修改。mutate 收到当前文档的深拷贝，返回修改后的候选文档；
- * 抛异常视为修改阶段失败。全流程遵循 P7 约束，任何失败均不触碰画布。
+ * 执行一次 Agent 设计修改。mutate 收到当前文档的深拷贝，返回修改后的候选文档，
+ * 可返回 Promise（异步生成场景：await 之后再做冲突检查）。抛异常视为修改阶段失败。
+ * @param opts.serverRev 持久化时的服务端版本；提供则 If-Match 条件更新，409 时状态为 applied_unsaved
  */
 export async function agentRunDesignEdit(
   gameId: string,
-  mutate: (doc: Record<string, unknown>) => unknown,
+  mutate: (doc: Record<string, unknown>) => unknown | Promise<unknown>,
+  opts: AgentEditOptions = {},
 ): Promise<AgentEditResult> {
   const steps: string[] = [];
+  const fail = (status: AgentEditStatus, reason: string, extra: Partial<AgentEditResult> = {}): AgentEditResult => ({
+    status,
+    applied: status === "committed" || status === "applied_unsaved",
+    steps,
+    reason,
+    ...extra,
+  });
   const editor = getMountedEditor();
-  if (!editor) return { applied: false, steps, reason: "编辑器未挂载" };
+  if (!editor) return fail("rejected", "编辑器未挂载");
 
-  // 1. 获取快照与版本
-  const before = editor.snapshot();
-  const revisionBefore = revision(editor);
-  steps.push(`快照 ${before.length} bytes, revision=${revisionBefore}`);
+  // 1. 获取快照与版本（generation + revision，解析失败直接拒绝）
+  let versionBefore: string;
+  let revisionBefore: number;
+  try {
+    versionBefore = versionKey(editor);
+    revisionBefore = Number(versionBefore.split(":")[1]);
+  } catch (e) {
+    return fail("rejected", `读取版本失败: ${String(e).slice(0, 100)}`);
+  }
+  steps.push(`快照 ${editor.snapshot().length} bytes, version=${versionBefore}`);
 
-  // 2. 结构化修改（深拷贝隔离，避免半成品污染当前文档）
+  // 2. 结构化修改（深拷贝隔离；支持异步生成）
   let candidate: unknown;
   try {
-    candidate = mutate(JSON.parse(before));
+    candidate = await mutate(JSON.parse(editor.snapshot()));
   } catch (e) {
-    return { applied: false, steps, reason: `修改阶段失败: ${String(e).slice(0, 120)}`, revisionBefore };
+    return fail("rejected", `修改阶段失败: ${String(e).slice(0, 120)}`, { revisionBefore });
   }
   steps.push("结构化修改完成");
 
   // 3. 合法性校验
   const errs = validateOpDoc(candidate);
-  if (errs.length > 0) return { applied: false, steps, reason: `校验失败: ${errs.slice(0, 5).join("; ")}`, revisionBefore };
-  steps.push(`校验通过`);
+  if (errs.length > 0) {
+    return fail("rejected", `校验失败: ${errs.slice(0, 5).join("; ")}`, { revisionBefore });
+  }
+  steps.push("校验通过");
 
-  // 4. 版本冲突检查（AI 执行期间用户动了画布则放弃本次应用）
-  const revisionNow = revision(editor);
-  if (revisionNow !== revisionBefore) {
-    return {
-      applied: false,
-      steps,
-      reason: `版本冲突: 快照时 revision=${revisionBefore}, 当前=${revisionNow}，请基于最新快照重试`,
-      revisionBefore,
-      revisionAfter: revisionNow,
-    };
+  // 4. 版本冲突检查（await 之后再查，覆盖异步生成期间的用户修改）
+  let versionNow: string;
+  try {
+    versionNow = versionKey(editor);
+  } catch (e) {
+    return fail("rejected", `读取版本失败: ${String(e).slice(0, 100)}`, { revisionBefore });
+  }
+  if (versionNow !== versionBefore) {
+    return fail(
+      "conflict",
+      `版本冲突: 快照时 ${versionBefore}, 当前 ${versionNow}，请基于最新快照重试`,
+      { revisionBefore, revisionAfter: Number(versionNow.split(":")[1]) },
+    );
   }
   steps.push("无版本冲突");
 
   // 5. 应用（apply_shared 保留撤销能力）
   editor.apply_shared(JSON.stringify(candidate));
-  const revisionAfter = revision(editor);
-  steps.push(`已应用, revision=${revisionAfter}`);
+  let revisionAfter: number;
+  try {
+    revisionAfter = Number(versionKey(editor).split(":")[1]);
+  } catch {
+    revisionAfter = NaN;
+  }
+  steps.push(`已应用, version=${versionKey(editor)}`);
 
-  // 6. 持久化
+  // 6. 持久化（serverRev 提供时走条件更新；409 = 他端已保存，画布为新版但磁盘仍旧版）
   const snapshot = editor.snapshot();
-  const resp = await fetch(`/api/games/${gameId}/design`, {
-    method: "PUT",
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
-    body: snapshot,
-  });
+  const headers: Record<string, string> = { "Content-Type": "text/plain; charset=utf-8" };
+  if (opts.serverRev !== undefined && opts.serverRev !== null) headers["If-Match"] = String(opts.serverRev);
+  let resp: Response;
+  try {
+    resp = await fetch(`/api/games/${gameId}/design`, { method: "PUT", headers, body: snapshot });
+  } catch (e) {
+    return fail("applied_unsaved", `网络失败，持久化未完成: ${String(e).slice(0, 80)}`, { revisionBefore, revisionAfter });
+  }
   if (!resp.ok) {
-    return {
-      applied: true,
-      steps,
-      reason: `应用成功但持久化失败（HTTP ${resp.status}），请手动保存`,
+    const detail = resp.status === 409 ? "服务端版本已过期（他端已保存）" : `HTTP ${resp.status}`;
+    let currentRev: number | undefined;
+    try {
+      currentRev = (await resp.json()).currentRev;
+    } catch {}
+    return fail("applied_unsaved", `应用成功但持久化失败（${detail}），请刷新合并后重试`, {
       revisionBefore,
       revisionAfter,
-    };
+      serverRev: currentRev,
+    });
   }
   steps.push(`已持久化 ${snapshot.length} bytes`);
-  return { applied: true, steps, revisionBefore, revisionAfter };
+  let serverRev: number | null = null;
+  try {
+    serverRev = (await resp.json()).rev ?? null;
+  } catch {}
+  return { status: "committed", applied: true, steps, revisionBefore, revisionAfter, serverRev };
 }

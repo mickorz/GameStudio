@@ -12,8 +12,11 @@ import { agentRunDesignEdit } from './agentBridge.ts';
 export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas' }: DesignCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const editorRef = useRef<PortableCanvas | null>(null);
+  // P10.4 服务端版本跟踪（ref 而非 state：Agent 闭包读取最新值）
+  const serverRevRef = useRef<number | null>(null);
   const [phase, setPhase] = useState('初始化中');
   const [error, setError] = useState<string | null>(null);
+  const [loadFatal, setLoadFatal] = useState(false);
   const [info, setInfo] = useState('');
   const [saveState, setSaveState] = useState('');
 
@@ -25,17 +28,33 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
         if (disposed) return;
         editorRef.current = editor;
         editor.set_theme(false);
-        // POC 便捷通道保留：自动化验证与 Pi Agent 演练需要从页面上下文直取编辑器实例
-        (window as unknown as Record<string, unknown>).__opEditor = editor;
-        (window as unknown as Record<string, unknown>).__opAgentEdit = (mutate: (doc: Record<string, unknown>) => unknown) =>
-          agentRunDesignEdit(gameId, mutate);
+        // P10.5 调试入口收敛：裸编辑器仅调试模式暴露；__opAgentEdit 为正式浏览器侧调用协议
+        if (process.env.NEXT_PUBLIC_CANVAS_DEBUG === '1') {
+          (window as unknown as Record<string, unknown>).__opEditor = editor;
+        }
+        (window as unknown as Record<string, unknown>).__opAgentEdit = async (mutate: (doc: Record<string, unknown>) => unknown | Promise<unknown>) => {
+          const r = await agentRunDesignEdit(gameId, mutate, { serverRev: serverRevRef.current });
+          // P10.4：Agent 持久化后同步服务端版本，避免后续 If-Match 用旧 rev 误报 409
+          if (typeof r.serverRev === 'number') serverRevRef.current = r.serverRev;
+          return r;
+        };
 
         let json: string | null = null;
         if (docUrl) {
           json = await (await fetch(docUrl)).text();
         } else {
           const resp = await fetch(`/api/games/${gameId}/design`);
-          if (resp.ok) json = (await resp.json()).doc ?? null;
+          if (resp.status === 404) {
+            json = null; // 空白文档
+          } else if (resp.ok) {
+            const j = await resp.json();
+            json = j.doc ?? null;
+            serverRevRef.current = typeof j.rev === 'number' ? j.rev : null;
+          } else {
+            // 500 等服务器错误：禁用保存，避免空白覆盖原稿（P10.4 反向用例）
+            setLoadFatal(true);
+            throw new Error(`加载失败（HTTP ${resp.status}），已禁用保存以保护服务器数据`);
+          }
         }
         if (disposed) return;
         if (json) {
@@ -66,14 +85,21 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
   const save = async () => {
     const editor = editorRef.current;
     if (!editor) return;
+    if (loadFatal) return; // 加载失败态禁止保存，防止空白覆盖服务器原稿（P10.4）
     setSaveState('保存中');
     try {
-      const resp = await fetch(`/api/games/${gameId}/design`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: editor.snapshot(),
-      });
-      setSaveState(resp.ok ? `已保存 ${new Date().toLocaleTimeString()}` : `保存失败 ${resp.status}`);
+      const headers: Record<string, string> = { 'Content-Type': 'text/plain; charset=utf-8' };
+      if (serverRevRef.current !== null) headers['If-Match'] = String(serverRevRef.current);
+      const resp = await fetch(`/api/games/${gameId}/design`, { method: 'PUT', headers, body: editor.snapshot() });
+      if (resp.ok) {
+        const j = await resp.json();
+        serverRevRef.current = typeof j.rev === 'number' ? j.rev : serverRevRef.current;
+        setSaveState(`已保存 ${new Date().toLocaleTimeString()}`);
+      } else if (resp.status === 409) {
+        setSaveState('版本冲突：他端已保存新版本，请刷新页面合并后再保存');
+      } else {
+        setSaveState(`保存失败 HTTP ${resp.status}`);
+      }
     } catch (e) {
       setSaveState(`保存失败 ${String(e).slice(0, 80)}`);
     }
@@ -83,7 +109,7 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
     return (
       <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: '#f5f6f8', zIndex: 1000 }}>
         <div style={{ maxWidth: 640, padding: 24 }}>
-          <p>编辑器初始化失败（每页仅允许一个 portable 实例，同文档内重复挂载会被上游拒绝）</p>
+          <p>{loadFatal ? '加载失败：为保护服务器数据已禁用保存，请检查服务后刷新页面' : '编辑器初始化失败（每页仅允许一个 portable 实例，同文档内重复挂载会被上游拒绝）'}</p>
           <p style={{ color: '#b00', wordBreak: 'break-all' }}>{error}</p>
           <button onClick={() => location.reload()}>整页刷新恢复（方案 A 恢复路径）</button>
         </div>

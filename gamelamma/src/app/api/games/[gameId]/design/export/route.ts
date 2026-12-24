@@ -28,12 +28,28 @@ export async function GET(
     return NextResponse.json({ error: "读取失败" }, { status: 500 });
   }
   const meta = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, "utf8")) : null;
-  const boards = meta?.boards?.length ?? JSON.parse(doc).children?.length ?? 0;
+  const boardCount = meta?.boards?.length ?? JSON.parse(doc).children?.length ?? 0;
+  // P10.6 导出一致性：sidecar.boardId 必须存在于文档节点，脱节时写入警告
+  const warnings: string[] = [];
+  try {
+    const ids = new Set<string>();
+    const walk = (n: { id?: unknown; children?: unknown }) => {
+      if (typeof n.id === "string") ids.add(n.id);
+      if (Array.isArray(n.children)) for (const c of n.children) walk(c as typeof n);
+    };
+    for (const c of JSON.parse(doc).children ?? []) walk(c);
+    for (const b of meta?.boards ?? []) {
+      if (!ids.has(b.boardId)) warnings.push(`sidecar.boardId 不存在于文档节点: ${b.boardId}`);
+    }
+  } catch (e) {
+    warnings.push(`一致性核对失败: ${String(e).slice(0, 80)}`);
+  }
   return NextResponse.json({
     templateId: `${gameId}-ui`,
     name: `${meta?.gameTitle ?? gameId} 界面设计模板`,
     exportedAt: new Date().toISOString(),
-    boardCount: boards,
+    boardCount,
+    consistencyWarning: warnings,
     doc,
     meta,
   });

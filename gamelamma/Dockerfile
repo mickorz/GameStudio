@@ -6,8 +6,9 @@
 FROM node:22-slim AS deps
 WORKDIR /app
 COPY gamelamma/package.json gamelamma/package-lock.json ./
-# file:../packages 依赖目标（npm ci 的 symlink 指向 /packages/game-design-core）
+# file:../packages 依赖目标（npm 的 symlink 指向 /packages/*）
 COPY packages/game-design-core /packages/game-design-core
+COPY packages/game-design-canvas /packages/game-design-canvas
 RUN npm install
 
 # ---------- build：构建 Next.js standalone ----------
@@ -16,8 +17,10 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 # symlink 目标必须在 build 阶段存在（webpack 转译读取 TS 源码）
 COPY packages/game-design-core /packages/game-design-core
-# symlink 目标处补装 ajv 依赖树（webpack 从真实路径向上解析）
-RUN cd /packages/game-design-core && npm install --no-save --omit=dev
+COPY packages/game-design-canvas /packages/game-design-canvas
+# symlink 目标处补装依赖树（webpack 从真实路径向上解析）
+RUN cd /packages/game-design-core && npm install --no-save --omit=dev && \
+    cd /packages/game-design-canvas && npm install --no-save --omit=dev
 COPY gamelamma/ .
 RUN npm run build
 
@@ -30,12 +33,16 @@ ENV HOSTNAME=0.0.0.0
 # 默认路径：容器内挂载点（compose 会覆盖 GAME_RESEARCH_ROOT）
 ENV GAME_RESEARCH_ROOT=/data/game-research
 ENV GAMELAMMA_DB=/data/db/gamelamma.db
+# P10.2 设计文档数据卷（design.op / sidecar / rev）
+ENV GAME_DESIGNS_ROOT=/data/designs
+ENV GAME_ANNOTATIONS_ROOT=/data/annotations
 
 RUN groupadd --system --gid 1001 nodejs && useradd --system --uid 1001 --gid nodejs lamma
 
-# standalone 产物 + 静态资源
+# standalone 产物 + 静态资源（public 含 /op-canvas WASM 与字体，P10.2 必须）
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
 
 # ingest 脚本与 schema（entrypoint 启动时导库）
 COPY --from=build /app/scripts ./scripts
@@ -52,8 +59,8 @@ COPY --from=build /packages/game-design-core/node_modules /packages/game-design-
 # ingest.mts 运行时解析 @gamestudio/game-design-core（transpile 包不在 standalone node_modules 中）
 RUN mkdir -p node_modules/@gamestudio && ln -sf /packages/game-design-core node_modules/@gamestudio/game-design-core
 
-# 数据目录
-RUN mkdir -p /data/db /data/annotations && chown -R lamma:nodejs /data /app
+# 数据目录（designs 为 P10.2 新增持久化卷挂载点）
+RUN mkdir -p /data/db /data/annotations /data/designs && chown -R lamma:nodejs /data /app
 USER lamma
 
 COPY --chmod=755 gamelamma/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

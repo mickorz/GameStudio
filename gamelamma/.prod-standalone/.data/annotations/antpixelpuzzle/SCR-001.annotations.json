@@ -1,0 +1,4 @@
+{"annotations":[
+  {"id":"a1","note":"开始按钮醒目度不足","bounds":{"x":0.24,"y":0.70,"width":0.52,"height":0.08},"color":"#F04438"},
+  {"id":"a2","name":"顶部留白","bounds":{"x":0.05,"y":0.03,"width":0.9,"height":0.06},"color":"#2E90FA"}
+]}

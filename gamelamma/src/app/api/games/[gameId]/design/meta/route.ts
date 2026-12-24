@@ -1,36 +1,33 @@
-import { NextRequest, NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
+import { NextRequest, NextResponse } from "next/server";
+import { readMeta, writeMeta } from "@/lib/designStore";
+import { tokenOk } from "@/lib/apiGate";
 
-// P8 需求关联 sidecar：design.meta.json 与 .op 文档分离存储。
-// sidecar 承载画板与游戏研究/需求文档的业务映射（boardId ↔ screenId、需求引用、备注），
-// 不污染 .op 规范文档；结构见 packages/game-design-canvas/README.md。
-// 存储位置：GAME_DESIGNS_ROOT/<gameId>/design.meta.json
-
-const DESIGNS_ROOT = process.env.GAME_DESIGNS_ROOT ?? path.resolve(process.cwd(), ".data/designs");
-
-function resolveSafe(gameId: string): { err: string } | { dir: string; file: string } {
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(gameId)) return { err: "非法游戏ID" };
-  const dir = path.resolve(DESIGNS_ROOT, gameId);
-  const file = path.resolve(dir, "design.meta.json");
-  if (!file.startsWith(path.resolve(DESIGNS_ROOT) + path.sep)) return { err: "非法路径" };
-  return { dir, file };
-}
+// P8 需求关联 sidecar（P10.4/P10.5 加固）：
+// GET  → sidecar JSON，响应头 X-Meta-Rev 携带版本；404 = 尚无 sidecar
+// PUT  → If-Match: <metaRev> 条件更新；boardId 必须存在于当前设计文档（服务端核对引用完整性）
+// 写操作受 GAMESTUDIO_API_TOKEN 令牌门保护
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ gameId: string }> },
 ) {
   const { gameId } = await params;
-  const r = resolveSafe(gameId);
-  if ("err" in r) return NextResponse.json({ error: r.err }, { status: 400 });
-  const { file } = r;
-  if (!fs.existsSync(file)) return NextResponse.json({ error: "sidecar 不存在" }, { status: 404 });
   try {
-    const meta = JSON.parse(fs.readFileSync(file, "utf8"));
-    return NextResponse.json(meta);
-  } catch {
-    return NextResponse.json({ error: "解析失败" }, { status: 500 });
+    const meta = readMeta(gameId);
+    if (!meta) return NextResponse.json({ error: "sidecar 不存在" }, { status: 404 });
+    const resp = NextResponse.json(meta);
+    const { designPaths } = await import("@/lib/designStore");
+    const metaRevFile = path.resolve(designPaths(gameId).dir, "design.meta.rev");
+    try {
+      resp.headers.set("X-Meta-Rev", String(parseInt(fs.readFileSync(metaRevFile, "utf8"), 10) || 0));
+    } catch {
+      resp.headers.set("X-Meta-Rev", "0");
+    }
+    return resp;
+  } catch (e) {
+    return NextResponse.json({ error: String(e).slice(0, 120) }, { status: 500 });
   }
 }
 
@@ -39,25 +36,21 @@ export async function PUT(
   { params }: { params: Promise<{ gameId: string }> },
 ) {
   const { gameId } = await params;
-  const r = resolveSafe(gameId);
-  if ("err" in r) return NextResponse.json({ error: r.err }, { status: 400 });
-  const { dir, file } = r;
+  if (!tokenOk(req)) return NextResponse.json({ error: "令牌缺失或不匹配" }, { status: 401 });
+  const ifMatch = req.headers.get("if-match");
+  const expectedRev = ifMatch === null ? null : Number.parseInt(ifMatch, 10);
+  if (ifMatch !== null && !Number.isFinite(expectedRev)) {
+    return NextResponse.json({ error: "If-Match 必须为版本号" }, { status: 400 });
+  }
   let meta: unknown;
   try {
     meta = JSON.parse(await req.text());
   } catch {
     return NextResponse.json({ error: "sidecar 不是合法 JSON" }, { status: 400 });
   }
-  const m = meta as { boards?: unknown };
-  if (!m || typeof m !== "object" || !Array.isArray(m.boards)) {
-    return NextResponse.json({ error: "sidecar 缺少 boards 数组" }, { status: 400 });
-  }
-  for (const b of m.boards as { boardId?: unknown }[]) {
-    if (typeof b?.boardId !== "string" || !b.boardId) {
-      return NextResponse.json({ error: "boards[].boardId 必须为非空字符串" }, { status: 400 });
-    }
-  }
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(m, null, 2), "utf8");
-  return NextResponse.json({ ok: true });
+  const r = await writeMeta(gameId, meta as Record<string, unknown>, expectedRev);
+  if (r.ok) return NextResponse.json({ ok: true });
+  const status = r.code === "conflict" ? 409 : r.code === "dangling" ? 422 : 400;
+  return NextResponse.json({ error: r.error }, { status });
 }
+

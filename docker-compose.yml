@@ -1,0 +1,28 @@
+# GameLamma + 统一设计工作台 生产编排（P10.2）
+# WASM 预构建：宿主机先执行 gamelamma 工作目录下
+#   node scripts/migrate-design.mts 不需要；构建产物 public/op-canvas 由
+#   dev-examples/op-studio-poc/build-wasm.sh 步骤 7 部署（缺失时 docker build 会明确报错）
+services:
+  gamelamma:
+    build:
+      context: .
+      dockerfile: gamelamma/Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - gamelamma-db:/data/db
+      - ./game-research:/data/game-research:ro
+      - designs-data:/data/designs
+      - annotations-data:/data/annotations
+    environment:
+      - GAMELAMMA_DB=/data/db/gamelamma.db
+      - GAME_RESEARCH_ROOT=/data/game-research
+      - GAME_DESIGNS_ROOT=/data/designs
+      - GAME_ANNOTATIONS_ROOT=/data/annotations
+      # 公开部署必须设置（P10.5 令牌门）：- GAMESTUDIO_API_TOKEN=change-me
+    restart: unless-stopped
+
+volumes:
+  gamelamma-db:
+  designs-data:
+  annotations-data:
