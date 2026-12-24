@@ -1,0 +1,13 @@
+{
+  "name": "@gamestudio/design-reverse",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "GameStudio 设计稿反推引擎：从游戏工程源码（DOM/CSS、后续 Godot/Unity 等）转换生成可编辑 .op 设计文档。注册表模式，多引擎转换器可扩展。",
+  "exports": {
+    ".": "./index.ts",
+    "./capture": "./src/capture/domCapture.ts"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}
