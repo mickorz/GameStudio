@@ -1,0 +1,18 @@
+{
+  "id": "crispy-squishy-3d-ui",
+  "name": "脆皮捏捏 3D（B 站完整版） 界面设计模板",
+  "version": "1.0.0",
+  "source": {
+    "kind": "gamestudio-design",
+    "gameId": "crispy-squishy-3d",
+    "docVersion": "1.1"
+  },
+  "exportedAt": "2026-12-24T04:23:41.491Z",
+  "boardCount": 2,
+  "files": [
+    "design.op",
+    "design.meta.json",
+    "template.json",
+    "README.md"
+  ]
+}

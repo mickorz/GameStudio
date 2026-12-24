@@ -1,0 +1,18 @@
+{
+  "id": "antpixelpuzzle-ui",
+  "name": "蚂蚁搬画 界面设计模板",
+  "version": "1.0.0",
+  "source": {
+    "kind": "gamestudio-design",
+    "gameId": "antpixelpuzzle",
+    "docVersion": "1.1"
+  },
+  "exportedAt": "2026-12-24T04:23:41.476Z",
+  "boardCount": 4,
+  "files": [
+    "design.op",
+    "design.meta.json",
+    "template.json",
+    "README.md"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "plop-toys-ui",
+  "name": "Plop 界面设计模板",
+  "version": "1.0.0",
+  "source": {
+    "kind": "gamestudio-design",
+    "gameId": "plop-toys",
+    "docVersion": "1.1"
+  },
+  "exportedAt": "2026-12-24T04:23:41.532Z",
+  "boardCount": 3,
+  "files": [
+    "design.op",
+    "design.meta.json",
+    "template.json",
+    "README.md"
+  ]
+}

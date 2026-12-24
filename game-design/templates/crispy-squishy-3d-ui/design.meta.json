@@ -1,0 +1,22 @@
+{
+  "gameId": "crispy-squishy-3d",
+  "gameTitle": "脆皮捏捏 3D（B 站完整版）",
+  "generatedAt": "2026-12-24T04:23:21.602Z",
+  "source": "migrate-design.mts P5",
+  "boards": [
+    {
+      "boardId": "board-scr-001",
+      "screenId": "SCR-001",
+      "screenName": "主面板（模式选择）",
+      "imagePath": "/media/crispy-squishy-3d/screens/img/SCR-001-gameplay.png",
+      "annotationCount": 0
+    },
+    {
+      "boardId": "board-scr-002",
+      "screenId": "SCR-002",
+      "screenName": "开捏模式（直接开捏）",
+      "imagePath": "/media/crispy-squishy-3d/screens/img/SCR-002-squeeze.png",
+      "annotationCount": 0
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "gameId": "plop-toys",
+  "gameTitle": "Plop",
+  "generatedAt": "2026-12-24T04:23:21.616Z",
+  "source": "migrate-design.mts P5",
+  "boards": [
+    {
+      "boardId": "board-scr-001",
+      "screenId": "SCR-001",
+      "screenName": "Home / Pop 玩具（Clover 默认）",
+      "imagePath": "/media/plop-toys/screens/img/SCR-001-home.png",
+      "annotationCount": 0
+    },
+    {
+      "boardId": "board-scr-003",
+      "screenId": "SCR-003",
+      "screenName": "Meadow 玩具（划动揭画）",
+      "imagePath": "/media/plop-toys/screens/img/SCR-003-meadow.png",
+      "annotationCount": 0
+    },
+    {
+      "boardId": "board-scr-004",
+      "screenId": "SCR-004",
+      "screenName": "Slice 玩具（划线切片）",
+      "imagePath": "/media/plop-toys/screens/img/SCR-004-slice.png",
+      "annotationCount": 0
+    }
+  ]
+}
