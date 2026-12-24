@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ScreenDetailClient from "@/components/ScreenDetailClient";
-import { getScreenWithElements, getScreenAnnotations } from "@/lib/queries";
+import { getScreenWithElements } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,6 @@ export default async function ScreenDetail({
   const data = getScreenWithElements(gameId, screenId);
   if (!data) notFound();
   const { screen, elements } = data;
-  const initialAnnotations = getScreenAnnotations(gameId, screen.screen_id);
   const flows = safeParseArray(screen.flows_json);
 
   return (
@@ -58,11 +57,9 @@ export default async function ScreenDetail({
         {screen.image_path ? (
           <ScreenDetailClient
             gameId={gameId}
-            screenId={screen.screen_id}
             imageUrl={screen.image_path}
             alt={screen.name}
             elements={elements}
-            initialAnnotations={initialAnnotations}
           />
         ) : (
           <div className="flex aspect-[16/10] items-center justify-center rounded-[1.25rem] border border-sep bg-ink-soft text-sm text-label-tertiary">

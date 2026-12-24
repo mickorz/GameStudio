@@ -175,10 +175,3 @@ export interface CanvasEditorElement {
   source?: string | null;
 }
 
-export interface CanvasAnnotation {
-  id: string;
-  name?: string;
-  note?: string;
-  bounds?: { x: number; y: number; width: number; height: number } | null;
-  color?: string;
-}

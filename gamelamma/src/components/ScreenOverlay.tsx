@@ -1,6 +1,6 @@
 "use client";
 
-import type { CanvasEditorElement } from "@/components/ModeSwitchTypes";
+import type { ScreenElement } from "@/lib/types";
 
 import { useState } from "react";
 
@@ -16,7 +16,7 @@ export default function ScreenOverlay({
 }: {
   imageUrl: string;
   alt: string;
-  elements: CanvasEditorElement[];
+  elements: ScreenElement[];
 }) {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);

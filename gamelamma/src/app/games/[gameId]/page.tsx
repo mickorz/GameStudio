@@ -150,6 +150,16 @@ export default async function GameDetail({
                 <p className="mt-1.5 text-[15px] text-label-secondary">
                   {game.genre ?? "解压玩具集"} · 实机交互采集
                 </p>
+                {/* 设计工作台入口：真实页面导航（方案 A，画布实例随 Document 存活） */}
+                <div className="mt-4">
+                  <a
+                    href={`/games/${gameId}/design`}
+                    className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-[14px] font-semibold text-brand-ink transition-colors duration-300 ease-spring hover:bg-brand-bright"
+                  >
+                    打开设计工作台
+                    <span aria-hidden>→</span>
+                  </a>
+                </div>
               </div>
 
               {/* 缩略图行（标题区右端 4 占位） */}

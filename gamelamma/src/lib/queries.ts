@@ -10,7 +10,6 @@ import type {
   GameCoverage,
   ScreenElement,
   ElementRow,
-  CanvasAnnotation,
 } from "@/lib/types";
 
 // 站点只读查询（全部 force-dynamic 调用，无缓存）
@@ -435,14 +434,3 @@ export function screenColorsByScreen(gameId: string): Map<string, string[]> {
   }
 }
 
-/** 人工标注（画布保存产物，server 端直读资料包文件） */
-export function getScreenAnnotations(gameId: string, screenId: string): CanvasAnnotation[] {
-  const root = process.env.GAME_RESEARCH_ROOT ?? path.resolve(process.cwd(), "../game-research");
-  const file = path.resolve(root, gameId, "screens", "annotations", `${screenId}.annotations.json`);
-  try {
-    const j = JSON.parse(fs.readFileSync(file, "utf8"));
-    return Array.isArray(j.annotations) ? j.annotations : [];
-  } catch {
-    return [];
-  }
-}
