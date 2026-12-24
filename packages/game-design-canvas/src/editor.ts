@@ -6,6 +6,8 @@ export type PortableCanvas = {
   set_theme(dark: boolean): void;
   status(): string;
   fit(): void;
+  /** 选中指定节点（画板定位用，best-effort） */
+  follow_selection(page: number, ids: string): void;
 };
 
 type Glue = {

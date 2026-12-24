@@ -167,7 +167,7 @@ export default async function GameDetail({
                 {thumbs.map((t) => (
                   <Link
                     key={t.screen_id}
-                    href={`/games/${gameId}/screens/${t.screen_id}`}
+                    href={`/games/${gameId}/design?screen=${t.screen_id}`}
                     className="h-[72px] w-[40px] overflow-hidden rounded-lg border border-sep bg-ink"
                     title={t.name}
                   >
@@ -274,7 +274,7 @@ export default async function GameDetail({
             {ungrouped.map((s) => (
               <Link
                 key={s.screen_id}
-                href={`/games/${gameId}/screens/${s.screen_id}`}
+                href={`/games/${gameId}/design?screen=${s.screen_id}`}
                 className="group block overflow-hidden rounded-[18px] border border-sep bg-ink-soft shadow-catalog-card transition-colors duration-200 ease-spring hover:border-sep-strong hover:bg-surface-raised"
               >
                 <div className="aspect-[9/19.5] overflow-hidden bg-ink">

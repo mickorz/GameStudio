@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { mountEditor, type PortableCanvas, type DesignCanvasProps } from './editor.ts';
 import { agentRunDesignEdit } from './agentBridge.ts';
 
-export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas' }: DesignCanvasProps) {
+export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas', screenId }: DesignCanvasProps & { screenId?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const editorRef = useRef<PortableCanvas | null>(null);
   // P10.4 服务端版本跟踪（ref 而非 state：Agent 闭包读取最新值）
@@ -61,6 +61,12 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
         if (disposed) return;
         if (json) {
           editor.open(json);
+          // 定位到指定界面画板（截图文卡跳转场景；boardId 由迁移/文档构造规则保证）
+          if (screenId) {
+            try {
+              editor.follow_selection(0, JSON.stringify([`board-${screenId.toLowerCase()}`]));
+            } catch {}
+          }
           setPhase('已加载文档');
         } else {
           setPhase('空白文档');
@@ -76,7 +82,7 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
     return () => {
       disposed = true;
     };
-  }, [gameId, docUrl, assetsBase]);
+  }, [gameId, docUrl, assetsBase, screenId]);
 
   useEffect(() => {
     const onResize = () => editorRef.current?.fit();

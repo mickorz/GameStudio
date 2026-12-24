@@ -10,9 +10,8 @@ export default async function DesignPage({
   searchParams,
 }: {
   params: Promise<{ gameId: string }>;
-  searchParams: Promise<{ doc?: string }>;
-}) {
+  searchParams: Promise<{ doc?: string; screen?: string }>;}) {
   const { gameId } = await params;
-  const { doc } = await searchParams;
-  return <DesignCanvas gameId={gameId} docUrl={doc} />;
+  const { doc, screen } = await searchParams;
+  return <DesignCanvas gameId={gameId} docUrl={doc} screenId={screen} />;
 }
