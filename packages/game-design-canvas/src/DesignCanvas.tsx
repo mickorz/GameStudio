@@ -6,57 +6,8 @@
 // 模块级 Promise 单例 + 完整页面导航；切换文档走 open(json)，不做实例销毁重建。
 // 挂载与文档交换细节见 dev-docs/progress-result/POC-执行报告.md。
 import { useEffect, useRef, useState } from 'react';
-
-type PortableCanvas = {
-  open(json: string): void;
-  snapshot(): string;
-  apply_shared(json: string): void;
-  set_theme(dark: boolean): void;
-  status(): string;
-  fit(): void;
-};
-
-type Glue = {
-  default(init: { module_or_path: ArrayBuffer }): Promise<void>;
-  mount_portable(canvasId: string, assets: Record<string, Uint8Array>): Promise<PortableCanvas>;
-};
-
-export type DesignCanvasProps = {
-  /** 游戏 ID，决定持久化接口路径 /api/games/{gameId}/design */
-  gameId: string;
-  /** 覆盖初始文档来源（测试夹具等场景）；缺省走持久化接口，404 时打开空白文档 */
-  docUrl?: string;
-  /** 静态资源根路径，默认 /op-canvas（由 build-wasm.sh 部署到 public 目录） */
-  assetsBase?: string;
-};
-
-let editorSingleton: Promise<PortableCanvas> | null = null;
-let singletonBase = '/op-canvas';
-
-const ASSET_FILES = [
-  'fonts/Inter-VF.ttf',
-  'fonts/Roboto-Regular.ttf',
-  'fonts/NotoSansSC-VF.ttf',
-  'iconify-catalog-core.json',
-];
-
-async function mountEditor(assetsBase: string): Promise<PortableCanvas> {
-  if (editorSingleton && singletonBase === assetsBase) return editorSingleton;
-  singletonBase = assetsBase;
-  editorSingleton = (async () => {
-    // 变量传参避免 TS 静态解析路径报类型错误；webpackIgnore 使其保留为运行时原生 import（产物在 public 目录）
-    const glueUrl = `${assetsBase}/op_host_web.js`;
-    const glue = (await import(/* webpackIgnore: true */ glueUrl)) as unknown as Glue;
-    const wasmBytes = await (await fetch(`${assetsBase}/op_host_web_bg.wasm`)).arrayBuffer();
-    await glue.default({ module_or_path: wasmBytes });
-    const assets: Record<string, Uint8Array> = {};
-    for (const name of ASSET_FILES) {
-      assets[name] = new Uint8Array(await (await fetch(`${assetsBase}/assets/${name}`)).arrayBuffer());
-    }
-    return glue.mount_portable('op', assets);
-  })();
-  return editorSingleton;
-}
+import { mountEditor, type PortableCanvas, type DesignCanvasProps } from './editor.ts';
+import { agentRunDesignEdit } from './agentBridge.ts';
 
 export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas' }: DesignCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -75,7 +26,9 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
         editorRef.current = editor;
         editor.set_theme(false);
         // POC 便捷通道保留：自动化验证与 Pi Agent 演练需要从页面上下文直取编辑器实例
-        (window as unknown as { __opEditor?: PortableCanvas }).__opEditor = editor;
+        (window as unknown as Record<string, unknown>).__opEditor = editor;
+        (window as unknown as Record<string, unknown>).__opAgentEdit = (mutate: (doc: Record<string, unknown>) => unknown) =>
+          agentRunDesignEdit(gameId, mutate);
 
         let json: string | null = null;
         if (docUrl) {
