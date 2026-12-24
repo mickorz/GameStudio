@@ -13,7 +13,7 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const editorRef = useRef<PortableCanvas | null>(null);
   // P10.4 服务端版本跟踪（ref 而非 state：Agent 闭包读取最新值）
-  const serverRevRef = useRef<number | null>(null);
+  const serverRevRef = useRef<string | null>(null);
   const [phase, setPhase] = useState('初始化中');
   const [error, setError] = useState<string | null>(null);
   const [loadFatal, setLoadFatal] = useState(false);
@@ -34,8 +34,9 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
         }
         (window as unknown as Record<string, unknown>).__opAgentEdit = async (mutate: (doc: Record<string, unknown>) => unknown | Promise<unknown>) => {
           const r = await agentRunDesignEdit(gameId, mutate, { serverRev: serverRevRef.current });
-          // P10.4：Agent 持久化后同步服务端版本，避免后续 If-Match 用旧 rev 误报 409
-          if (typeof r.serverRev === 'number') serverRevRef.current = r.serverRev;
+          // P10-Final F01：仅 committed 合并服务端版本；applied_unsaved 时客户端文档未基于
+          // 服务端新版本重建，合并会使旧稿通过版本检查并覆盖他端修改
+          if (r.status === 'committed' && typeof r.serverRev === 'string') serverRevRef.current = r.serverRev;
           return r;
         };
 
@@ -46,10 +47,11 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
           const resp = await fetch(`/api/games/${gameId}/design`);
           if (resp.status === 404) {
             json = null; // 空白文档
+            serverRevRef.current = '0'; // 显式新建哨兵：两客户端竞态创建时后到者 409
           } else if (resp.ok) {
             const j = await resp.json();
             json = j.doc ?? null;
-            serverRevRef.current = typeof j.rev === 'number' ? j.rev : null;
+            serverRevRef.current = typeof j.rev === 'string' ? j.rev : null;
           } else {
             // 500 等服务器错误：禁用保存，避免空白覆盖原稿（P10.4 反向用例）
             setLoadFatal(true);

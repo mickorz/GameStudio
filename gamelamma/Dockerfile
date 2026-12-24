@@ -23,6 +23,9 @@ RUN cd /packages/game-design-core && npm install --no-save --omit=dev && \
     cd /packages/game-design-canvas && npm install --no-save --omit=dev
 COPY gamelamma/ .
 RUN npm run build
+# P10-Final F04：WASM/字体预构建产物守卫——build-wasm.sh 未执行时明确失败，禁止静默出 404 镜像
+RUN test -f public/op-canvas/op_host_web_bg.wasm || \
+    (echo "ERROR: public/op-canvas 缺失。先在宿主机执行 dev-examples/op-studio-poc/build-wasm.sh（步骤 7 部署产物到 gamelamma/public）" && exit 1)
 
 # ---------- runner：最小运行时 ----------
 FROM node:22-slim AS runner

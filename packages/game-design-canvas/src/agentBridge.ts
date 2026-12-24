@@ -18,13 +18,15 @@ export type AgentEditResult = {
   reason?: string;
   revisionBefore?: number;
   revisionAfter?: number;
-  /** 持久化后的服务端版本（committed 时为新 rev；applied_unsaved 的 409 时为服务端当前 rev） */
-  serverRev?: number | null;
+  /** 仅 committed 携带：持久化成功后的内容哈希版本（调用方唯一可安全合并的基线） */
+  serverRev?: string | null;
+  /** 仅 conflict / applied_unsaved 携带：服务端当前版本（仅供诊断，禁止合并进本地基线） */
+  serverCurrentRev?: string | null;
 };
 
 export type AgentEditOptions = {
-  /** 持久化时的服务端版本（来自读取时 GET 的 rev）；提供则走 If-Match 条件更新 */
-  serverRev?: number | null;
+  /** 持久化时的服务端版本哈希（来自读取时 GET 的 rev）；提供则走 If-Match 条件更新 */
+  serverRev?: string | null;
 };
 
 type OpNode = {
@@ -191,18 +193,20 @@ export async function agentRunDesignEdit(
   }
   if (!resp.ok) {
     const detail = resp.status === 409 ? "服务端版本已过期（他端已保存）" : `HTTP ${resp.status}`;
-    let currentRev: number | undefined;
+    let serverCurrentRev: string | null = null;
     try {
-      currentRev = (await resp.json()).currentRev;
+      serverCurrentRev = (await resp.json()).currentRev;
     } catch {}
+    // P10-Final F01：applied_unsaved 时不更新调用方的本地版本基线——
+    // 客户端文档并未基于服务端新版本重建，服务端当前 rev 只能单独字段呈现，禁止自动合并
     return fail("applied_unsaved", `应用成功但持久化失败（${detail}），请刷新合并后重试`, {
       revisionBefore,
       revisionAfter,
-      serverRev: currentRev,
+      serverCurrentRev,
     });
   }
   steps.push(`已持久化 ${snapshot.length} bytes`);
-  let serverRev: number | null = null;
+  let serverRev: string | null = null;
   try {
     serverRev = (await resp.json()).rev ?? null;
   } catch {}

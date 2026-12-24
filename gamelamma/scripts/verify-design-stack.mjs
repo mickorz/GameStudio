@@ -6,7 +6,8 @@
 // 通过 runInSpace 需要 BASE：脚本第一行从环境读取。
 
 const BASE = process.env.BASE || "http://127.0.0.1:3100";
-const GAME = process.env.GAME || "antpixelpuzzle";
+// F05：使用隔离测试命名空间，探针写入不污染正式游戏设计稿
+const GAME = process.env.GAME || "design-regression-test";
 const results = [];
 const check = (name, pass, detail = "") => {
   results.push({ name, pass, detail });
@@ -23,7 +24,8 @@ try {
 const page = task.page("p1");
 
 // R1 挂载：轮询等待编辑器就绪（首载含 18 MB wasm 与字体，冷启动可达数十秒）
-await page.goto(`${BASE}/games/${GAME}/design`, { timeout: 40000 });
+// 种子：先加载夹具文档，首个 Agent 持久化即落盘到隔离命名空间
+await page.goto(`${BASE}/games/${GAME}/design?doc=/op-canvas/op-t04-boards.op`, { timeout: 40000 });
 let mount = { agent: false, regions: 0 };
 for (let i = 0; i < 15; i++) {
   await new Promise((r) => setTimeout(r, 2000));
@@ -81,7 +83,7 @@ check("R4 文档往返一致", before.ids === after.ids && after.ids.length > 0,
 const designApiPath = `/api/games/${GAME}/design`;
 const rev = await page.evaluate(`(async () => { const r = await fetch('${designApiPath}'); return (await r.json()).rev; })()`);
 const c409 = await fetch(`${BASE}/api/games/${GAME}/design`, {
-  method: "PUT", headers: { "If-Match": String(rev + 99), "Content-Type": "text/plain" }, body: '{"children":[]}',
+  method: "PUT", headers: { "If-Match": "deadbeefdeadbeef", "Content-Type": "text/plain" }, body: '{"children":[]}',
 });
 check("R5a 过期保存 409", c409.status === 409, `status=${c409.status}`);
 const c422 = await fetch(`${BASE}/api/games/${GAME}/design/meta`, {

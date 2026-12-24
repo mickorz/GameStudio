@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { readMeta, writeMeta } from "@/lib/designStore";
@@ -18,13 +17,8 @@ export async function GET(
     const meta = readMeta(gameId);
     if (!meta) return NextResponse.json({ error: "sidecar 不存在" }, { status: 404 });
     const resp = NextResponse.json(meta);
-    const { designPaths } = await import("@/lib/designStore");
-    const metaRevFile = path.resolve(designPaths(gameId).dir, "design.meta.rev");
-    try {
-      resp.headers.set("X-Meta-Rev", String(parseInt(fs.readFileSync(metaRevFile, "utf8"), 10) || 0));
-    } catch {
-      resp.headers.set("X-Meta-Rev", "0");
-    }
+    const { readMetaRev } = await import("@/lib/designStore");
+    resp.headers.set("X-Meta-Rev", readMetaRev(gameId));
     return resp;
   } catch (e) {
     return NextResponse.json({ error: String(e).slice(0, 120) }, { status: 500 });
@@ -38,9 +32,8 @@ export async function PUT(
   const { gameId } = await params;
   if (!tokenOk(req)) return NextResponse.json({ error: "令牌缺失或不匹配" }, { status: 401 });
   const ifMatch = req.headers.get("if-match");
-  const expectedRev = ifMatch === null ? null : Number.parseInt(ifMatch, 10);
-  if (ifMatch !== null && !Number.isFinite(expectedRev)) {
-    return NextResponse.json({ error: "If-Match 必须为版本号" }, { status: 400 });
+  if (ifMatch !== null && !/^[0-9a-f]{16}$|^0$/.test(ifMatch)) {
+    return NextResponse.json({ error: "If-Match 必须为 16 位内容哈希或 0（新建哨兵）" }, { status: 400 });
   }
   let meta: unknown;
   try {
@@ -48,7 +41,7 @@ export async function PUT(
   } catch {
     return NextResponse.json({ error: "sidecar 不是合法 JSON" }, { status: 400 });
   }
-  const r = await writeMeta(gameId, meta as Record<string, unknown>, expectedRev);
+  const r = await writeMeta(gameId, meta as Record<string, unknown>, ifMatch);
   if (r.ok) return NextResponse.json({ ok: true });
   const status = r.code === "conflict" ? 409 : r.code === "dangling" ? 422 : 400;
   return NextResponse.json({ error: r.error }, { status });
