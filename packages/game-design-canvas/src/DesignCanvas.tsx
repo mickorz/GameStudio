@@ -128,6 +128,13 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
   return (
     <div style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: '#f5f6f8', zIndex: 1000 }}>
       <header style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid #ddd' }}>
+        {/* P10-Final：返回产品页（真实页面导航，退出即销毁画布实例——方案 A） */}
+        <a
+          href={`/games/${gameId}`}
+          style={{ color: '#666', textDecoration: 'none', fontSize: 13, border: '1px solid #ddd', borderRadius: 6, padding: '4px 10px' }}
+        >
+          ← 返回游戏页
+        </a>
         <strong>设计工作台</strong>
         <span>阶段: {phase}</span>
         <span style={{ fontSize: 12 }}>{screenId ? `定位: ${screenId}` : ''}</span>
