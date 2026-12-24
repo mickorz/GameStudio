@@ -5,7 +5,14 @@ export const metadata = {
   title: '设计工作台',
 };
 
-export default async function DesignPage({ params }: { params: Promise<{ gameId: string }> }) {
+export default async function DesignPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ gameId: string }>;
+  searchParams: Promise<{ doc?: string }>;
+}) {
   const { gameId } = await params;
-  return <DesignCanvasPoc docUrl="/op-canvas/op-demo.op" />;
+  const { doc } = await searchParams;
+  return <DesignCanvasPoc docUrl={doc} />;
 }

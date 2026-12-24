@@ -80,6 +80,16 @@ else
   echo "TEST_PARTIAL(退出码 $TEST_EXIT，失败清单见上方，构建产物不受影响)"
 fi
 
+echo "=== 7. 部署产物到 gamelamma（T02 集成）==="
+DEST="$ROOT/gamelamma/public/op-canvas"
+mkdir -p "$DEST/assets/fonts"
+cp dist/wasm/op_host_web.js dist/wasm/op_host_web_bg.wasm "$DEST/"
+cp -r dist/wasm/snippets "$DEST/"
+cp dist/wasm/assets/fonts/Inter-VF.ttf dist/wasm/assets/fonts/Roboto-Regular.ttf dist/wasm/assets/fonts/NotoSansSC-VF.ttf "$DEST/assets/fonts/"
+cp dist/wasm/assets/iconify-catalog-core.json "$DEST/assets/"
+cp buddy/每周任务看板.op "$DEST/op-demo.op"
+du -sh "$DEST"
+
 echo "=== 产物体积基线 ==="
 echo "原始 wasm:            $RAW_WASM_SIZE bytes"
 echo "wasm-opt 后:          $OPT_WASM_SIZE bytes"

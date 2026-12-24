@@ -60,6 +60,8 @@ export default function DesignCanvasPoc({ docUrl }: { docUrl?: string }) {
         const editor = await mountEditor();
         if (disposed) return;
         editorRef.current = editor;
+        // POC 便捷通道：T05 文档往返与 Pi Agent 演练需要从页面上下文直取编辑器实例
+        (window as unknown as { __opEditor?: PortableCanvas }).__opEditor = editor;
         editor.set_theme(false);
         setPhase('就绪');
         if (docUrl) {
