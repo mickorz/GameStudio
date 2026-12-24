@@ -101,7 +101,7 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
       const resp = await fetch(`/api/games/${gameId}/design`, { method: 'PUT', headers, body: editor.snapshot() });
       if (resp.ok) {
         const j = await resp.json();
-        serverRevRef.current = typeof j.rev === 'number' ? j.rev : serverRevRef.current;
+        serverRevRef.current = typeof j.rev === 'string' ? j.rev : serverRevRef.current;
         setSaveState(`已保存 ${new Date().toLocaleTimeString()}`);
       } else if (resp.status === 409) {
         setSaveState('版本冲突：他端已保存新版本，请刷新页面合并后再保存');
@@ -130,17 +130,22 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
       <header style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '8px 16px', borderBottom: '1px solid #ddd' }}>
         <strong>设计工作台</strong>
         <span>阶段: {phase}</span>
+        <span style={{ fontSize: 12 }}>{screenId ? `定位: ${screenId}` : ''}</span>
         <button onClick={save}>保存</button>
         <span style={{ fontSize: 12 }}>{saveState}</span>
-        <button
-          onClick={() => {
-            const e = editorRef.current;
-            if (e) setInfo(`status: ${e.status()} | snapshot: ${e.snapshot().length} bytes`);
-          }}
-        >
-          读取 snapshot/status
-        </button>
-        <span style={{ fontSize: 12, color: '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{info}</span>
+        {process.env.NEXT_PUBLIC_CANVAS_DEBUG === '1' && (
+          <>
+            <button
+              onClick={() => {
+                const e = editorRef.current;
+                if (e) setInfo(`status: ${e.status()} | snapshot: ${e.snapshot().length} bytes`);
+              }}
+            >
+              读取 snapshot/status
+            </button>
+            <span style={{ fontSize: 12, color: '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 480 }}>{info}</span>
+          </>
+        )}
       </header>
       <canvas id="op" ref={canvasRef} style={{ width: '100%', flex: 1, minHeight: 0 }} />
     </div>
