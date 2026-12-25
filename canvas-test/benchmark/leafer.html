@@ -16,39 +16,46 @@
     window.addEventListener("error", (e) => banner("JS 错误: " + (e.message || String(e.error || e)).slice(0, 300)));
 
     const t0 = performance.now();
-    // leafer-editor UMD 全局名：LeaferUI（含编辑器插件与命中测试混入）
-    const LeaferUI = window.LeaferUI;
-    if (!LeaferUI || !LeaferUI.Leafer) banner("全局构建未暴露 LeaferUI.Leafer: " + Object.keys(window).filter((k) => /leafer/i.test(k)).join(","));
-    else {
-      fetch("./ant-design.op.json").then((r) => r.json()).then((doc) => {
-        const board = doc.children[0];
-        const leafer = new LeaferUI.Leafer({ view: "view", width: board.width, height: board.height, fill: "#101828" });
-        let count = 0;
+    const LeaferUIBundle = window.LeaferUI;
+    if (!LeaferUIBundle || !LeaferUIBundle.App) banner("全局构建未暴露 LeaferUI.App: " + Object.keys(window).filter((k) => /leafer/i.test(k)).slice(0, 6).join(","));
 
-        function addNode(n) {
-          let item = null;
-          if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
-            item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: { type: "image", url: n.fill[0].url, mode: "fit" }, locked: true, name: n.name };
-          } else if (n.type === "text") {
-            item = { tag: "Text", x: n.x, y: n.y, width: n.width, height: n.height, text: n.content, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, fill: n.color || "#e2e8f0", name: n.name };
-          } else {
-            const f = n.fill?.[0];
-            const paint = f?.type === "image" ? { type: "image", url: f.url, mode: "fit" }
-              : f?.type === "linear_gradient" ? { type: "linear", from: { x: 0, y: 0 }, to: { x: 1, y: 1 }, stops: f.stops.map((s) => ({ position: s.offset, color: s.color })) }
-              : f?.type === "solid" ? f.color
-              : undefined;
-            item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: paint, cornerRadius: n.cornerRadius || 0, name: n.name };
-          }
-          if (item) { leafer.add(item); count += 1; }
-          (n.children || []).forEach(addNode);
+    fetch("./ant-design.op.json").then((r) => r.json()).then((doc) => {
+      const board = doc.children[0];
+
+      // 官方 App 结构：editor: {} 自动创建 app.editor 实例 + tree/sky 层（图形编辑器插件文档模式）
+      const app = new LeaferUIBundle.App({ view: "view", width: board.width, height: board.height, fill: "#101828", editor: {} });
+      const tree = app.tree;
+
+      function opFillToLeafer(f) {
+        if (!f) return undefined;
+        if (f.type === "image") return { type: "image", url: f.url, mode: "fit" };
+        if (f.type === "solid") return f.color;
+        if (f.type === "linear_gradient") return { type: "linear", from: { x: 0, y: 0 }, to: { x: 1, y: 1 }, stops: f.stops.map((s) => ({ position: s.offset, color: s.color })) };
+        return undefined;
+      }
+
+      let count = 0;
+      function addNode(n) {
+        const paint = opFillToLeafer(n.fill?.[0]);
+        let item = null;
+        if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
+          // 截图底图：锁定（不可选中/拖动，符合迁移语义）
+          item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: paint, locked: true, name: n.name };
+        } else if (n.type === "text") {
+          item = { tag: "Text", x: n.x, y: n.y, width: n.width, height: n.height, text: n.content, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, fill: n.color || "#e2e8f0", editable: true, name: n.name };
+        } else {
+          item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: paint, cornerRadius: n.cornerRadius || 0, editable: true, name: n.name };
         }
-        (board.children || []).forEach(addNode);
+        if (item) { tree.add(item); count += 1; }
+        (n.children || []).forEach(addNode);
+      }
+      (board.children || []).forEach(addNode);
 
-        try { leafer.zoomToFit(); } catch {}
-        const ms = Math.round(performance.now() - t0);
-        status(`leafer-editor · 图层 ${count} · 渲染 ${ms}ms（点击选择/拖拽为编辑器内置能力）`);
-      }).catch((e) => banner("加载失败: " + e.message));
-    }
+      try { app.tree.zoomToFit(); } catch {}
+      window.__bench = { app, tree, editor: app.editor };
+      const ms = Math.round(performance.now() - t0);
+      status(`leafer-editor · 图层 ${count} · 渲染 ${ms}ms（点击元素选中，可拖拽/编辑）`);
+    }).catch((e) => banner("加载失败: " + e.message));
   </script>
 </body>
 </html>
