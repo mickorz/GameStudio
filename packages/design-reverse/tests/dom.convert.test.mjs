@@ -66,11 +66,17 @@ test("DOM 采集结果转换：层级、文本、锁定底图、screen 路由", 
   walkBtn(board);
   assert.equal(btn.length, 1);
   assert.equal(btn[0].fill[0].color, "#12b76a");
-  // canvas → 锁定 image
-  const imgs = [];
-  const walkImg = (n) => { if (n.type === "image") imgs.push(n); (n.children || []).forEach(walkImg); };
+  // canvas/img → rectangle + fill image + locked（P10-Final 修正：不再产出缺 src 的 image 节点）
+  const lockedShots = [];
+  const walkImg = (n) => { if (n.locked === true && n.fill?.[0]?.type === "image") lockedShots.push(n); (n.children || []).forEach(walkImg); };
   walkImg(board);
-  assert.ok(imgs.some((i) => i.locked === true && i.fill[0].url.startsWith("data:image/png")));
+  assert.ok(lockedShots.length >= 1, "应有锁定截图图层");
+  assert.ok(lockedShots.every((i) => i.type === "rectangle"), "锁定截图应为 rectangle 形态");
+  // 全树不应存在缺 src 的 image 节点
+  const badImg = [];
+  const walkBad = (n) => { if (n.type === "image" && !("src" in n)) badImg.push(n.id); (n.children || []).forEach(walkBad); };
+  walkBad(board);
+  assert.equal(badImg.length, 0, "不应存在缺 src 的 image 节点");
 });
 
 test("wrapper 折叠：同矩形无视觉包装层被跳过", () => {

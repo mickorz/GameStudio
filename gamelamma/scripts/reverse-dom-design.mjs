@@ -22,7 +22,12 @@ const { DOM_CAPTURE_SCRIPT, convertCapturedDom } = await import(
 import fs from "node:fs";
 import path from "node:path";
 
-const task = await createTaskSpace("DOM 反推重生成");
+let task;
+try {
+  task = await useTaskSpace("DOM 反推重生成");
+} catch {
+  task = await createTaskSpace("DOM 反推重生成");
+}
 const page = task.page("p1");
 
 for (const g of GAMES) {

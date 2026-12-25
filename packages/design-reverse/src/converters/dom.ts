@@ -72,13 +72,9 @@ function toOpNode(node: CapturedNode, offsetX: number, offsetY: number, idGen: (
     if (child) children.push(child);
   }
 
-  const type: OpNode["type"] = isImage || (node.canvasPng && !node.text && children.length === 0)
-    ? "image"
-    : node.text
-      ? children.length
-        ? "frame"
-        : "text"
-      : "frame";
+  // 类型规则：有子节点 → frame（容器语义，文本作为子节点）；纯文本叶 → text；
+  // 无子节点纯视觉（含 canvas/img 像素快照）→ rectangle + fill image + locked
+  const type: OpNode["type"] = children.length > 0 ? "frame" : node.text ? "text" : "rectangle";
 
   const op: OpNode = {
     type,
