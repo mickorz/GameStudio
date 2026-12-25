@@ -5,6 +5,7 @@
 export const DOM_CAPTURE_SCRIPT = String.raw`
 () => {
   const SKIP = new Set(['SCRIPT','STYLE','LINK','META','NOSCRIPT','BR','HEAD','TITLE','TEMPLATE']);
+  const VW = window.innerWidth, VH = window.innerHeight;
   function snapshotSpecial(el) {
     try {
       if (el.tagName === 'CANVAS' && el.width > 0 && el.height > 0) return el.toDataURL('image/png');
@@ -22,6 +23,9 @@ export const DOM_CAPTURE_SCRIPT = String.raw`
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return null;
     const r = el.getBoundingClientRect();
+    // 视口状态快照（P10-Final 后修正）：完全在视口外的子树整体跳过——
+    // 画板语义是“一屏界面”而非整份滚动文档，避免超长页拖死编辑器
+    if (r.bottom <= 0 || r.top >= VH || r.right <= 0 || r.left >= VW) return null;
     if (r.width < 2 || r.height < 2) return null;
     const png = snapshotSpecial(el);
     const directText = [...el.childNodes]
@@ -32,7 +36,13 @@ export const DOM_CAPTURE_SCRIPT = String.raw`
     const node = {
       tag: el.tagName.toLowerCase(),
       id: el.id || undefined,
-      rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+      // 越界部分截断到视口（画板即一屏）
+      rect: {
+        x: Math.round(Math.max(r.x, 0)),
+        y: Math.round(Math.max(r.y, 0)),
+        w: Math.round(Math.min(r.width, VW - Math.max(r.x, 0))),
+        h: Math.round(Math.min(r.height, VH - Math.max(r.y, 0))),
+      },
       bg: cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : undefined,
       bgImage: cs.backgroundImage !== 'none' ? cs.backgroundImage.slice(0, 300) : undefined,
       radius: cs.borderRadius !== '0px' ? cs.borderRadius : undefined,
