@@ -117,7 +117,7 @@ export default function DesignCanvas({ gameId, docUrl, assetsBase = '/op-canvas'
     return (
       <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: '#f5f6f8', zIndex: 1000 }}>
         <div style={{ maxWidth: 640, padding: 24 }}>
-          <p>{loadFatal ? '加载失败：为保护服务器数据已禁用保存，请检查服务后刷新页面' : '编辑器初始化失败（每页仅允许一个 portable 实例，同文档内重复挂载会被上游拒绝）'}</p>
+          <p>{loadFatal ? '加载失败：为保护服务器数据已禁用保存，请检查服务后刷新页面' : /missing field|deserialize|parse/i.test(error) ? '设计文档解析失败（结构不符合 .op schema），详见下方原因' : '编辑器初始化失败（每页仅允许一个 portable 实例，同文档内重复挂载会被上游拒绝）'}</p>
           <p style={{ color: '#b00', wordBreak: 'break-all' }}>{error}</p>
           <button onClick={() => location.reload()}>整页刷新恢复（方案 A 恢复路径）</button>
         </div>
