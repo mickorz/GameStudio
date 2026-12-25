@@ -41,7 +41,7 @@
           const build = (n) => {
             const style = { left: n.x, top: n.y, width: n.width, height: n.height };
             if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
-              return { id: n.id, name: n.name, style: { ...style, backgroundColor: "#ffffff" }, foreground: { image: n.fill[0].url, fillWithShape: true }, locked: n.locked === true, meta: { inCanvasIs: "Element2D" } };
+              return { id: n.id, name: n.name, style: { ...style, backgroundColor: "#ffffff" }, foreground: { image: n.fill[0].url, fillWithShape: true }, meta: { inCanvasIs: "Element2D" } };
             }
             if (n.type === "text") {
               return { id: n.id, style: { ...style, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, color: n.color || "#e2e8f0" }, text: n.content || "", meta: { inCanvasIs: "Element2D" } };

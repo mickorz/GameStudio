@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>konva 最小对照</title></head>
+<body style="background:#0f172a">
+  <div id="root" style="width:390px;height:300px;border:1px solid #f00"></div>
+  <div id="result" style="color:#94a3b8;font:12px system-ui;padding:10px">测试中…</div>
+  <script type="module">
+    import Konva from "https://esm.sh/konva@9.3.20";
+    try {
+      const stage = new Konva.Stage({ container: "root", width: 390, height: 300 });
+      const layer = new Konva.Layer();
+      layer.add(new Konva.Rect({ x: 10, y: 10, width: 200, height: 100, fill: "red" }));
+      stage.add(layer);
+      layer.draw();
+      const cv = document.querySelector(".konvajs-content canvas");
+      const d = cv.getContext("2d").getImageData(30, 30, 1, 1).data;
+      document.getElementById("result").textContent =
+        `esm.sh konva 绘制: 像素(30,30)=rgb(${d[0]},${d[1]},${d[2]}) → ${d[0] > 200 ? "RED 可见 PASS" : "未绘制 FAIL"}`;
+    } catch (e) {
+      document.getElementById("result").textContent = "FAIL: " + String(e).slice(0, 200);
+    }
+  </script>
+</body>
+</html>

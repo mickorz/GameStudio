@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>react-konva 最小对照</title>
+<script type="importmap">
+{ "imports": {
+  "react": "https://cdn.jsdelivr.net/npm/react@18.3.1/+esm",
+  "react-dom/client": "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/+esm/client",
+  "konva": "https://cdn.jsdelivr.net/npm/konva@9.3.20/+esm",
+  "react-konva": "https://cdn.jsdelivr.net/npm/react-konva@18.2.16/+esm"
+}}
+</script></head>
+<body style="background:#0f172a">
+  <div id="root" style="width:390px;height:300px;border:1px solid #f00"></div>
+  <div id="result" style="color:#94a3b8;font:12px system-ui;padding:10px">测试中…</div>
+  <script type="module">
+    import React from "react";
+    import { createRoot } from "react-dom/client";
+    import { Stage, Layer, Rect } from "react-konva";
+    try {
+      const root = createRoot(document.getElementById("root"));
+      root.render(
+        React.createElement(Stage, { width: 390, height: 300 },
+          React.createElement(Layer, null,
+            React.createElement(Rect, { x: 10, y: 10, width: 200, height: 100, fill: "blue" })),
+        ),
+      );
+      setTimeout(() => {
+        const cv = document.querySelector(".konvajs-content canvas");
+        if (!cv) { document.getElementById("result").textContent = "FAIL: 无 canvas"; return; }
+        const d = cv.getContext("2d").getImageData(30, 30, 1, 1).data;
+        document.getElementById("result").textContent =
+          `react-konva 绘制: 像素(30,30)=rgb(${d[0]},${d[1]},${d[2]}) → ${d[2] > 150 ? "BLUE 可见 PASS" : "未绘制 FAIL（绑定层问题）"}`;
+      }, 1500);
+    } catch (e) {
+      document.getElementById("result").textContent = "FAIL: " + String(e).slice(0, 200);
+    }
+  </script>
+</body>
+</html>
