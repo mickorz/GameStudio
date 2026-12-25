@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>react-konva 基准 · 蚂蚁搬画 DOM 反推</title>
+  <style>body{margin:0;background:#0f172a}#status{position:fixed;top:0;left:0;z-index:9;font:12px system-ui;color:#94a3b8;background:#1e293b;padding:4px 10px}#banner{position:fixed;top:0;left:0;right:0;z-index:99;font:13px system-ui;color:#fecaca;background:#7f1d1d;padding:8px 12px;white-space:pre-wrap;display:none}#pre{position:fixed;top:0;left:0;z-index:8;font:12px system-ui;color:#64748b;background:#1e293b;padding:4px 10px}</style>
+  <div id="pre">模块加载中…</div>
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.3.1",
+      "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+      "konva": "https://esm.sh/konva@9.3.20",
+      "react-konva": "https://esm.sh/react-konva@18.2.16?deps=react@18.3.1,konva@9.3.20"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="banner"></div>
+  <div id="status">加载中…</div>
+  <div id="root" style="width:390px;height:844px;margin:28px auto;border:1px solid #334155"></div>
+  <script type="module">
+    import React from "react";
+    import { createRoot } from "react-dom/client";
+    import { Stage, Layer, Rect, Text, Image, Transformer } from "react-konva";
+
+    const status = (t) => (document.getElementById("status").textContent = t);
+    const banner = (msg) => { const b = document.getElementById("banner"); b.style.display = "block"; b.textContent = msg; };
+
+    const { useState, useEffect, useRef } = React;
+
+    function useImage(url) {
+      const [img, setImg] = useState(null);
+      useEffect(() => {
+        if (!url) return undefined;
+        const i = new window.Image();
+        i.onload = () => setImg(i);
+        i.onerror = () => setImg(null);
+        i.src = url;
+        return undefined;
+      }, [url]);
+      return img;
+    }
+
+    function Shot({ n }) {
+      const img = useImage(n.fill[0].url);
+      if (!img) return null;
+      return React.createElement(Image, { image: img, x: n.x, y: n.y, width: n.width, height: n.height, listening: false });
+    }
+
+    function App() {
+      const [doc, setDoc] = useState(null);
+      const [selected, setSelected] = useState(null);
+      const trRef = useRef(null);
+      const t0 = performance.now();
+
+      useEffect(() => {
+        fetch("./ant-design.op.json").then((r) => r.json()).then((d) => { setDoc(d); }).catch((e) => banner("加载失败: " + e.message));
+      }, []);
+
+      const flat = [];
+      const collect = (n) => { flat.push(n); (n.children || []).forEach(collect); };
+      if (doc) collect(doc.children[0]);
+
+      useEffect(() => {
+        const tr = trRef.current;
+        if (!tr || !selected) return;
+        const stage = tr.getStage();
+        const nodes = stage.find("#" + selected);
+        tr.nodes(nodes);
+        tr.getLayer().batchDraw();
+      }, [selected, doc]);
+
+      if (!doc) return null;
+      const board = doc.children[0];
+
+      const nodes = flat.map((n) => {
+        const key = `${n.type}-${n.x}-${n.y}-${Math.round(n.width || 0)}-${Math.round(n.height || 0)}-${(n.name || "").slice(0, 12)}`;
+        if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
+          return React.createElement(Shot, { key, n });
+        }
+        if (n.type === "text") {
+          return React.createElement(Text, {
+            key, id: key, x: n.x, y: n.y, width: n.width, height: n.height,
+            text: n.content || "", fontSize: n.fontSize || 14,
+            fontStyle: Number(n.fontWeight) >= 600 ? "bold" : "normal",
+            fill: n.color || "#e2e8f0",
+            onClick: () => setSelected(key), onTap: () => setSelected(key),
+          });
+        }
+        const f = n.fill?.[0];
+        const fill = f?.type === "solid" ? f.color : undefined;
+        return React.createElement(Rect, {
+          key, id: key, x: n.x, y: n.y, width: n.width, height: n.height,
+          fill, stroke: n.stroke ? n.stroke.fill[0].color : undefined,
+          strokeWidth: n.stroke ? n.stroke.thickness : 0,
+          cornerRadius: n.cornerRadius || 0,
+          onClick: () => setSelected(key), onTap: () => setSelected(key), draggable: true,
+        });
+      });
+
+      return React.createElement(
+        Stage,
+        { width: 390, height: 844, style: { border: "1px solid #334155", margin: "28px auto" }, onMouseDown: (e) => { if (e.target === e.target.getStage()) setSelected(null); } },
+        React.createElement(Layer, null, nodes, React.createElement(Transformer, { ref: trRef, rotateEnabled: false, keepRatio: false })),
+      );
+    }
+
+    const root = createRoot(document.getElementById("root"));
+    root.render(React.createElement(App));
+    setTimeout(() => { try { status("react-konva · 已渲染（点击选中，Transformer 变换）"); } catch {} }, 600);
+  </script>
+</body>
+</html>

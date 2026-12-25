@@ -22,3 +22,12 @@
 	path = thirdparties/godogen
 	url = https://github.com/htdt/godogen.git
 	branch = master
+[submodule "canvas-test/leafer-editor"]
+	path = canvas-test/leafer-editor
+	url = https://github.com/leaferjs/leafer-editor
+[submodule "canvas-test/react-konva"]
+	path = canvas-test/react-konva
+	url = https://github.com/konvajs/react-konva
+[submodule "canvas-test/mce"]
+	path = canvas-test/mce
+	url = https://github.com/qq15725/mce

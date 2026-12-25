@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>mce 基准 · 蚂蚁搬画 DOM 反推</title>
+  <style>body{margin:0;background:#0f172a}#banner{position:fixed;top:0;left:0;right:0;z-index:999;font:13px system-ui;color:#fecaca;background:#7f1d1d;padding:8px 12px;white-space:pre-wrap;display:none}</style>
+  <script type="importmap">
+  {
+    "imports": {
+      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
+      "modern-idoc": "https://cdn.jsdelivr.net/npm/modern-idoc/+esm",
+      "@vueuse/core": "https://cdn.jsdelivr.net/npm/@vueuse/core/+esm",
+      "@mce/bigesj": "https://cdn.jsdelivr.net/npm/@mce/bigesj/+esm",
+      "mce": "https://cdn.jsdelivr.net/npm/mce/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="pre">模块加载中…（importmap + ESM 解析约数秒）</div>
+  <div id="banner"></div>
+  <div id="app" style="width:100vw;height:100vh"></div>
+  <script>
+    window.addEventListener("error", (e) => { const b = document.getElementById("banner"); if (b) { b.style.display = "block"; b.textContent = "JS 错误: " + (e.message || String(e.error || e)).slice(0, 300); } });
+    window.addEventListener("unhandledrejection", (e) => { const b = document.getElementById("banner"); if (b) { b.style.display = "block"; b.textContent = "Promise 错误: " + String(e.reason).slice(0, 300); } });
+  </script>
+  <script type="module">
+    import { createApp } from "vue";
+    import bigesj from "@mce/bigesj";
+    import { Editor, EditorLayout, EditorLayers } from "mce";
+
+    const editor = new Editor({ plugins: [bigesj()] });
+
+    const App = {
+      components: { EditorLayout, EditorLayers },
+      data: () => ({ editor, state: "加载中…" }),
+      async mounted() {
+        try {
+          const doc = await fetch("./ant-design.op.json").then((r) => r.json());
+          const board = doc.children[0];
+          const build = (n) => {
+            const style = { left: n.x, top: n.y, width: n.width, height: n.height };
+            if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
+              return { id: n.id, name: n.name, style: { ...style, backgroundColor: "#ffffff" }, foreground: { image: n.fill[0].url, fillWithShape: true }, locked: n.locked === true, meta: { inCanvasIs: "Element2D" } };
+            }
+            if (n.type === "text") {
+              return { id: n.id, style: { ...style, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, color: n.color || "#e2e8f0" }, text: n.content || "", meta: { inCanvasIs: "Element2D" } };
+            }
+            const f = n.fill?.[0];
+            return {
+              id: n.id, name: n.name,
+              style: {
+                ...style,
+                backgroundColor: f?.type === "solid" ? f.color : "transparent",
+                backgroundImage: f?.type === "linear_gradient" ? `linear-gradient(${f.angle}deg, ${f.stops.map((s) => `${s.color} ${Math.round(s.offset * 100)}%`).join(", ")})` : undefined,
+                borderRadius: n.cornerRadius || 0,
+                overflow: "hidden",
+              },
+              meta: { inCanvasIs: "Element2D", inEditorIs: "Frame" },
+              children: (n.children || []).map(build),
+            };
+          };
+          editor.setDoc((board.children || []).map(build));
+          setTimeout(() => { try { editor.exec("zoomToFit"); } catch {} }, 300);
+          this.state = `渲染完成 ${JSON.stringify(doc).length} bytes`;
+        } catch (e) {
+          const b = document.getElementById("banner");
+          if (b) { b.style.display = "block"; b.textContent = "加载失败: " + String(e).slice(0, 300); }
+          this.state = "失败";
+        }
+      },
+      template: `
+        <div style="width:100vw;height:100vh;display:flex;flex-direction:column">
+          <div style="padding:6px 14px;font:12px system-ui;color:#94a3b8;background:#1e293b">mce · {{ state }}（EditorLayout 内点击选择/拖拽）</div>
+          <div style="flex:1;min-height:0">
+            <EditorLayout :editor="editor">
+              <EditorLayoutItem name="sidebar" position="left" :size="220">
+                <EditorLayers />
+              </EditorLayoutItem>
+            </EditorLayout>
+          </div>
+        </div>
+      `,
+    };
+    createApp(App).mount("#app");
+  </script>
+</body>
+</html>

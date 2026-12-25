@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>leafer-editor 基准 · 蚂蚁搬画 DOM 反推</title>
+  <style>body{margin:0;background:#0f172a}#status{position:fixed;top:0;left:0;z-index:9;font:12px system-ui;color:#94a3b8;background:#1e293b;padding:4px 10px}#banner{position:fixed;top:0;left:0;right:0;z-index:99;font:13px system-ui;color:#fecaca;background:#7f1d1d;padding:8px 12px;white-space:pre-wrap;display:none}#pre{position:fixed;top:0;left:0;z-index:8;font:12px system-ui;color:#64748b;background:#1e293b;padding:4px 10px}</style>
+  <div id="pre">模块加载中…（jsdelivr ESM 约 2 至 4 秒）</div>
+  <div id="banner"></div>
+  <script>
+    window.addEventListener("error", (e) => { const b = document.getElementById("banner"); if (b) { b.style.display = "block"; b.textContent = "JS 错误: " + (e.message || String(e.error || e)).slice(0, 300); } });
+    window.addEventListener("unhandledrejection", (e) => { const b = document.getElementById("banner"); if (b) { b.style.display = "block"; b.textContent = "Promise 错误: " + String(e.reason).slice(0, 300); } });
+  </script>
+</head>
+<body>
+  <div id="status">加载中…</div>
+  <div id="view" style="width:390px;height:844px;margin:28px auto;border:1px solid #334155"></div>
+  <script type="module">
+    const status = (t) => (document.getElementById("status").textContent = t);
+    const banner = (msg) => { const b = document.getElementById("banner"); b.style.display = "block"; b.textContent = msg; };
+
+    const t0 = performance.now();
+    try {
+      const { LeaferEditor, Leafer } = await import("https://cdn.jsdelivr.net/npm/leafer-editor@2.3.6/+esm");
+      const LeaferCtor = LeaferEditor || Leafer;
+
+      const doc = await fetch("./ant-design.op.json").then((r) => r.json());
+      const board = doc.children[0];
+      const leafer = new LeaferCtor({ view: "view", width: board.width, height: board.height, fill: "#101828" });
+      let count = 0;
+
+      function addNode(n) {
+        let item = null;
+        if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
+          item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: { type: "image", url: n.fill[0].url, mode: "fit" }, locked: true, name: n.name };
+        } else if (n.type === "text") {
+          item = { tag: "Text", x: n.x, y: n.y, width: n.width, height: n.height, content: n.content, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, fill: n.color || "#e2e8f0", name: n.name };
+        } else {
+          const f = n.fill?.[0];
+          const paint = f?.type === "image" ? { type: "image", url: f.url, mode: "fit" }
+            : f?.type === "linear_gradient" ? { type: "linear", from: { x: 0, y: 0 }, to: { x: 1, y: 1 }, stops: f.stops.map((s) => ({ position: s.offset, color: s.color })) }
+            : f?.type === "solid" ? f.color
+            : undefined;
+          item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: paint, cornerRadius: n.cornerRadius || 0, name: n.name };
+        }
+        if (item) { leafer.add(item); count += 1; }
+        (n.children || []).forEach(addNode);
+      }
+      (board.children || []).forEach(addNode);
+
+      try { leafer.zoomToFit(); } catch {}
+      const ms = Math.round(performance.now() - t0);
+      status(`leafer-editor · 图层 ${count} · 渲染 ${ms}ms（点击选择/拖拽为编辑器内置能力）`);
+    } catch (e) {
+      banner(String(e).slice(0, 300));
+    }
+  </script>
+</body>
+</html>
