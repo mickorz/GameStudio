@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>leafer 命中崩溃定位</title>
+<script>
+window.addEventListener("error", (e) => {
+  window.__errs = window.__errs || [];
+  window.__errs.push({ msg: e.message, stack: ((e.error && e.error.stack) || "").slice(0, 200) });
+});
+</script></head>
+<body style="background:#0f172a">
+  <div id="view" style="width:390px;height:844px"></div>
+  <div id="out" style="color:#94a3b8;font:12px monospace;padding:10px;white-space:pre-wrap"></div>
+  <script type="importmap">
+  {
+    "imports": {
+      "leafer-ui": "https://cdn.jsdelivr.net/npm/leafer-ui@2.3.6/+esm",
+      "leafer-sdk": "https://cdn.jsdelivr.net/npm/leafer-sdk@2.3.6/+esm",
+      "@leafer-in/arrow": "https://cdn.jsdelivr.net/npm/@leafer-in/arrow@2.3.6/+esm",
+      "@leafer-in/editor": "https://cdn.jsdelivr.net/npm/@leafer-in/editor@2.3.6/+esm",
+      "@leafer-in/export": "https://cdn.jsdelivr.net/npm/@leafer-in/export@2.3.6/+esm",
+      "@leafer-in/find": "https://cdn.jsdelivr.net/npm/@leafer-in/find@2.3.6/+esm",
+      "@leafer-in/html": "https://cdn.jsdelivr.net/npm/@leafer-in/html@2.3.6/+esm",
+      "@leafer-in/scale-fixed": "https://cdn.jsdelivr.net/npm/@leafer-in/scale-fixed@2.3.6/+esm",
+      "@leafer-in/scroll": "https://cdn.jsdelivr.net/npm/@leafer-in/scroll@2.3.6/+esm",
+      "@leafer-in/text-editor": "https://cdn.jsdelivr.net/npm/@leafer-in/text-editor@2.3.6/+esm",
+      "@leafer-in/view": "https://cdn.jsdelivr.net/npm/@leafer-in/view@2.3.6/+esm",
+      "@leafer-in/viewport": "https://cdn.jsdelivr.net/npm/@leafer-in/viewport@2.3.6/+esm"
+    }
+  }
+  </script>
+  <script type="module">
+    import { Leafer } from "https://cdn.jsdelivr.net/npm/leafer-editor@2.3.6/dist/web.esm.min.js";
+    const doc = await fetch("./ant-design.op.json").then((r) => r.json());
+    const board = doc.children[0];
+    window.__doc = board;
+    const leafer = new Leafer({ view: "view", width: 390, height: 844, fill: "#101828", type: "design" });
+    window.__leafer = leafer;
+    let seq = 0;
+    const idOf = new Map();
+    function addNode(n) {
+      let item = null;
+      const mySeq = ++seq;
+      if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
+        item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: { type: "image", url: n.fill[0].url, mode: "fit" }, locked: true };
+      } else if (n.type === "text") {
+        item = { tag: "Text", x: n.x, y: n.y, width: n.width, height: n.height, text: n.content, fontSize: n.fontSize || 14, fill: n.color || "#e2e8f0" };
+      } else {
+        const f = n.fill?.[0];
+        const paint = f?.type === "image" ? { type: "image", url: f.url, mode: "fit" }
+          : f?.type === "linear_gradient" ? { type: "linear", from: { x: 0, y: 0 }, to: { x: 1, y: 1 }, stops: f.stops.map((s) => ({ position: s.offset, color: s.color })) }
+          : f?.type === "solid" ? f.color : undefined;
+        item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: paint, cornerRadius: n.cornerRadius || 0 };
+      }
+      if (item) {
+        item.name = `node-${mySeq}-${n.type}-${(n.name || "").slice(0, 16)}`;
+        idOf.set(item.name, n);
+        leafer.add(item);
+      }
+      (n.children || []).forEach(addNode);
+    }
+    (board.children || []).forEach(addNode);
+    document.getElementById("out").textContent = "ready " + leafer.children.length;
+  </script>
+  <script>
+    // 点击失败节点定位：点击 → 若报错，报错对象的 name 与所在 op 节点
+    document.getElementById("view").addEventListener("click", (ev) => {
+      const x = ev.clientX - ev.target.getBoundingClientRect().left + 0;
+      const y = ev.clientY - (document.getElementById("view").getBoundingClientRect().top) + 0;
+      const hitNode = (function find(n, px, py) {
+        if (px >= n.x && px <= n.x + n.width && py >= n.y && py <= n.y + n.height) {
+          for (const c of n.children || []) { const r = find(c, px, py); if (r) return r; }
+          return n;
+        }
+        for (const c of n.children || []) { const r = find(c, px, py); if (r) return r; }
+        return null;
+      })(window.__doc, x, y);
+      const errs = (window.__errs || []).slice(-1)[0];
+      if (errs) {
+        document.getElementById("out").textContent +=
+          `\n崩溃 @(${x},${y}) op节点: ${hitNode ? hitNode.type + " " + (hitNode.name || "").slice(0, 30) + " fill=" + JSON.stringify((hitNode.fill || [])[0] || {}).slice(0, 60) : "无(空白处)"}`;
+      }
+    }, true);
+  </script>
+</body>
+</html>
