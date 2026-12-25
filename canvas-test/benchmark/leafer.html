@@ -26,6 +26,7 @@
       const doc = await fetch("./ant-design.op.json").then((r) => r.json());
       const board = doc.children[0];
       const leafer = new LeaferCtor({ view: "view", width: board.width, height: board.height, fill: "#101828" });
+        window.__leafer = leafer;
       let count = 0;
 
       function addNode(n) {
@@ -33,7 +34,7 @@
         if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
           item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: { type: "image", url: n.fill[0].url, mode: "fit" }, locked: true, name: n.name };
         } else if (n.type === "text") {
-          item = { tag: "Text", x: n.x, y: n.y, width: n.width, height: n.height, content: n.content, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, fill: n.color || "#e2e8f0", name: n.name };
+          item = { tag: "Text", x: n.x, y: n.y, width: n.width, height: n.height, text: n.content, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, fill: n.color || "#e2e8f0", name: n.name };
         } else {
           const f = n.fill?.[0];
           const paint = f?.type === "image" ? { type: "image", url: f.url, mode: "fit" }

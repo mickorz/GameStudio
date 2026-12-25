@@ -30,10 +30,17 @@
         function addNode(n) {
           let item = null;
           if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
+            // 占位（图片异步加载完成后以 Konva.Image 节点叠加，Konva.Rect 无 image 方法）
+            const placeholder = new Konva.Rect({ x: n.x, y: n.y, width: n.width, height: n.height, fill: "#1e293b", name: n.name, listening: false });
+            layer.add(placeholder);
             const img = new window.Image();
-            img.onload = () => { item.image(img); layer.batchDraw(); };
+            img.onload = () => {
+              layer.add(new Konva.Image({ image: img, x: n.x, y: n.y, width: n.width, height: n.height, listening: false }));
+              layer.batchDraw();
+            };
+            img.onerror = () => { placeholder.fill("#5e6370"); layer.batchDraw(); };
             img.src = n.fill[0].url;
-            item = new Konva.Rect({ x: n.x, y: n.y, width: n.width, height: n.height, fill: "#1e293b", name: n.name, listening: false });
+            return;
           } else if (n.type === "text") {
             item = new Konva.Text({ x: n.x, y: n.y, width: n.width, height: n.height, text: n.content || "", fontSize: n.fontSize || 14, fontStyle: Number(n.fontWeight) >= 600 ? "bold" : "normal", fill: n.color || "#e2e8f0", name: n.name });
           } else {
