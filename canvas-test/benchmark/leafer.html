@@ -34,22 +34,30 @@
         return undefined;
       }
 
+      // DOM 反推数据为绝对坐标：放入父容器时转为相对坐标，保留原始父子层级
       let count = 0;
-      function addNode(n) {
+      function addNode(n, ox, oy) {
+        const x = (n.x || 0) - ox, y = (n.y || 0) - oy;
         const paint = opFillToLeafer(n.fill?.[0]);
-        let item = null;
-        if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
+        let item;
+        if (n.type === "frame") {
+          // clipContent 或带背景色的容器用 Frame（支持 fill 与裁剪），纯容器用 Group
+          const useFrame = !!n.clipContent || !!paint;
+          item = { tag: useFrame ? "Frame" : "Group", x, y, width: n.width, height: n.height, fill: paint, name: n.name, editable: true, children: [] };
+        } else if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
           // 截图底图：锁定（不可选中/拖动，符合迁移语义）
-          item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: paint, locked: true, name: n.name };
+          item = { tag: "Rect", x, y, width: n.width, height: n.height, fill: paint, locked: true, name: n.name };
         } else if (n.type === "text") {
-          item = { tag: "Text", x: n.x, y: n.y, width: n.width, height: n.height, text: n.content, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, fill: n.color || "#e2e8f0", editable: true, name: n.name };
+          item = { tag: "Text", x, y, width: n.width, height: n.height, text: n.content, fontSize: n.fontSize || 14, fontWeight: n.fontWeight || 400, fill: n.color || "#e2e8f0", editable: true, name: n.name };
         } else {
-          item = { tag: "Rect", x: n.x, y: n.y, width: n.width, height: n.height, fill: paint, cornerRadius: n.cornerRadius || 0, editable: true, name: n.name };
+          item = { tag: "Rect", x, y, width: n.width, height: n.height, fill: paint, cornerRadius: n.cornerRadius || 0, editable: true, name: n.name };
         }
-        if (item) { tree.add(item); count += 1; }
-        (n.children || []).forEach(addNode);
+        count += 1;
+        item.children = (n.children || []).map((c) => addNode(c, ox + (n.x || 0), oy + (n.y || 0)));
+        return item;
       }
-      (board.children || []).forEach(addNode);
+      // 画板根节点（SCR-001）纳入层级，其背景色随 Frame 还原
+      tree.add(addNode(board, 0, 0));
 
       try { app.tree.zoomToFit(); } catch {}
       window.__bench = { app, tree, editor: app.editor };

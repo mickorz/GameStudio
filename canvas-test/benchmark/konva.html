@@ -16,49 +16,66 @@
 
     // 注：react-konva 的 CDN 免构建形态（esm.sh/jsdelivr）均无法绘制（reconciler 不提交），
     // 其正式用法必须走 npm 构建管线；本页以 vanilla Konva 代表 Konva 引擎做渲染对比。
-    // 选择/拖拽为 Konva 内置（点击选中可拖动）。
+    // 交互：点击选中挂 Transformer，叶子元素可拖拽/缩放/旋转（Konva 默认 draggable=false，需显式开启）。
     const t0 = performance.now();
     try {
-      const doc = fetch("./ant-design.op.json").then((r) => r.json());
-
-      doc.then((d) => {
+      fetch("./ant-design.op.json").then((r) => r.json()).then((d) => {
         const board = d.children[0];
         const stage = new Konva.Stage({ container: "view", width: board.width, height: board.height });
         const layer = new Konva.Layer();
+        const transformer = new Konva.Transformer();
+        layer.add(transformer);
         let count = 0;
 
-        function addNode(n) {
-          let item = null;
-          if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
+        // 点击选中（底图/背景 listening:false 不可选），点空白清除
+        stage.on("click tap", (e) => {
+          transformer.nodes(e.target === stage ? [] : [e.target]);
+          layer.batchDraw();
+        });
+
+        // DOM 反推数据为绝对坐标：放入父 Group 时转为相对坐标，保留原始父子层级
+        function addNode(n, ox, oy, container) {
+          const x = (n.x || 0) - ox, y = (n.y || 0) - oy;
+          let item;
+          if (n.type === "frame") {
+            const f = n.fill?.[0];
+            const cfg = { x, y, width: n.width, height: n.height, name: n.name };
+            if (n.clipContent) cfg.clipFunc = (ctx) => ctx.rect(0, 0, n.width, n.height);
+            item = new Konva.Group(cfg);
+            // 带背景色的容器：背景块放 Group 内（Group 自身无 fill），不参与交互
+            if (f?.type === "solid") {
+              item.add(new Konva.Rect({ width: n.width, height: n.height, fill: f.color, name: n.name + " 背景", listening: false }));
+            }
+          } else if (n.type === "rectangle" && n.fill?.[0]?.type === "image") {
             // 占位（图片异步加载完成后以 Konva.Image 节点叠加，Konva.Rect 无 image 方法）
-            const placeholder = new Konva.Rect({ x: n.x, y: n.y, width: n.width, height: n.height, fill: "#1e293b", name: n.name, listening: false });
-            layer.add(placeholder);
+            item = new Konva.Rect({ x, y, width: n.width, height: n.height, fill: "#1e293b", name: n.name, listening: false });
             const img = new window.Image();
             img.onload = () => {
-              layer.add(new Konva.Image({ image: img, x: n.x, y: n.y, width: n.width, height: n.height, listening: false }));
+              container.add(new Konva.Image({ image: img, x, y, width: n.width, height: n.height, listening: false }));
               layer.batchDraw();
             };
-            img.onerror = () => { placeholder.fill("#5e6370"); layer.batchDraw(); };
+            img.onerror = () => { item.fill("#5e6370"); layer.batchDraw(); };
             img.src = n.fill[0].url;
-            return;
           } else if (n.type === "text") {
-            item = new Konva.Text({ x: n.x, y: n.y, width: n.width, height: n.height, text: n.content || "", fontSize: n.fontSize || 14, fontStyle: Number(n.fontWeight) >= 600 ? "bold" : "normal", fill: n.color || "#e2e8f0", name: n.name });
+            item = new Konva.Text({ x, y, width: n.width, height: n.height, text: n.content || "", fontSize: n.fontSize || 14, fontStyle: Number(n.fontWeight) >= 600 ? "bold" : "normal", fill: n.color || "#e2e8f0", name: n.name, draggable: true });
           } else {
             const f = n.fill?.[0];
-            const config = { x: n.x, y: n.y, width: n.width, height: n.height, cornerRadius: n.cornerRadius || 0, name: n.name };
+            const config = { x, y, width: n.width, height: n.height, cornerRadius: n.cornerRadius || 0, name: n.name, draggable: true };
             if (f?.type === "solid") config.fill = f.color;
             else if (f?.type === "linear_gradient") config.fillLinearGradientStartPoint = { x: 0, y: 0 }, config.fillLinearGradientEndPoint = { x: n.width, y: n.height }, config.fillLinearGradientColorStops = f.stops.flatMap((s) => [s.offset * (n.height || 1), s.color]);
             item = new Konva.Rect(config);
           }
-          if (item) { layer.add(item); count += 1; }
-          (n.children || []).forEach(addNode);
+          count += 1;
+          container.add(item);
+          (n.children || []).forEach((c) => addNode(c, ox + (n.x || 0), oy + (n.y || 0), item));
         }
-        (board.children || []).forEach(addNode);
+        // 画板根节点（SCR-001）纳入层级与计数，背景色随 Group 内背景块还原
+        addNode(board, 0, 0, layer);
         stage.add(layer);
         layer.draw();
 
         const ms = Math.round(performance.now() - t0);
-        status(`Konva（vanilla）· 图层 ${count} · 渲染 ${ms}ms（点击选中/拖拽）`);
+        status(`Konva（vanilla）· 图层 ${count} · 渲染 ${ms}ms（点击选中 Transformer，可拖拽/缩放/旋转）`);
       }).catch((e) => banner(String(e).slice(0, 200)));
     } catch (e) {
       banner(String(e).slice(0, 200));

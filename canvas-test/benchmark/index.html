@@ -13,9 +13,9 @@
 <body>
   <h1>画布引擎对比基准</h1>
   <p>数据：<code>ant-design.op.json</code>（蚂蚁搬画 DOM 反推，53 图层，390×844）</p>
-  <a href="./leafer.html?v=1">leafer-editor（leafer-ui 全家桶，编辑器内置选择/拖拽）</a>
-  <a href="./konva.html?v=1">react-konva（Konva + React 18，点击选中 Transformer）</a>
-  <a href="./mce.html?v=1">mce（Vue3 + WebGL 无头框架，EditorLayout + setDoc）</a>
+  <a href="./leafer.html?v=3">leafer-editor（leafer-ui 全家桶，层级嵌套，编辑器内置选择/拖拽）</a>
+  <a href="./konva.html?v=3">Konva（vanilla UMD，层级嵌套，点击选中 Transformer，可拖拽/缩放/旋转）</a>
+  <a href="./mce.html?v=3">mce（Vue3 + WebGL，EditorLayout + 左侧 Layers 图层栏）</a>
   <p class="hint">
     对比维度：首次渲染耗时 / 图层还原度 / 选择与拖拽手感 / 缺失 src 的容错 / 与 gamelamma（React 19）集成成本。<br>
     各页面左上角有计时状态；JS 错误会显示在页面顶部横幅（无需开 devtools）。

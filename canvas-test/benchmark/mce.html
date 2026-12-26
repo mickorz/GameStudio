@@ -7,14 +7,13 @@
   <script type="importmap">
   {
     "imports": {
-      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.prod.js",
-      "modern-idoc": "https://cdn.jsdelivr.net/npm/modern-idoc/+esm",
-      "@vueuse/core": "https://cdn.jsdelivr.net/npm/@vueuse/core/+esm",
-      "@mce/bigesj": "https://cdn.jsdelivr.net/npm/@mce/bigesj/+esm",
-      "mce": "https://cdn.jsdelivr.net/npm/mce/+esm"
+      "@mce/bigesj": "https://cdn.jsdelivr.net/npm/@mce/bigesj@0.36.52/+esm",
+      "mce": "https://cdn.jsdelivr.net/npm/mce@0.36.52/+esm"
     }
   }
   </script>
+  <!-- mce 布局组件依赖官方样式表，缺失会导致 EditorLayout 面板不可见 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mce@0.36.52/dist/index.css">
 </head>
 <body>
   <div id="pre">模块加载中…（importmap + ESM 解析约数秒）</div>
@@ -25,15 +24,23 @@
     window.addEventListener("unhandledrejection", (e) => { const b = document.getElementById("banner"); if (b) { b.style.display = "block"; b.textContent = "Promise 错误: " + String(e.reason).slice(0, 300); } });
   </script>
   <script type="module">
-    import { createApp } from "vue";
-    import bigesj from "@mce/bigesj";
-    import { Editor, EditorLayout, EditorLayers } from "mce";
+    // jsdelivr 的 mce/+esm 会把内部依赖重写为固定 URL（vue@3.5.47 等）。应用必须 import 同一个 URL，
+    // 否则页面出现两个 Vue 实例，mce 组件的响应式全部断链（EditorLayout 输出空白）。
+    // 全部依赖钉死版本：mce@0.36.52 的 +esm 内部解析固定为 vue@3.5.47，两处必须同步升级。
+    const VUE = "https://cdn.jsdelivr.net/npm/vue@3.5.47/+esm";
+    const { createApp, h } = await import(VUE);
+    const bigesj = (await import("@mce/bigesj")).default;
+    const { Editor, EditorLayout, EditorLayoutItem, EditorLayers } = await import("mce");
 
     const editor = new Editor({ plugins: [bigesj()] });
+    // 不要手动调用 editor.setup()：EditorLayout 组件内部会调用，重复执行会导致图层树渲染失败（官方 playground 亦如此）
+    // 供自动化断言（与 leafer/konva 基准页一致）
+    window.__bench = { editor };
 
+    // editor 不能放进 data：Vue 会给它套 reactive 代理，破坏内部 shallowRef 与事件系统（图层树会渲染失败）。
+    // 与官方 playground 一致，render 里直接引用模块级原始实例。
     const App = {
-      components: { EditorLayout, EditorLayers },
-      data: () => ({ editor, state: "加载中…" }),
+      data: () => ({ state: "加载中…" }),
       async mounted() {
         try {
           const doc = await fetch("./ant-design.op.json").then((r) => r.json());
@@ -69,20 +76,20 @@
           this.state = "失败";
         }
       },
-      template: `
-        <div style="width:100vw;height:100vh;display:flex;flex-direction:column">
-          <div style="padding:6px 14px;font:12px system-ui;color:#94a3b8;background:#1e293b">mce · {{ state }}（EditorLayout 内点击选择/拖拽）</div>
-          <div style="flex:1;min-height:0">
-            <EditorLayout :editor="editor">
-              <EditorLayoutItem name="sidebar" position="left" :size="220">
-                <EditorLayers />
-              </EditorLayoutItem>
-            </EditorLayout>
-          </div>
-        </div>
-      `,
+      // +esm 的 vue 为 runtime-only（无模板编译器），应用层用 render 函数
+      render() {
+        return h("div", { style: "width:100vw;height:100vh;display:flex;flex-direction:column" }, [
+          h("div", { style: "padding:6px 14px;font:12px system-ui;color:#94a3b8;background:#1e293b" }, `mce · ${this.state}（左侧 Layers 图层栏，画布内点击选择/拖拽）`),
+          h("div", { style: "flex:1;min-height:0" }, [
+            h(EditorLayout, { editor }, {
+              default: () => h(EditorLayoutItem, { name: "sidebar", position: "left", size: 220 }, { default: () => h(EditorLayers) }),
+            }),
+          ]),
+        ]);
+      },
     };
     createApp(App).mount("#app");
+    document.getElementById("pre").remove();
   </script>
 </body>
 </html>
