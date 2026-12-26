@@ -31,3 +31,7 @@
 [submodule "canvas-test/mce"]
 	path = canvas-test/mce
 	url = https://github.com/qq15725/mce
+[submodule "thirdparties/comfyui_LLM_party"]
+	path = thirdparties/comfyui_LLM_party
+	url = https://github.com/heshengtao/comfyui_LLM_party.git
+	branch = main
