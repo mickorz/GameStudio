@@ -13,6 +13,7 @@
 | REF-006 | godogen | https://github.com/htdt/godogen.git | `thirdparties/godogen`（submodule，本地为 tarball 快照重建 @ 07eaa1d，master） | 07eaa1d11e82dc15bfdee1fcda994ec09cb6d965（上游 master HEAD；本地 git 快照 commit de7f985 内容等价） | MIT License（Copyright 2026 Alex Ermolov） | 只读研究 | 游戏生成 Agent 工作流（skills/asset-gen 资产生成、engine-guide 多引擎指南、SPEC/资产管线与脚本），重点参考资产生成 API 与引擎指南组织方式，服务 game-ui-art 图像生成工具链与 pi-agentic-workflow 编排 |
 | REF-003 | open-pencil | https://github.com/open-pencil/open-pencil.git | thirdparties/open-pencil（submodule @ a1da7f0，master） | a1da7f0c7e9da184c9b081d39811a932dd851194 | MIT License | 只读研究 | 开源 AI-native 设计编辑器（Vue SDK + CanvasKit WASM + Figma Plugin API 兼容），参考其画布引擎架构与 .pen 声明式节点树格式，为 Screen Canvas Editor 提供画布引擎选型与数据交换格式参考 |
 | REF-006 | op-studio | https://github.com/ZSeven-W/op-studio.git | thirdparties/op-studio（submodule @ f099bd0，main） | f099bd01b0914c4fbb0dd1a5017cfcb54f2ab0e9 | MIT License（Copyright (c) 2026 ZSeven—W） | 只读研究 | OP Studio：Rust 实现的设计编辑器（界面设计 + 交互原型 + 分部件 3D 建模，Native/WASM 双端，内置 MCP server 与 CLI），参考其部件级可编辑 3D 模型架构与 MCP 集成方式，为 Screen Canvas Editor 与游戏工具链的 MCP 能力设计提供参考 |
+| REF-007 | comfyui_LLM_party | https://github.com/heshengtao/comfyui_LLM_party.git | thirdparties/comfyui_LLM_party（submodule @ v1.5.0，main） | 3790b26a438bb8e77c1ad24d93870f710cc8ae41 | AGPL-3.0 | 只读研究 | ComfyUI 前端的 LLM 工作流节点全套：LLM 对话/ Agent / 参数化节点编排，与图像工作流互嵌；研究其节点化 LLM 编排与游戏生产管线（Pi Agent / 资产生成）的集成参考 |
 
 > 引入说明：appllama 是 webbuild-kb 仓库内的子目录（非独立 git 仓库），无法用 Submodule 引入；用 Windows junction 链接，`.gitignore` 排除内容不入库，本表仅登记元信息。固定 commit 指引入时 webbuild-kb 仓库的 HEAD。
 
