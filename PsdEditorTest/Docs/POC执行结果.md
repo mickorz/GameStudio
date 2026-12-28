@@ -23,9 +23,10 @@ flowchart TD
 | Patchy 版本 | 1.62（2026-12-26 发布，官方 `PatchyWindowsNoInstaller.zip`，147MB） |
 | 可执行文件位置 | `PsdEditorTest/tools/patchy/Patchy/patchy.exe`（gitignore，不入库） |
 | 源码参考 | `thirdparties/Patchy`（submodule @ 3e2a6b5，浅克隆 depth 1） |
-| POC 脚本 | `PsdEditorTest/poc/list-layers.js`、`PsdEditorTest/poc/edit-text.js` |
+| POC 脚本 | `list-layers.js`、`edit-text.js`、`probe-fonts.js`（字体探测）、`check-resolved.js`（渲染字体确认） |
 | 测试素材 | `photoshop-text-point-anchors.psd`（360x280，含 2 个原生 Arial 文字图层） |
-| 结果产物 | `p1-result.txt`、`p2-latin.txt`、`p2-cjk.txt`、`p2-cjk-font.txt`、`out-*.png/psd` |
+| 测试字体 | `poc/fonts/FZLTHProGlobal-Regular.TTF`（方正兰亭黑 Global，不入库） |
+| 结果产物 | `p1-result.txt`、`p2-latin.txt`、`p2-cjk.txt`、`p2-cjk-font.txt`、`p2-fz.txt`、`probe-fonts-result.txt`、`resolved-result*.txt`、`out-*.png/psd` |
 
 ## 三、验证结果
 
@@ -62,6 +63,29 @@ patchy --headless --run-script list-layers.js --script-output p1-result.txt butt
 2. 显式 `layer.setTextRuns([{text, font: "Microsoft YaHei"}])`：**无警告**，字体精确应用为微软雅黑。
 
 结论：中文游戏 UI 的正确姿势是**显式指定 CJK 字体**（微软雅黑/思源黑体等），不依赖隐式回退。
+
+### P2.1 指定方正字体写中文：通过（含字体生命周期发现）
+
+测试字体：`FZLTHProGlobal-Regular.TTF`（方正兰亭黑 Global，8.6MB，来自用户素材库）。
+
+1. **字体注入**：用户字体目录可被环境变量重定向，不污染真实 AppData：
+
+   ```bash
+   PATCHY_USER_FONTS_DIR=<目录> patchy --headless --run-script ... 
+   ```
+
+   `app.listFonts()` 探测确认加载成功：家族名 **`FZLTHPro Global`**（Regular），书写系统覆盖 Latin/Greek/Cyrillic/Arabic/**Simplified Chinese**/Vietnamese。
+
+2. **中文改写**：`setTextRuns([{text: "开始游戏", font: "FZLTHPro Global"}])`，输出**无 `[warn]` 回退警告**，字号 24 与颜色继承原 run 格式，PNG/PSD 导出成功。
+
+3. **引擎级确认**：重开导出的 PSD，`layer.resolvedTextFonts()` 报告实际渲染字体：
+
+   | 渲染会话 | resolved.family | 结论 |
+   |---|---|---|
+   | 带 `PATCHY_USER_FONTS_DIR` | `FZLTHPro Global` / Regular | 引擎真实使用该字体渲染 |
+   | 不带环境变量 | `Agency FB`（替代链） | 字体缺失被替换 |
+
+4. **关键发现（字体生命周期）**：PSD 只存字体家族名，不存字体文件。任何渲染会话（含读回验证、批量处理、CI）都必须能访问到该字体，否则发生替代。未来 Skill 打包时需把字体目录管理作为一等参数。
 
 ### P4 导出可编辑 PSD 与 PNG：通过
 

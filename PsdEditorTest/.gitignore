@@ -1,2 +1,5 @@
 tools/
 *.zip
+poc/fonts/
+*.TTF
+*.ttf
