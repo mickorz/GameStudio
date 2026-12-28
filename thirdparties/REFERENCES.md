@@ -14,6 +14,7 @@
 | REF-003 | open-pencil | https://github.com/open-pencil/open-pencil.git | thirdparties/open-pencil（submodule @ a1da7f0，master） | a1da7f0c7e9da184c9b081d39811a932dd851194 | MIT License | 只读研究 | 开源 AI-native 设计编辑器（Vue SDK + CanvasKit WASM + Figma Plugin API 兼容），参考其画布引擎架构与 .pen 声明式节点树格式，为 Screen Canvas Editor 提供画布引擎选型与数据交换格式参考 |
 | REF-006 | op-studio | https://github.com/ZSeven-W/op-studio.git | thirdparties/op-studio（submodule @ f099bd0，main） | f099bd01b0914c4fbb0dd1a5017cfcb54f2ab0e9 | MIT License（Copyright (c) 2026 ZSeven—W） | 只读研究 | OP Studio：Rust 实现的设计编辑器（界面设计 + 交互原型 + 分部件 3D 建模，Native/WASM 双端，内置 MCP server 与 CLI），参考其部件级可编辑 3D 模型架构与 MCP 集成方式，为 Screen Canvas Editor 与游戏工具链的 MCP 能力设计提供参考 |
 | REF-007 | comfyui_LLM_party | https://github.com/heshengtao/comfyui_LLM_party.git | thirdparties/comfyui_LLM_party（submodule @ v1.5.0，main） | 3790b26a438bb8e77c1ad24d93870f710cc8ae41 | AGPL-3.0 | 只读研究 | ComfyUI 前端的 LLM 工作流节点全套：LLM 对话/ Agent / 参数化节点编排，与图像工作流互嵌；研究其节点化 LLM 编排与游戏生产管线（Pi Agent / 资产生成）的集成参考 |
+| REF-008 | Patchy | https://github.com/SethRobinson/Patchy.git | thirdparties/Patchy（submodule @ 3e2a6b5，main，shallow depth 1） | 3e2a6b5d7e16c98cdedf2b3d985866254709970f | MIT License（Copyright (c) 2026 Seth A. Robinson） | 只读研究 | 开源图像编辑器（主打 PSD 兼容、类 Photoshop 工作流，C++/CMake，内置 GmIC/CImg 滤镜与 MCP 相关组件），仓库约 672MB（历史含大量 PSD/JPG/字体二进制测试素材），参考其 PSD 解析与图层滤镜架构、图像编辑器工作流设计，服务 Screen Canvas Editor 与游戏图像工具链参考 |
 
 > 引入说明：appllama 是 webbuild-kb 仓库内的子目录（非独立 git 仓库），无法用 Submodule 引入；用 Windows junction 链接，`.gitignore` 排除内容不入库，本表仅登记元信息。固定 commit 指引入时 webbuild-kb 仓库的 HEAD。
 
