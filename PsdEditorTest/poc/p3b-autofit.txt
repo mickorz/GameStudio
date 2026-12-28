@@ -1,0 +1,19 @@
+{
+  "text": "开启全新冒险篇章进入更大世界",
+  "font": "FZLTHPro Global",
+  "fontSize": 85,
+  "srcImage": {
+    "w": 1060,
+    "h": 476
+  },
+  "capW": 152,
+  "textW": 1192,
+  "buttonW": 1430,
+  "finalCanvas": {
+    "w": 1430,
+    "h": 476
+  },
+  "preview": "bit-autofit.png",
+  "output": "bit-autofit.psd"
+}
+[done]
