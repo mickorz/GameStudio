@@ -35,3 +35,7 @@
 	path = thirdparties/comfyui_LLM_party
 	url = https://github.com/heshengtao/comfyui_LLM_party.git
 	branch = main
+[submodule "thirdparties/Patchy"]
+	path = thirdparties/Patchy
+	url = https://github.com/SethRobinson/Patchy.git
+	branch = main
