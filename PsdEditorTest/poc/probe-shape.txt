@@ -1,0 +1,35 @@
+{
+  "editable": true,
+  "hasPath": true,
+  "subpaths": 6,
+  "firstSub": {
+    "closed": true,
+    "nodes": 0
+  },
+  "fill": {
+    "color": "#1e1e1e",
+    "type": "solid"
+  },
+  "stroke": {
+    "adjust": false,
+    "alignment": "center",
+    "blendMode": "normal",
+    "cap": "butt",
+    "dashOffset": 0,
+    "dashes": [],
+    "enabled": false,
+    "fillEnabled": true,
+    "join": "miter",
+    "miterLimit": 100,
+    "opacity": 1,
+    "paint": {
+      "color": "#000000",
+      "type": "solid"
+    },
+    "scaleLock": false,
+    "width": 1
+  },
+  "liveShapes": [],
+  "parts": 0
+}
+[done]

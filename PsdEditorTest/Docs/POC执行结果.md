@@ -13,7 +13,8 @@ flowchart TD
     D --> E[P2 修改文字验证样式保留]
     E --> F[中文场景测试字体回退]
     F --> G[显式指定中文字体验证修复]
-    G --> H[P4 导出 PNG 与 PSD 往返验证]
+    G --> G2[按钮宽度自适应测试]
+    G2 --> H[P4 导出 PNG 与 PSD 往返验证]
 ```
 
 ## 二、环境与产物
@@ -86,6 +87,24 @@ patchy --headless --run-script list-layers.js --script-output p1-result.txt butt
    | 不带环境变量 | `Agency FB`（替代链） | 字体缺失被替换 |
 
 4. **关键发现（字体生命周期）**：PSD 只存字体家族名，不存字体文件。任何渲染会话（含读回验证、批量处理、CI）都必须能访问到该字体，否则发生替代。完整方法沉淀见 [Patchy字体动态注入指南.md](Patchy字体动态注入指南.md)。
+
+### P3 按钮宽度自适应：通过（含矢量层 transform 坑）
+
+脚本：`button-adapt.js`。流程：隐藏像素背景 → 读取形状实时几何 → 加文字层并量宽 → 重设按钮几何（文字宽 + 左右内边距）→ 文字居中 → 画布收紧 → 导出透明 PNG。
+
+| 测试 | 文字 | 字号 | 文字宽 | 按钮宽 | 导出 PNG 实际尺寸 |
+|---|---|---|---|---|---|
+| 常规 | 开始游戏（4 字） | 24 | 98 | 154 | 154x45 一致 |
+| 长文字 | 开始新的冒险旅程（8 字） | 24 | 194 | 250 | 250x45 一致 |
+| autoFit | 18 字长文 + maxWidth=300 | 24 自动降到 17 | 291 | 347 | 347x45 一致 |
+
+关键实现与发现：
+
+1. **矢量层缩放不能用 `layer.transform`**：对合并矢量层（原始 path、无实时几何）应用 matrix 后 bounds 会变但不产生渲染像素，最终导出只剩文字墨迹（本 POC 踩到后用探针脚本定位确认）。矢量形状的正确缩放走 `updateShape({geometry})`（重设几何参数）或 `transformShape`（仿射变换，描边宽度保持）。
+2. **圆角严格保持**：`PatchyVectorGeometry` 支持 `roundedRectangle` 的 `radius` 或 `radii`（四角独立）；自适应只改 `x` 与 `width`，圆角参数原样传递，按钮变宽不变形（POC.md 要求的“矢量形状按钮修改几何尺寸保持圆角”）。
+3. **原始 path 形状的重建**：fixture 里的形状是合并矢量层（`liveShapes` 为空），脚本读 `getShape().fill` 后删旧层，用 `doc.addShape` 重建为 live 圆角矩形（继承填充色），之后统一走几何重设。
+4. **autoFit**：文字宽超过 `maxWidth` 时按比例降字号（`fontSize * maxW / textW` 向下取整）后重测，保证按钮不无限变宽。
+5. **updateShape 不接受 undefined 键**：`radius` 与 `radii` 是互斥字段，按实际存在条件构造，否则报 `Invalid vector option`。
 
 ### P4 导出可编辑 PSD 与 PNG：通过
 
