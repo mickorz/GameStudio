@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>mce 按钮用例 · 九宫格底图 + 圆角 + 文字自适应</title>
+  <style>body{margin:0;background:#0f172a}#banner{position:fixed;top:0;left:0;right:0;z-index:999;font:13px system-ui;color:#fecaca;background:#7f1d1d;padding:8px 12px;white-space:pre-wrap;display:none}.bar{padding:14px 20px;font:13px system-ui;color:#e2e8f0;position:relative;z-index:9}button{font:13px system-ui;padding:6px 14px;margin-right:10px;cursor:pointer}</style>
+  <script type="importmap">
+  {
+    "imports": {
+      "@mce/bigesj": "https://cdn.jsdelivr.net/npm/@mce/bigesj@0.36.52/+esm",
+      "mce": "https://cdn.jsdelivr.net/npm/mce@0.36.52/+esm"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mce@0.36.52/dist/index.css">
+</head>
+<body>
+  <div id="banner"></div>
+  <div class="bar">
+    <button id="shuffle">切换文字（验证自适应）</button>
+    <span id="cur"></span>
+  </div>
+  <div id="app" style="width:100vw;height:100vh"></div>
+  <script>
+    const banner = (msg) => { const b = document.getElementById("banner"); b.style.display = "block"; b.textContent = msg; };
+    window.addEventListener("error", (e) => banner("JS 错误: " + (e.message || String(e.error || e)).slice(0, 300)));
+    window.addEventListener("unhandledrejection", (e) => banner("Promise 错误: " + String(e.reason).slice(0, 300)));
+  </script>
+  <script type="module">
+    // 与 mce.html 相同的单 Vue 实例约束: 必须用 mce/+esm 内部重写的同一个 vue URL
+    const VUE = "https://cdn.jsdelivr.net/npm/vue@3.5.47/+esm";
+    const { createApp, h } = await import(VUE);
+    const bigesj = (await import("@mce/bigesj")).default;
+    const { Editor, EditorLayout } = await import("mce");
+
+    // ===== 共享: 九宫格素材生成与切片（三引擎页面内联同一段） =====
+    const SW = 200, SH = 60, B = 20; // 素材尺寸与九宫格边距（B > 圆角半径, 角片含完整圆角）
+    const measureCtx = document.createElement("canvas").getContext("2d");
+    const textW = (t, fs, bold) => { measureCtx.font = `${bold ? "bold " : ""}${fs}px system-ui`; return measureCtx.measureText(t).width; };
+
+    function makeSkin() {
+      const c = document.createElement("canvas");
+      c.width = SW; c.height = SH;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 0, SH);
+      grad.addColorStop(0, "#ffb14e"); grad.addColorStop(1, "#f07f13");
+      g.beginPath();
+      g.roundRect(2, 2, SW - 4, SH - 4, 16);
+      g.fillStyle = grad; g.fill();
+      g.lineWidth = 3; g.strokeStyle = "#8a4a08"; g.stroke();
+      g.beginPath();
+      g.roundRect(10, 6, SW - 20, 14, 7);
+      g.fillStyle = "rgba(255,255,255,.35)"; g.fill();
+      return c;
+    }
+    // 切成 9 片 dataURL: 三行三列 [角][边][角]
+    function makeSlices(skinCanvas) {
+      const out = [];
+      const xs = [0, B, SW - B], ys = [0, B, SH - B];
+      const ws = [B, SW - 2 * B, B], hs = [B, SH - 2 * B, B];
+      for (let r = 0; r < 3; r++) for (let cIdx = 0; cIdx < 3; cIdx++) {
+        const c = document.createElement("canvas");
+        c.width = ws[cIdx]; c.height = hs[r];
+        c.getContext("2d").drawImage(skinCanvas, xs[cIdx], ys[r], ws[cIdx], hs[r], 0, 0, ws[cIdx], hs[r]);
+        out.push({ url: c.toDataURL(), sx: xs[cIdx], sy: ys[r], sw: ws[cIdx], sh: hs[r] });
+      }
+      return out;
+    }
+
+    // ===== mce: 无原生九宫格, 用 Frame 容器 + 9 个 image 子元素 + text 拼装 =====
+    // mce 的 style 为 CSS 风格定位, 图片经 foreground.image fillWithShape 拉伸填充
+    const PAD_X = 30, PAD_Y = 16;
+    const editor = new Editor({ plugins: [bigesj()] });
+    window.__bench = { editor };
+
+    let uid = 0;
+    const nid = () => `btn-${++uid}`;
+    const CASES = [
+      { text: "开始", fontSize: 20, x: 40, y: 60 },
+      { text: "点击开始你的冒险之旅吧", fontSize: 20, x: 40, y: 160 },
+      { text: "开 始", fontSize: 30, x: 40, y: 270 },
+    ];
+    const WORDS = ["开始游戏", "挑战模式", "设置", "退出本局游戏并返回主界面"];
+    let currentWord = null;
+
+    // 拼一个九宫格按钮: 返回 mce 元素树
+    function buildButton(caseItem, word) {
+      const text = word || caseItem.text;
+      const fs = caseItem.fontSize;
+      const w = Math.ceil(textW(text, fs, true)) + PAD_X * 2;
+      const h = fs + PAD_Y * 2;
+      const mw = Math.max(w - 2 * B, 1), mh = Math.max(h - 2 * B, 1);
+      const cols = [[0, B], [B, mw], [w - B, B]];
+      const rows = [[0, B], [B, mh], [h - B, B]];
+      const children = [];
+      for (let r = 0; r < 3; r++) for (let cIdx = 0; cIdx < 3; cIdx++) {
+        const s = skin[r * 3 + cIdx];
+        children.push({
+          id: nid(), name: `patch${r * 3 + cIdx}`,
+          style: { left: cols[cIdx][0], top: rows[r][0], width: cols[cIdx][1], height: rows[r][1] },
+          foreground: { image: s.url, fillWithShape: true },
+          meta: { inCanvasIs: "Element2D" },
+        });
+      }
+      children.push({
+        id: nid(), name: "label",
+        style: { left: 0, top: (h - fs * 1.2) / 2, width: w, height: fs * 1.4, fontSize: fs, fontWeight: 600, color: "#ffffff", textAlign: "center" },
+        text,
+        meta: { inCanvasIs: "Element2D" },
+      });
+      return {
+        id: nid(), name: "button:" + text,
+        style: { left: caseItem.x, top: caseItem.y, width: w, height: h },
+        meta: { inCanvasIs: "Element2D", inEditorIs: "Frame" },
+        children,
+        __size: { w, h },
+      };
+    }
+
+    function setDocButtons(word) {
+      currentWord = word;
+      const buttons = CASES.map((c) => buildButton(c, word));
+      editor.setDoc(buttons);
+      try { editor.exec("zoomToFit"); } catch {}
+      return buttons.map((b) => b.__size);
+    }
+
+    let skin = null;
+    const state = { text: "模块加载中…" };
+
+    const App = {
+      data: () => ({ state }),
+      mounted() {
+        document.getElementById("shuffle").addEventListener("click", () => {
+          const word = WORDS[Math.floor(Math.random() * WORDS.length)];
+          const sizes = setDocButtons(word);
+          document.getElementById("cur").textContent = `当前文字「${word}」→ 宽 ${sizes.map((s) => s.w).join("/")} 高 ${sizes.map((s) => s.h).join("/")}`;
+        });
+        skin = makeSlices(makeSkin());
+        const sizes = setDocButtons();
+        document.getElementById("cur").textContent = `初始宽 ${sizes.map((s) => s.w).join("/")} 高 ${sizes.map((s) => s.h).join("/")}`;
+      },
+      render() {
+        return h("div", { style: "width:100vw;height:100vh;display:flex;flex-direction:column" }, [
+          h("div", { style: "padding:4px 14px;font:12px system-ui;color:#94a3b8;background:#1e293b" }, "mce 按钮用例 · 3 个九宫格按钮（底图程序生成切片 9 片）· 点击「切换文字」验证自适应"),
+          h("div", { style: "flex:1;min-height:0" }, [
+            h(EditorLayout, { editor }, {}),
+          ]),
+        ]);
+      },
+    };
+    createApp(App).mount("#app");
+  </script>
+</body>
+</html>

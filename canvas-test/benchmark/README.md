@@ -23,6 +23,20 @@
 3. **konva v1 无编辑器能力**：无 Transformer、无显式拖拽（Konva 默认 `draggable=false`，v1 从未开启，此前"点击选中可拖动"的说法不成立）。v2 补 Group 嵌套 + 同样的坐标转换 + 画板根节点纳入 + 叶子 `draggable` + 点击挂 Transformer（可拖拽/缩放/旋转）。
 4. **CDN latest 版本漂移**：`mce/+esm`、`vue@3` 等不带版本号的 CDN URL 两天内可解析到不同版本，症状随之漂移。基准页所有依赖必须钉死版本（当前 mce@0.36.52 → 内部 vue@3.5.47，升级 mce 时两处必须同步）。
 
+## 游戏按钮用例（九宫格底图 + 圆角 + 文字自适应，2026-12-28）
+
+首轮 DOM 反推数据的按钮是网页 DOM 容器（纯色/无填充），无游戏 UI 素材。为此新增三个按钮用例页：底图由页面内离屏 canvas 程序生成（圆角渐变描边按钮图 200×60，边距 20，角片含完整圆角），切成 9 片后各引擎拼装；宽度 = 文字实测宽 + 左右 padding，高度 = 字号 + 上下 padding，覆盖短文字、长文字（水平拉伸）、大字号（垂直拉伸）三个用例；每页「切换文字」按钮验证自适应重排。
+
+| 引擎 | 实现 | 九宫格能力 |
+| --- | --- | --- |
+| Konva | 预切片 9 个 Konva.Image 拉伸拼装（原生 crop 亦可单图实现） | 无内置九宫格，但 crop 能力强，实现成本最低 |
+| leafer | 预切片 9 个 Rect（fill image mode:stretch）拼装；无公开切片/裁剪 API | 无原生支持，依赖上层预切片 |
+| mce | 无九宫格概念（modern-canvas 无 borderImage），Frame + 9 个 image 子元素 + text 拼装；文字自适应需整组重建（重新 setDoc） | 无原生支持，拼装后节点数膨胀（1 按钮 10 节点），增量更新成本最高 |
+
+选型含义：三个引擎都无开箱即用的九宫格控件，GameStudio 适配层需统一封装 `NinePatchButton`（预切片 + 布局公式已验证可行）；Konva 的 crop 单图方案与 leafer 的预切片方案均可，MCE 每次文字变化需重建文档子树，Agent 批量改文字场景成本明显更高。
+
+入口：`button-leafer.html` / `button-konva.html` / `button-mce.html`（截图存档 `dev-examples/button-ninepatch-shots/`）。
+
 ## 排查教训
 
 1. **浏览器启发式缓存**：静态服务器无 Cache-Control 时，浏览器按 Last-Modified 启发式缓存——改版后必须换查询参数或加 no-cache 头（`serve.py` 已带 no-store），否则"改了没生效"的假象会污染全部诊断。

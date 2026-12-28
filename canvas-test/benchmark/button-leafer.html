@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>leafer 按钮用例 · 九宫格底图 + 圆角 + 文字自适应</title>
+  <style>body{margin:0;background:#0f172a}#status{position:fixed;top:0;left:0;z-index:9;font:12px system-ui;color:#94a3b8;background:#1e293b;padding:4px 10px}#banner{position:fixed;top:0;left:0;right:0;z-index:99;font:13px system-ui;color:#fecaca;background:#7f1d1d;padding:8px 12px;white-space:pre-wrap;display:none}.bar{padding:14px 20px;font:13px system-ui;color:#e2e8f0}button{font:13px system-ui;padding:6px 14px;margin-right:10px;cursor:pointer}</style>
+  <script src="https://cdn.jsdelivr.net/npm/leafer-editor@2.3.6/dist/web.min.js"></script>
+</head>
+<body>
+  <div id="banner"></div>
+  <div id="status">加载中…</div>
+  <div class="bar">
+    <button id="shuffle">切换文字（验证自适应）</button>
+    <span id="cur"></span>
+  </div>
+  <div id="view" style="width:920px;height:420px;margin:0 20px;border:1px solid #334155"></div>
+  <script>
+    const status = (t) => (document.getElementById("status").textContent = t);
+    const banner = (msg) => { const b = document.getElementById("banner"); b.style.display = "block"; b.textContent = msg; };
+    window.addEventListener("error", (e) => banner("JS 错误: " + (e.message || String(e.error || e)).slice(0, 300)));
+    const LeaferUIBundle = window.LeaferUI;
+
+    // ===== 共享: 九宫格素材生成与切片（三引擎页面内联同一段） =====
+    const SW = 200, SH = 60, B = 20; // 素材尺寸与九宫格边距（B > 圆角半径, 角片含完整圆角）
+    const measureCtx = document.createElement("canvas").getContext("2d");
+    const textW = (t, fs, bold) => { measureCtx.font = `${bold ? "bold " : ""}${fs}px system-ui`; return measureCtx.measureText(t).width; };
+
+    function makeSkin() {
+      const c = document.createElement("canvas");
+      c.width = SW; c.height = SH;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 0, SH);
+      grad.addColorStop(0, "#ffb14e"); grad.addColorStop(1, "#f07f13");
+      g.beginPath();
+      g.roundRect(2, 2, SW - 4, SH - 4, 16);
+      g.fillStyle = grad; g.fill();
+      g.lineWidth = 3; g.strokeStyle = "#8a4a08"; g.stroke();
+      g.beginPath();
+      g.roundRect(10, 6, SW - 20, 14, 7);
+      g.fillStyle = "rgba(255,255,255,.35)"; g.fill();
+      return c;
+    }
+    // 切成 9 片 dataURL: 三行三列 [角][边][角]
+    function makeSlices(skinCanvas) {
+      const out = [];
+      const xs = [0, B, SW - B], ys = [0, B, SH - B];
+      const ws = [B, SW - 2 * B, B], hs = [B, SH - 2 * B, B];
+      for (let r = 0; r < 3; r++) for (let cIdx = 0; cIdx < 3; cIdx++) {
+        const c = document.createElement("canvas");
+        c.width = ws[cIdx]; c.height = hs[r];
+        c.getContext("2d").drawImage(skinCanvas, xs[cIdx], ys[r], ws[cIdx], hs[r], 0, 0, ws[cIdx], hs[r]);
+        out.push({ url: c.toDataURL(), sx: xs[cIdx], sy: ys[r], sw: ws[cIdx], sh: hs[r] });
+      }
+      return out;
+    }
+
+    // ===== Leafer: 9 个 Rect（fill image stretch 拉伸）拼装 + 文字自适应 =====
+    // leafer-ui 无原生九宫格/图片切片 API，此处用预切片素材拼装
+    const PAD_X = 30, PAD_Y = 16;
+    const app = new LeaferUIBundle.App({ view: "view", width: 920, height: 420, fill: "#101828", editor: {} });
+    const tree = app.tree;
+    const buttons = [];
+
+    function patchRect(i, w, h) {
+      const mw = Math.max(w - 2 * B, 1), mh = Math.max(h - 2 * B, 1);
+      const cols = [[0, B], [B, mw], [w - B, B]];
+      const rows = [[0, B], [B, mh], [h - B, B]];
+      return { x: cols[i % 3][0], y: rows[Math.floor(i / 3)][0], width: cols[i % 3][1], height: rows[Math.floor(i / 3)][1] };
+    }
+
+    function layoutButton(group, text, fontSize, x, y) {
+      const w = Math.ceil(textW(text, fontSize, true)) + PAD_X * 2;
+      const h = fontSize + PAD_Y * 2;
+      group.set({ x, y, width: w, height: h });
+      group.children.forEach((child) => {
+        if (child.name === "patch") child.set(patchRect(Number(child.patchIndex), w, h));
+        else if (child.name === "label") child.set({ text, fontSize, width: w, height: h });
+      });
+      return { w, h };
+    }
+
+    function buildButton(text, fontSize, x, y) {
+      const children = skin.map((s, i) => ({ tag: "Rect", name: "patch", patchIndex: i, fill: { type: "image", url: s.url, mode: "stretch" } }));
+      children.push({ tag: "Text", name: "label", text, fontSize, fontWeight: "bold", fill: "#fff", textAlign: "center", verticalAlign: "middle", shadow: { color: "#5c2f05", blur: 2, offsetY: 1 } });
+      // add(JSON) 后 Leafer 内部创建元素实例, 从 tree.children 取回实例引用供后续更新
+      tree.add({ tag: "Group", name: "button:" + text, children });
+      const group = tree.children[tree.children.length - 1];
+      buttons.push({ group, text, fontSize, x, y });
+      return layoutButton(group, text, fontSize, x, y);
+    }
+
+    let skin = null;
+    const CASES = [
+      { text: "开始", fontSize: 20, x: 40, y: 60 },
+      { text: "点击开始你的冒险之旅吧", fontSize: 20, x: 40, y: 150 },
+      { text: "开 始", fontSize: 30, x: 40, y: 250 },
+    ];
+    const WORDS = ["开始游戏", "挑战模式", "设置", "退出本局游戏并返回主界面"];
+
+    function rebuild() {
+      tree.clear();
+      buttons.length = 0;
+      const sizes = CASES.map((c) => buildButton(c.text, c.fontSize, c.x, c.y));
+      return sizes;
+    }
+
+    document.getElementById("shuffle").addEventListener("click", () => {
+      const word = WORDS[Math.floor(Math.random() * WORDS.length)];
+      const sizes = buttons.map((btn) => layoutButton(btn.group, word, btn.fontSize, btn.x, btn.y));
+      document.getElementById("cur").textContent = `当前文字「${word}」→ 宽 ${sizes.map((s) => s.w).join("/")} 高 ${sizes.map((s) => s.h).join("/")}`;
+    });
+
+    skin = makeSlices(makeSkin());
+    const sizes = rebuild();
+    window.__bench = { app, tree, editor: app.editor };
+    status(`leafer 按钮用例 · 3 个九宫格按钮（圆角不变形）· 底图程序生成切片 9 片 · 点击「切换文字」验证自适应`);
+    document.getElementById("cur").textContent = `初始宽 ${sizes.map((s) => s.w).join("/")} 高 ${sizes.map((s) => s.h).join("/")}`;
+  </script>
+</body>
+</html>
