@@ -29,6 +29,8 @@ var fontSize = Number(patchy.args.fontSize || Math.round(H * 0.28));
 var pad = Number(patchy.args.pad || Math.round(H * 0.25));
 var maxW = Number(patchy.args.maxWidth || 0);
 var color = patchy.args.color || "#1a1a1a";
+var strokeColor = patchy.args.strokeColor || "";
+var strokeWidth = Number(patchy.args.strokeWidth || 6);
 
 // 4. 加文字层并量宽
 var tl = doc.addTextLayer(text, { font: font, size: fontSize, color: color, x: 10, y: 10 });
@@ -78,12 +80,29 @@ tb = rect(tl.bounds);
 tl.x += doc.width / 2 - (tb.x + tb.w / 2);
 tl.y += doc.height / 2 - (tb.y + tb.h / 2);
 
+// 9.5 文字描边: 必须在文字定位之后取字形轮廓, 画在文字层下方独立图层 (外侧一半为可见描边)
+var strokeInfo = null;
+if (strokeColor) {
+    var strokeLayer = doc.addLayer("文字描边");
+    // 移到文字层下方 (图层自下而上: 底图 0, 描边 1, 文字 2)
+    doc.moveLayers([strokeLayer], { parentId: null, index: 1 });
+    var wp = tl.createWorkPath();
+    var outline = wp.getPath();
+    strokeLayer.strokePath(outline, {
+        tool: "brush", color: strokeColor,
+        size: Math.round(strokeWidth * 2), softness: 0, opacity: 100
+    });
+    wp.remove();
+    strokeInfo = { color: strokeColor, width: strokeWidth };
+}
+
 // 10. 导出
 if (patchy.args.preview) doc.exportAs(patchy.args.preview);
 if (patchy.args.output) doc.exportAs(patchy.args.output);
 
 console.log(JSON.stringify({
-    text: text, font: font, fontSize: fontSize,
+    text: text, font: font, fontSize: fontSize, color: color,
+    stroke: strokeInfo,
     srcImage: { w: W, h: H },
     capW: capW,
     textW: Math.ceil(tb.w),

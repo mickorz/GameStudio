@@ -1,0 +1,40 @@
+[
+  {
+    "name": "圆角底图",
+    "type": "pixel",
+    "visible": true,
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "w": 772,
+      "h": 476
+    },
+    "hasPixels": true
+  },
+  {
+    "name": "文字描边",
+    "type": "pixel",
+    "visible": true,
+    "bounds": {
+      "x": 120,
+      "y": 182,
+      "w": 532,
+      "h": 139
+    },
+    "hasPixels": true
+  },
+  {
+    "name": "开始游戏",
+    "type": "text",
+    "visible": true,
+    "bounds": {
+      "x": 119,
+      "y": 140,
+      "w": 534,
+      "h": 196
+    },
+    "hasPixels": true,
+    "text": "开始游戏"
+  }
+]
+[done]

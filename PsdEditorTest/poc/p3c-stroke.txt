@@ -1,0 +1,24 @@
+{
+  "text": "开始游戏",
+  "font": "FZLTHPro Global",
+  "fontSize": 133,
+  "color": "#ffffff",
+  "stroke": {
+    "color": "#5c0a16",
+    "width": 8
+  },
+  "srcImage": {
+    "w": 1060,
+    "h": 476
+  },
+  "capW": 152,
+  "textW": 534,
+  "buttonW": 772,
+  "finalCanvas": {
+    "w": 772,
+    "h": 476
+  },
+  "preview": "bit-stroke.png",
+  "output": "bit-stroke.psd"
+}
+[done]

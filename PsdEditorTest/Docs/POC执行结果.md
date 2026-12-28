@@ -124,6 +124,18 @@ patchy --headless --run-script list-layers.js --script-output p1-result.txt butt
 4. **底图无透明通道**：源图 RGB 无 alpha，圆角处带烘焙背景色，导出 PNG 四角不透明；透明底图（RGBA）走同一脚本，圆角外自然透明。
 5. **导出不改源文件**：脚本只 `exportAs` 写副本，原始底图 PNG 不被覆盖。
 
+### P3c 文字描边：通过
+
+在 `button-adapt-bitmap.js` 中新增可选参数 `strokeColor`（描边颜色，不传则关闭）与 `strokeWidth`（默认 6）。实现方式：`layer.createWorkPath()` 取文字字形轮廓（不破坏原生文字层）→ 在文字层下方独立像素层上 `strokePath()` 沿轮廓画笔刷，笔刷直径 = 2x 描边宽（中心线在轮廓上，外侧一半为可见描边）→ 画完删除工作路径。
+
+测试：`开始游戏` 白字 + `#5c0a16` 深红描边 8px，产物 `bit-stroke.png` / `bit-stroke.psd`。读回验证：描边墨迹 (120,182, 532x139) 与文字水平中心重合（1px 内），图层顺序 底图 > 描边 > 文字，文字仍为可编辑原生文字层。
+
+关键发现：
+
+1. **描边必须在文字定位之后画**：`createWorkPath` 取的是当时文字位置的轮廓，若在居中前画描边，文字居中后描边留在原地错位（首版踩到，验证脚本定位后修复）。
+2. **脚本 API 无图层样式设置**：Patchy UI 支持 Photoshop 图层样式描边（含 .asl 导入），但 headless 脚本 API 没有暴露图层样式写入，描边只能用字形轮廓 + 笔刷模拟。代价：描边是独立像素层，后续改文字不会自动跟随，需重新生成。
+3. **文字 bounds 含行框留白**：文字层 bounds 高 196（133px 字号），而字形轮廓实际墨迹高 139；对齐与导出校验应以轮廓/墨迹为准。
+
 ### P4 导出可编辑 PSD 与 PNG：通过
 
 - `doc.exportAs` 按扩展名导出，PNG 与画布同分辨率（360x280，无截断）
