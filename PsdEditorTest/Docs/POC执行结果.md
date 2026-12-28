@@ -1,0 +1,108 @@
+# Patchy PSD 引擎最小 POC 执行结果
+
+> 对应方案文档：[POC.md](POC.md) 中"四、建议先做一个最小 POC"的 P0 ~ P2 与 P4 的可执行验证部分。
+> 执行日期：2026-12-28　执行环境：Windows 11 + Patchy 1.62 官方 release 免安装包
+
+## 一、执行流程
+
+```mermaid
+flowchart TD
+    A[添加 Patchy 仓库为子模块] --> B[下载官方免安装包]
+    B --> C[P0 验证 CLI 可运行]
+    C --> D[P1 headless 读 PSD 列图层]
+    D --> E[P2 修改文字验证样式保留]
+    E --> F[中文场景测试字体回退]
+    F --> G[显式指定中文字体验证修复]
+    G --> H[P4 导出 PNG 与 PSD 往返验证]
+```
+
+## 二、环境与产物
+
+| 项目 | 内容 |
+|---|---|
+| Patchy 版本 | 1.62（2026-12-26 发布，官方 `PatchyWindowsNoInstaller.zip`，147MB） |
+| 可执行文件位置 | `PsdEditorTest/tools/patchy/Patchy/patchy.exe`（gitignore，不入库） |
+| 源码参考 | `thirdparties/Patchy`（submodule @ 3e2a6b5，浅克隆 depth 1） |
+| POC 脚本 | `PsdEditorTest/poc/list-layers.js`、`PsdEditorTest/poc/edit-text.js` |
+| 测试素材 | `photoshop-text-point-anchors.psd`（360x280，含 2 个原生 Arial 文字图层） |
+| 结果产物 | `p1-result.txt`、`p2-latin.txt`、`p2-cjk.txt`、`p2-cjk-font.txt`、`out-*.png/psd` |
+
+## 三、验证结果
+
+### P0 Headless CLI 可运行：通过
+
+```
+patchy.exe --version   ->  Patchy 1.62 (exit 0)
+```
+
+### P1 读 PSD 列出图层：通过
+
+```bash
+patchy --headless --run-script list-layers.js --script-output p1-result.txt button-test.psd
+```
+
+- 退出码 0，输出文件以 `[done]` 结尾
+- `console.log` 输出无前缀直达文件，可直接产出机器可读 JSON
+- 图层树完整：名称、类型（group/text/shape/pixel/smartObject）、可见性、不透明度、混合模式、bounds
+- 文字图层额外可读：文字内容、字体、每个 run 的 `font/style/size/color/bold`
+
+### P2 修改文字并保留样式：通过（含关键发现）
+
+英文替换（`Right 12` -> `PLAY+NOW`）：
+
+| 验证项 | 结果 |
+|---|---|
+| 文字改写并重渲染 | 通过 |
+| 字体保留 | Arial / 24px / #000000 全部保留，`fontPreserved: true` |
+| 原生文字图层持久化 | 导出的 PSD 重开后仍是可编辑文字层（非位图化） |
+
+中文替换（`开始游戏`）的关键发现：
+
+1. 直接改 `layer.text`：Arial 无 CJK 字形，引擎自动回退到系统字体 **DengXian（等线）** 并打 `[warn]`，文字渲染正确但字体被替换。
+2. 显式 `layer.setTextRuns([{text, font: "Microsoft YaHei"}])`：**无警告**，字体精确应用为微软雅黑。
+
+结论：中文游戏 UI 的正确姿势是**显式指定 CJK 字体**（微软雅黑/思源黑体等），不依赖隐式回退。
+
+### P4 导出可编辑 PSD 与 PNG：通过
+
+- `doc.exportAs` 按扩展名导出，PNG 与画布同分辨率（360x280，无截断）
+- 导出过程不改变原文档的路径与修改状态（save-a-copy 语义）
+- 注意：`exportAs` 不接受 `format` 选项键，格式完全由扩展名决定
+
+## 四、发现的限制与坑
+
+1. **文字转形状的 PSD 无法做文字编辑**：`photoshop-compound-text.psd` 画布 160x80（恰似按钮尺寸）但文字已被转成矢量形状层，`isText` 为 false。真实按钮模板必须保留原生文字图层才能走本方案。
+2. **CLI 参数含空格需引号包裹**：`--script-arg "text=PLAY NOW"`；裸写 `PLAY+NOW` 时加号是字面字符不转空格。
+3. **官方文档与实际仓库的差异**：POC.md 引用的 `shabanmohd/patchy` 是转述产物，真实仓库为 `SethRobinson/Patchy`（MIT，Copyright Seth A. Robinson），脚本 API 以仓库内 `scripts/bundled/scripting-guide.md` 与 `patchy.d.ts` 为准。
+4. **大仓库克隆**：仓库 672MB（5000+ 提交累积二进制测试素材），必须 `--depth 1` + 代理克隆，经验已沉淀到 `dev-docs/experience/large-repo-clone-early-eof-and-stuck-process.md`。
+
+## 五、Headless CLI 用法备忘（供 P6 封装 Skill 参考）
+
+```bash
+patchy --headless \
+  --run-script <脚本.js> \
+  --script-output <结果.txt> \
+  --script-arg key=value \
+  <输入.psd>
+```
+
+- `--headless` 无显示运行，不转发给已开实例，适合服务器/CI/批量任务
+- 退出码：0 成功，4 脚本错误，2 headless 缺少必要动作参数
+- 输出文件末行为 `[done]` 或 `[failed]`；警告带 `[warn] ` 前缀
+- 脚本 API 完整参考：`thirdparties/Patchy/scripts/bundled/scripting-guide.md`（含 `patchy.d.ts` 类型定义）
+
+## 六、下一步（对照 POC.md 的 P3/P5/P6）
+
+| 阶段 | 内容 | 前置条件 |
+|---|---|---|
+| P3 | 按钮宽高调整（九宫格/矢量重设/多图层策略） | 需要真实的多图层按钮 PSD 模板 |
+| P5 | Windows/Linux 渲染一致性 | Linux 侧走 AppImage + 字体对齐 |
+| P6 | 封装 Pi Agent Skill | 用本 POC 的两个脚本模式扩展 |
+
+## 引用说明
+
+- Patchy 官方仓库：https://github.com/SethRobinson/Patchy
+- 脚本指南（CLI 与 JS API）：https://github.com/SethRobinson/Patchy/blob/main/scripts/bundled/scripting-guide.md
+- AI 控制文档（headless 约定）：https://github.com/SethRobinson/Patchy/blob/main/docs/ai-control.md
+- Release 下载（v1.62）：https://github.com/SethRobinson/Patchy/releases/tag/v1.62
+- 本地经验沉淀：`dev-docs/experience/large-repo-clone-early-eof-and-stuck-process.md`

@@ -1,0 +1,32 @@
+[warn] layer.text: font has no glyphs for this text, rendered with a fallback: Arial
+{
+  "layerName": "right",
+  "before": {
+    "text": "Right 12",
+    "runs": [
+      {
+        "text": "Right 12",
+        "font": "Arial",
+        "style": "",
+        "size": 24,
+        "color": "#000000"
+      }
+    ]
+  },
+  "after": {
+    "text": "开始游戏",
+    "runs": [
+      {
+        "text": "开始游戏",
+        "font": "DengXian",
+        "style": "",
+        "size": 24,
+        "color": "#000000"
+      }
+    ]
+  },
+  "fontPreserved": false,
+  "preview": "out-cjk.png",
+  "output": "out-cjk.psd"
+}
+[done]

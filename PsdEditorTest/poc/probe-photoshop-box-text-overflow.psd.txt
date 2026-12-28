@@ -1,0 +1,46 @@
+{
+  "width": 320,
+  "height": 90,
+  "layerCount": 2,
+  "layers": [
+    {
+      "name": "Background",
+      "type": "pixel",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 90
+      }
+    },
+    {
+      "name": "Overflow Box",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 12,
+        "y": 9,
+        "width": 196,
+        "height": 23
+      },
+      "text": "Let’s give this a try\nMy name is Yousuf",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "Let’s give this a try\nMy name is Yousuf",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#141414",
+          "bold": false
+        }
+      ]
+    }
+  ]
+}
+[done]

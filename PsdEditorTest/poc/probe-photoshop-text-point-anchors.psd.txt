@@ -1,0 +1,221 @@
+{
+  "width": 360,
+  "height": 280,
+  "layerCount": 9,
+  "layers": [
+    {
+      "name": "Background",
+      "type": "pixel",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 280
+      }
+    },
+    {
+      "name": "right",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 213,
+        "y": 22,
+        "width": 86,
+        "height": 23
+      },
+      "text": "Right 12",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "Right 12",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#000000",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "center-lines",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 138,
+        "y": 62,
+        "width": 85,
+        "height": 48
+      },
+      "text": "Center\nline two!",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "Center\nline two!",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#000000",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "right-rotated",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 223,
+        "y": 144,
+        "width": 76,
+        "height": 35
+      },
+      "text": "Turned",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "Turned",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#000000",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "center-scaled",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 64,
+        "y": 215,
+        "width": 92,
+        "height": 15
+      },
+      "text": "Scaled",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "Scaled",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#000000",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "left-shift",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 21,
+        "y": 246,
+        "width": 25,
+        "height": 19
+      },
+      "text": "ab",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "ab",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#000000",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "kern-manual",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 20,
+        "y": 132,
+        "width": 66,
+        "height": 19
+      },
+      "text": "AV To",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "AV To",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#000000",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "kern-optical",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 20,
+        "y": 172,
+        "width": 62,
+        "height": 19
+      },
+      "text": "AV To",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "AV To",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#000000",
+          "bold": false
+        }
+      ]
+    },
+    {
+      "name": "smooth",
+      "type": "text",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 231,
+        "y": 244,
+        "width": 80,
+        "height": 19
+      },
+      "text": "Smooth",
+      "textFont": "Arial",
+      "runs": [
+        {
+          "text": "Smooth",
+          "font": "Arial",
+          "style": "",
+          "size": 24,
+          "color": "#000000",
+          "bold": false
+        }
+      ]
+    }
+  ]
+}
+[done]
