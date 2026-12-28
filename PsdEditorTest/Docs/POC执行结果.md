@@ -85,7 +85,7 @@ patchy --headless --run-script list-layers.js --script-output p1-result.txt butt
    | 带 `PATCHY_USER_FONTS_DIR` | `FZLTHPro Global` / Regular | 引擎真实使用该字体渲染 |
    | 不带环境变量 | `Agency FB`（替代链） | 字体缺失被替换 |
 
-4. **关键发现（字体生命周期）**：PSD 只存字体家族名，不存字体文件。任何渲染会话（含读回验证、批量处理、CI）都必须能访问到该字体，否则发生替代。未来 Skill 打包时需把字体目录管理作为一等参数。
+4. **关键发现（字体生命周期）**：PSD 只存字体家族名，不存字体文件。任何渲染会话（含读回验证、批量处理、CI）都必须能访问到该字体，否则发生替代。完整方法沉淀见 [Patchy字体动态注入指南.md](Patchy字体动态注入指南.md)。
 
 ### P4 导出可编辑 PSD 与 PNG：通过
 
