@@ -84,15 +84,56 @@ async function findTextLayers(psdPath) {
   const out = [];
   for (const t of textIds) {
     const ins = await kitionCallOnce('photo_inspect', { path: psdPath, target: t.id });
-    console.error(`[findTextLayers] target=${t.id} isError=${ins.isError} head=${ins.text.slice(0, 120).replace(/\n/g, ' ')}`);
     const dd = parseJson(ins.text);
-    const topNode = dd?.details?.layers?.[0] || {};
-    console.error(`[findTextLayers] topNode.keys=${Object.keys(topNode)} children=${(topNode.children || []).length} childTexts=${JSON.stringify((topNode.children || []).map(c => ({ id: c.id, text: c.text })))} selfText=${JSON.stringify(topNode.text || null).slice(0, 150)}`);
     let content = null;
     (function walk(n) { if (n.text && n.text.text !== undefined && !content) content = n.text; (n.children || []).forEach(walk); })(dd?.details?.layers?.[0] || {});
     out.push({ id: t.id, name: t.name, text: content?.text, font: content?.fontFamily, size: content?.fontSize });
   }
   return out;
+}
+
+// 全部 shape/raster 图层（id/kind/name/frame面积），用于选择换色目标层
+// 基于 inspect target 根组：无 target 的 inspect 不含 children，group 展开才有子层 frame
+async function listLayers(psdPath) {
+  const doc = parseJson((await kitionCall('photo_inspect', { path: psdPath })).text);
+  const top = doc?.details?.layers?.[0];
+  if (!top) return [];
+  const rows = [];
+  (function walk(n) {
+    if (['shape', 'raster'].includes(n.kind)) {
+      rows.push({ id: n.id, name: n.name, kind: n.kind, area: Math.round(n.frame?.width || 0) * Math.round(n.frame?.height || 0) });
+    }
+    (n.children || []).forEach(walk);
+  })(top);
+  return rows;
+}
+
+// 递归把 rgbFloat 颜色转 rgb hex（inspect 读出的浮点颜色无法直接写回）
+function fixColors(obj) {
+  if (Array.isArray(obj)) return obj.map(fixColors);
+  if (obj && typeof obj === 'object') {
+    if (Array.isArray(obj.rgbFloat)) {
+      const hex = '#' + obj.rgbFloat.slice(0, 3).map(v => Math.round(v * 255).toString(16).padStart(2, '0').toUpperCase()).join('');
+      const out = { ...obj };
+      delete out.rgbFloat;
+      out.rgb = hex;
+      return fixColors(out);
+    }
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) out[k] = fixColors(v);
+    return out;
+  }
+  return obj;
+}
+
+// 读图层完整 effects（inspect target 展开 children 找到节点）
+async function readEffects(psdPath, layerId) {
+  const ins = await kitionCallOnce('photo_inspect', { path: psdPath, target: layerId });
+  if (ins.isError) throw new Error(`读取图层失败: ${ins.text.slice(0, 200)}`);
+  const d = parseJson(ins.text);
+  let node = null;
+  (function walk(n) { if (n.id === layerId && !node) node = n; (n.children || []).forEach(walk); })(d?.details?.layers?.[0] || {});
+  return fixColors(node?.effects || []);
 }
 
 // ---------- 公共：编辑并导出（原始 PSD 只读，副本另存 out/） ----------
@@ -103,7 +144,7 @@ async function editAndRender(psdPath, properties) {
   await mkdir(OUT_DIR, { recursive: true });
   await cp(path.join(ROOT, psdPath), path.join(ROOT, relPsd));
 
-  // 组装 steps：文字（未指定层时取第一个文字层）+ 尺寸
+  // 组装 steps：文字 / 文字颜色 / 效果与填充换色 / 画布尺寸
   const steps = [];
   if (properties.text != null) {
     let layerId = properties.layerId;
@@ -114,15 +155,69 @@ async function editAndRender(psdPath, properties) {
     }
     steps.push({ command: 'text.edit', params: { id: layerId, text: properties.text } });
   }
+  if (properties.textColor != null) {
+    let layerId = properties.layerId;
+    if (!layerId) {
+      const texts = await findTextLayers(psdPath);
+      if (!texts.length) throw new Error(`未找到文字图层: ${psdPath}`);
+      layerId = texts[0].id;
+    }
+    steps.push({ command: 'text.setStyle', params: { id: layerId, color: { rgb: properties.textColor } } });
+  }
+  if (properties.fillColor != null || properties.effectColor != null) {
+    let layerId = properties.styleLayerId ?? properties.layerId;
+    let effects;
+    if (!layerId) {
+      // 启发式：视觉主体 = 面积最大的可见 shape/raster 层（渐变质感常为位图层，colorOverlay 可保留明暗只换色相）
+      const layers = await listLayers(psdPath);
+      const candidates = layers.filter(l => ['shape', 'raster'].includes(l.kind)).sort((a, b) => b.area - a.area);
+      if (properties.fillColor != null) {
+        const target = candidates[0];
+        if (!target) throw new Error(`未找到可换色的图层: ${psdPath}`);
+        layerId = target.id;
+        effects = await readEffects(psdPath, layerId);
+        const overlay = effects.find(e => e.kind === 'colorOverlay');
+        if (overlay) overlay.color = { rgb: properties.fillColor };
+        else effects.push({ kind: 'colorOverlay', blend: 'normal', color: { rgb: properties.fillColor }, opacity: 1, hidden: false });
+        steps.push({ command: 'layer.setStyle', params: { id: layerId, effects } });
+      }
+      if (properties.effectColor != null) {
+        // 效果颜色：定位拥有该效果的层（默认 dropShadow）
+        const kind = properties.effectKind ?? 'dropShadow';
+        let effLayer = null, effs = null;
+        for (const c of candidates) {
+          const list = await readEffects(psdPath, c.id);
+          const hit = list.find(e => e.kind === kind);
+          if (hit) { effLayer = c.id; effs = list; hit.color = { rgb: properties.effectColor }; break; }
+        }
+        if (!effLayer) throw new Error(`没有图层拥有 ${kind} 效果，无法改效果颜色: ${psdPath}`);
+        steps.push({ command: 'layer.setStyle', params: { id: effLayer, effects: effs } });
+      }
+    } else {
+      effects = await readEffects(psdPath, layerId);
+      if (properties.fillColor != null) {
+        const overlay = effects.find(e => e.kind === 'colorOverlay');
+        if (overlay) overlay.color = { rgb: properties.fillColor };
+        else effects.push({ kind: 'colorOverlay', blend: 'normal', color: { rgb: properties.fillColor }, opacity: 1, hidden: false });
+      }
+      if (properties.effectColor != null) {
+        const kind = properties.effectKind ?? 'dropShadow';
+        const eff = effects.find(e => e.kind === kind);
+        if (!eff) throw new Error(`图层 ${layerId} 无 ${kind} 效果，现有: ${effects.map(e => e.kind).join(',')}`);
+        eff.color = { rgb: properties.effectColor };
+      }
+      steps.push({ command: 'layer.setStyle', params: { id: layerId, effects } });
+    }
+  }
   if (properties.width != null || properties.height != null) {
     const doc = parseJson((await kitionCall('photo_query', { path: psdPath, fields: ['width', 'height'] })).text);
     const f = doc?.objects?.[0]?.fields || {};
     steps.push({
-      command: 'image.reframe',
+      command: 'image.imageSize',
       params: { width: properties.width ?? f.width, height: properties.height ?? f.height },
     });
   }
-  if (!steps.length) throw new Error('properties 为空：支持 text / layerId / width / height');
+  if (!steps.length) throw new Error('properties 为空：支持 text / textColor / fillColor / effectColor(+effectKind/styleLayerId) / width / height / layerId');
 
   const run = await kitionCall('photo_run', { path: relPsd, steps, save: true });
   if (run.isError) throw new Error(`编辑失败: ${run.text.slice(0, 300)}`);
@@ -190,12 +285,17 @@ function createServer() {
   });
 
   server.registerTool('edit_asset', {
-    description: '修改 PSD 属性（文字/宽高）并另存副本，返回副本 PSD 与 PNG 下载地址。原始素材只读。',
+    description: '修改 PSD（文字/文字颜色/主体换色/效果颜色/画布尺寸）并另存副本，返回副本 PSD 与 PNG 下载地址。原始素材只读。',
     inputSchema: {
       path: z.string().describe('素材相对路径'),
       properties: z.object({
         text: z.string().optional().describe('新文字内容'),
         layerId: z.string().optional().describe('文字图层 id（不传取第一个文字层）'),
+        textColor: z.string().optional().describe('文字颜色，如 #FF0000'),
+        fillColor: z.string().optional().describe('主体换色（colorOverlay 手法，如 #53AAFC）'),
+        effectColor: z.string().optional().describe('效果颜色（配合 effectKind，默认改 dropShadow）'),
+        effectKind: z.string().optional().describe('要改颜色的效果类型：dropShadow/innerShadow/outerGlow/stroke/colorOverlay/gradientOverlay 等'),
+        styleLayerId: z.string().optional().describe('换色/改效果的目标图层（不传取第一个 shape 层）'),
         width: z.number().optional().describe('画布宽'),
         height: z.number().optional().describe('画布高'),
       }).describe('要修改的属性'),
@@ -212,6 +312,11 @@ function createServer() {
       properties: z.object({
         text: z.string().optional(),
         layerId: z.string().optional(),
+        textColor: z.string().optional(),
+        fillColor: z.string().optional(),
+        effectColor: z.string().optional(),
+        effectKind: z.string().optional(),
+        styleLayerId: z.string().optional(),
         width: z.number().optional(),
         height: z.number().optional(),
       }).describe('要修改的属性'),
