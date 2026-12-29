@@ -120,7 +120,24 @@
         "请选择打漂倍数",
         "描边",
         "发光"
-      ]
+      ],
+      "psd": {
+        "mcp_path": "assets/提示文字/选择弹窗_标题.psd",
+        "facts_path": "assets/选择弹窗.json",
+        "source_sha256": "10567412012447ebedbfc90c7f61db853c17a3cfda10e2e81660393ad856c2c1",
+        "semantic_tags": [
+          "提示文字",
+          "标题",
+          "选择弹窗",
+          "描边",
+          "发光"
+        ],
+        "editable_operations": [
+          "set_text",
+          "set_text_color",
+          "set_effect_color"
+        ]
+      }
     },
     {
       "id": "asset_select_popup_btn_green",
@@ -170,7 +187,26 @@
         "选中",
         "主要操作",
         "选择弹窗"
-      ]
+      ],
+      "psd": {
+        "mcp_path": "assets/按钮/选择弹窗_按钮_绿.psd",
+        "facts_path": "assets/选择弹窗.json",
+        "source_sha256": "11566b46b7dec9ff5055ee1a3a898f73e974a9f61350f3461362195d70560979",
+        "semantic_tags": [
+          "按钮",
+          "绿色",
+          "胶囊",
+          "选中",
+          "主要操作",
+          "选择弹窗"
+        ],
+        "editable_operations": [
+          "set_text",
+          "set_text_color",
+          "set_fill_color",
+          "set_effect_color"
+        ]
+      }
     },
     {
       "id": "asset_select_popup_btn_orange",
@@ -219,7 +255,25 @@
         "胶囊",
         "选项",
         "选择弹窗"
-      ]
+      ],
+      "psd": {
+        "mcp_path": "assets/按钮/选择弹窗_按钮_橙.psd",
+        "facts_path": "assets/选择弹窗.json",
+        "source_sha256": "94dd8ab33df95bd9b27c4451c76d905f5e5a776f6e162de0173663b057079504",
+        "semantic_tags": [
+          "按钮",
+          "橙色",
+          "胶囊",
+          "选项",
+          "选择弹窗"
+        ],
+        "editable_operations": [
+          "set_text",
+          "set_text_color",
+          "set_fill_color",
+          "set_effect_color"
+        ]
+      }
     },
     {
       "id": "asset_text_bupiao_gold",

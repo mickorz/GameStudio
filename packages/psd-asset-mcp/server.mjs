@@ -4,7 +4,7 @@
 // 路径约定：工具入参 path 均为相对 PSD_ASSET_ROOT 的路径（如 assets/按钮/xx.psd、out/xx.png），
 // Kition workspace 即 PSD_ASSET_ROOT，因此相对路径可直接透传。
 import express from 'express';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -81,7 +81,59 @@ async function loadIndex() {
   return JSON.parse(await readFile(p, 'utf8'));
 }
 
-// ---------- 图层查询：找文字层 ----------
+async function resolvePsdMetadata(index, psdPath) {
+  const assets = index?.assets || [];
+  const normalize = value => String(value || '').replaceAll('\\', '/').replace(/^assets\//, '');
+  const relativePsd = normalize(psdPath);
+  const stem = path.posix.basename(relativePsd, path.posix.extname(relativePsd));
+  // 优先使用素材索引明确维护的 mcp_path；旧索引才按与 PNG 同目录同名的 stem 兼容关联。
+  const explicit = assets.find(asset => normalize(asset.psd?.mcp_path) === relativePsd);
+  const legacy = assets.find(asset => path.posix.basename(normalize(asset.file), path.posix.extname(normalize(asset.file))) === stem);
+  return explicit || legacy || null;
+}
+
+async function sha256Of(relativePath) {
+  const content = await readFile(path.join(ROOT, relativePath));
+  return createHash('sha256').update(content).digest('hex');
+}
+
+async function psdAssetView(psdPath, meta) {
+  const psd = meta?.psd || {};
+  const actual_sha256 = await sha256Of(psdPath);
+  const expected_sha256 = psd.source_sha256 || null;
+  const index_status = !meta || !psd.mcp_path
+    ? 'unmapped'
+    : !expected_sha256
+      ? 'unverified'
+      : expected_sha256 === actual_sha256
+        ? 'mapped'
+        : 'stale';
+  const route_allowed = index_status === 'mapped';
+  const reason = index_status === 'mapped'
+    ? null
+    : index_status === 'unmapped'
+      ? 'PSD 未配置业务映射，需确认素材语义、facts 与可编辑能力。'
+      : index_status === 'unverified'
+        ? 'PSD 映射缺少 source_sha256，需 inspect_asset 后确认当前文件。'
+        : 'PSD 源文件指纹已变化，需重新 inspect_asset 并确认图层映射。';
+  return {
+    path: psdPath,
+    id: meta?.id ?? null,
+    name: meta?.name ?? path.basename(psdPath),
+    category: meta?.category ?? path.dirname(psdPath).replace('assets/', ''),
+    linked_png: meta?.file ?? null,
+    facts_path: psd.facts_path ?? null,
+    semantic_tags: psd.semantic_tags ?? meta?.tags ?? [],
+    editable_operations: psd.editable_operations ?? [],
+    actual_sha256,
+    expected_sha256,
+    index_status,
+    route_allowed,
+    reason,
+  };
+}
+
+// ---------- 图层查询：找文字层 ---------- ----------
 // photo_query 的 text 字段返回 asset 引用而非内容；文字内容需用 photo_inspect target 展开 children 树获取
 async function findTextLayers(psdPath) {
   const doc = parseJson((await kitionCall('photo_query', { path: psdPath })).text);
@@ -255,11 +307,7 @@ function createServer() {
   }, async () => {
     const files = await listPsdFiles();
     const index = await loadIndex();
-    const byFile = new Map((index?.assets || []).map(a => [a.file, a]));
-    const assets = files.map(f => {
-      const meta = byFile.get(f);
-      return { path: f, id: meta?.id ?? null, name: meta?.name ?? path.basename(f), category: meta?.category ?? path.dirname(f).replace('assets/', '') };
-    });
+    const assets = await Promise.all(files.map(async file => psdAssetView(file, await resolvePsdMetadata(index, file))));
     return { content: [{ type: 'text', text: JSON.stringify({ total: assets.length, assets }, null, 2) }] };
   });
 
