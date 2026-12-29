@@ -1,0 +1,23 @@
+{
+  "text": "开启全新冒险篇章进入更大的世界冒险",
+  "font": "FZLTHPro Global",
+  "fontSize": 17,
+  "geoType": "roundedRectangle",
+  "geoRadius": [
+    12,
+    12,
+    12,
+    12
+  ],
+  "rebuilt": true,
+  "textW": 291,
+  "buttonW": 347,
+  "buttonH": 47,
+  "finalCanvas": {
+    "w": 347,
+    "h": 45
+  },
+  "preview": "p5-win/btn-autofit.png",
+  "output": "p5-win/btn-autofit.psd"
+}
+[done]

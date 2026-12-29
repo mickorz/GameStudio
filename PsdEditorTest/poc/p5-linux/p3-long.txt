@@ -1,0 +1,23 @@
+{
+  "text": "开始新的冒险旅程",
+  "font": "FZLTHPro Global",
+  "fontSize": 24,
+  "geoType": "roundedRectangle",
+  "geoRadius": [
+    12,
+    12,
+    12,
+    12
+  ],
+  "rebuilt": true,
+  "textW": 194,
+  "buttonW": 250,
+  "buttonH": 47,
+  "finalCanvas": {
+    "w": 250,
+    "h": 45
+  },
+  "preview": "p5-linux/btn-long.png",
+  "output": "p5-linux/btn-long.psd"
+}
+[done]

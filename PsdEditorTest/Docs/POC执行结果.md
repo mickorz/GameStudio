@@ -169,8 +169,8 @@ patchy --headless \
 | 阶段 | 内容 | 前置条件 |
 |---|---|---|
 | P3 | 按钮宽高调整（九宫格/矢量重设/多图层策略） | 需要真实的多图层按钮 PSD 模板 |
-| P5 | Windows/Linux 渲染一致性 | Linux 侧走 AppImage + 字体对齐 |
-| P6 | 封装 Pi Agent Skill | 用本 POC 的两个脚本模式扩展 |
+| P5 | Windows/Linux 渲染一致性 | 已完成，见 [P5-Linux兼容性测试报告.md](P5-Linux兼容性测试报告.md)（Ubuntu 22.04 容器 + AppImage + 字体注入，13 用例全过） |
+| P6 | 封装 Pi Agent Skill | 已完成：`.pi/skills/psd-ui-edit/`（SKILL + scripts/psd-run.mjs 执行器 + 6 个脚本 + references） |
 
 ## 引用说明
 

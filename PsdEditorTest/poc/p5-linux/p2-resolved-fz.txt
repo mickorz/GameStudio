@@ -1,0 +1,13 @@
+{
+  "text": "开始游戏",
+  "storedFont": "FZLTH Pro Global",
+  "resolved": [
+    {
+      "text": "开始游戏",
+      "font": "FZLTH Pro Global",
+      "family": "FZLTHPro Global",
+      "style": "Regular"
+    }
+  ]
+}
+[done]

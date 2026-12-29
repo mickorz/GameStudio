@@ -1,0 +1,34 @@
+{
+  "width": 160,
+  "height": 80,
+  "layerCount": 2,
+  "layers": [
+    {
+      "name": "Background",
+      "type": "pixel",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 160,
+        "height": 80
+      }
+    },
+    {
+      "name": "B8 shape",
+      "type": "shape",
+      "visible": true,
+      "opacity": 100,
+      "blendMode": "normal",
+      "bounds": {
+        "x": 16,
+        "y": 18,
+        "width": 72,
+        "height": 47
+      }
+    }
+  ]
+}
+[done]

@@ -1,0 +1,32 @@
+[warn] layer.text: font not available, rendered with a fallback: Arial
+{
+  "layerName": "right",
+  "before": {
+    "text": "Right 12",
+    "runs": [
+      {
+        "text": "Right 12",
+        "font": "Arial",
+        "style": "",
+        "size": 24,
+        "color": "#000000"
+      }
+    ]
+  },
+  "after": {
+    "text": "PLAY NOW",
+    "runs": [
+      {
+        "text": "PLAY NOW",
+        "font": "DejaVu Sans",
+        "style": "",
+        "size": 24,
+        "color": "#000000"
+      }
+    ]
+  },
+  "fontPreserved": false,
+  "preview": "p5-linux/out-latin.png",
+  "output": "p5-linux/out-latin.psd"
+}
+[done]

@@ -1,0 +1,52 @@
+{
+  "totalFamilies": 221,
+  "fzhits": [
+    {
+      "family": "FZLTHPro Global",
+      "styles": [
+        "Regular"
+      ],
+      "writingSystems": [
+        "Latin",
+        "Greek",
+        "Cyrillic",
+        "Arabic",
+        "Simplified Chinese",
+        "Vietnamese"
+      ]
+    },
+    {
+      "family": "FZShuTi",
+      "styles": [
+        "Regular"
+      ],
+      "writingSystems": [
+        "Latin",
+        "Simplified Chinese",
+        "Vietnamese"
+      ]
+    },
+    {
+      "family": "FZYaoTi",
+      "styles": [
+        "Regular"
+      ],
+      "writingSystems": [
+        "Latin",
+        "Simplified Chinese",
+        "Vietnamese"
+      ]
+    }
+  ],
+  "cjkCheck": [
+    "DengXian",
+    "Microsoft YaHei",
+    "Microsoft YaHei UI",
+    "Noto Sans SC",
+    "NSimSun",
+    "SimSun",
+    "SimSun-ExtB",
+    "SimSun-ExtG"
+  ]
+}
+[done]

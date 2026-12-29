@@ -1,0 +1,1 @@
+for c in document.inspect layer.list document.pixel document.sampleColor layer.select layer.setProps layer.layerStyle.gradientOverlay layer.layerStyle.bevelEmboss layer.layerStyle.innerShadow layer.layerStyle.dropShadow; do echo "##### $c"; photocraft-cli commands "$c" 2>&1; echo; done

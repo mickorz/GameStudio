@@ -1,0 +1,32 @@
+=== PNG 像素对比 ===
+out-latin.png: 360x280 diffPx=1002 (0.994%) maxChannelDiff=255 bbox=None -> DIFF
+out-fz.png: 360x280 diffPx=1081 (1.072%) maxChannelDiff=254 bbox=None -> DIFF
+out-cjk-nofont.png: 360x280 diffPx=1236 (1.226%) maxChannelDiff=255 bbox=None -> DIFF
+btn-normal.png: 154x45 diffPx=0 (0.000%) maxChannelDiff=0 bbox=None -> IDENTICAL
+btn-long.png: 250x45 diffPx=0 (0.000%) maxChannelDiff=0 bbox=None -> IDENTICAL
+btn-autofit.png: 347x45 diffPx=0 (0.000%) maxChannelDiff=0 bbox=None -> IDENTICAL
+bit-normal.png: 772x476 diffPx=0 (0.000%) maxChannelDiff=0 bbox=None -> IDENTICAL
+bit-long.png: 1304x476 diffPx=0 (0.000%) maxChannelDiff=0 bbox=None -> IDENTICAL
+bit-autofit.png: 1430x476 diffPx=0 (0.000%) maxChannelDiff=0 bbox=None -> IDENTICAL
+bit-stroke.png: 772x476 diffPx=0 (0.000%) maxChannelDiff=0 bbox=None -> IDENTICAL
+
+=== JSON 指标对比（剔除输出路径前缀）===
+p1-list-layers.txt: SAME
+p2-latin.txt: LOAD ERROR Expecting value: line 1 column 2 (char 1)
+p2-fz.txt: SAME
+p2-cjk-nofont.txt: LOAD ERROR Expecting value: line 1 column 2 (char 1)
+p2-resolved-fz.txt: DIFF
+   resolved: win=[{'text': '开始游戏', 'font': 'FZLTHPro Global', 'family': 'FZLTHPro Global', 'style': 'Regular'}] | linux=[{'text': '开始游戏', 'font': 'FZLTH Pro Global', 'family': 'FZLTHPro Global', 'style': 'Regular'}]
+   storedFont: win='FZLTHPro Global' | linux='FZLTH Pro Global'
+p3-normal.txt: SAME
+p3-long.txt: SAME
+p3-autofit.txt: SAME
+p3b-normal.txt: SAME
+p3b-long.txt: SAME
+p3b-autofit.txt: SAME
+p3c-stroke.txt: SAME
+
+=== 字体注入 ===
+win totalFamilies=221 fzhits=['FZLTHPro Global', 'FZShuTi', 'FZYaoTi']
+linux totalFamilies=8 fzhits=['FZLTHPro Global']
+FZLTHPro Global 注入: OK

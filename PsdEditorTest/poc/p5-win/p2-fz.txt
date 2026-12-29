@@ -1,0 +1,31 @@
+{
+  "layerName": "right",
+  "before": {
+    "text": "Right 12",
+    "runs": [
+      {
+        "text": "Right 12",
+        "font": "Arial",
+        "style": "",
+        "size": 24,
+        "color": "#000000"
+      }
+    ]
+  },
+  "after": {
+    "text": "开始游戏",
+    "runs": [
+      {
+        "text": "开始游戏",
+        "font": "FZLTHPro Global",
+        "style": "",
+        "size": 24,
+        "color": "#000000"
+      }
+    ]
+  },
+  "fontPreserved": false,
+  "preview": "p5-win/out-fz.png",
+  "output": "p5-win/out-fz.psd"
+}
+[done]

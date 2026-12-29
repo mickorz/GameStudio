@@ -1,0 +1,1 @@
+for c in layer.layerStyle.gradientOverlay layer.layerStyle.colorOverlay layer.fill.solidColor.set gradient.fill.set gradient.fill.get gradient.fill.stop gradient.fill.create layer.layerStyle.replace layer.layerStyle.bevelEmboss layer.layerStyle.innerShadow layer.layerStyle.dropShadow; do echo "##### $c"; photocraft-cli commands "$c" 2>&1; echo; done

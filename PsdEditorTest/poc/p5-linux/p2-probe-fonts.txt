@@ -1,0 +1,22 @@
+{
+  "totalFamilies": 8,
+  "fzhits": [
+    {
+      "family": "FZLTHPro Global",
+      "styles": [
+        "Regular"
+      ],
+      "writingSystems": [
+        "Latin",
+        "Greek",
+        "Cyrillic",
+        "Arabic",
+        "Simplified Chinese",
+        "Traditional Chinese",
+        "Vietnamese"
+      ]
+    }
+  ],
+  "cjkCheck": []
+}
+[done]

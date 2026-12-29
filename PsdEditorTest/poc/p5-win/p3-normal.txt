@@ -1,0 +1,23 @@
+{
+  "text": "开始游戏",
+  "font": "FZLTHPro Global",
+  "fontSize": 24,
+  "geoType": "roundedRectangle",
+  "geoRadius": [
+    12,
+    12,
+    12,
+    12
+  ],
+  "rebuilt": true,
+  "textW": 98,
+  "buttonW": 154,
+  "buttonH": 47,
+  "finalCanvas": {
+    "w": 154,
+    "h": 45
+  },
+  "preview": "p5-win/btn-normal.png",
+  "output": "p5-win/btn-normal.psd"
+}
+[done]

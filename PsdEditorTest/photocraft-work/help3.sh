@@ -1,0 +1,1 @@
+for c in shape.info shape.edit layer.newAdjustmentLayer.hueSaturation image.adjustments.hueSaturation layer.setAdjustment layer.newFillLayer.solidColor layer.layerStyle.replace; do echo "##### $c"; photocraft-cli commands "$c" 2>&1; echo; done

@@ -1,0 +1,21 @@
+{
+  "text": "开始新的冒险旅程",
+  "font": "FZLTHPro Global",
+  "fontSize": 133,
+  "color": "#1a1a1a",
+  "stroke": null,
+  "srcImage": {
+    "w": 1060,
+    "h": 476
+  },
+  "capW": 152,
+  "textW": 1066,
+  "buttonW": 1304,
+  "finalCanvas": {
+    "w": 1304,
+    "h": 476
+  },
+  "preview": "p5-linux/bit-long.png",
+  "output": "p5-linux/bit-long.psd"
+}
+[done]

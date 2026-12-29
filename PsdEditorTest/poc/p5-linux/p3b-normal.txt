@@ -1,0 +1,21 @@
+{
+  "text": "开始游戏",
+  "font": "FZLTHPro Global",
+  "fontSize": 133,
+  "color": "#1a1a1a",
+  "stroke": null,
+  "srcImage": {
+    "w": 1060,
+    "h": 476
+  },
+  "capW": 152,
+  "textW": 534,
+  "buttonW": 772,
+  "finalCanvas": {
+    "w": 772,
+    "h": 476
+  },
+  "preview": "p5-linux/bit-normal.png",
+  "output": "p5-linux/bit-normal.psd"
+}
+[done]
