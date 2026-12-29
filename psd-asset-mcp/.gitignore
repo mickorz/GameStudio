@@ -1,0 +1,6 @@
+# 运行产物（挂载目录与测试输出）
+out/
+test-output/
+poc-kition/assets/
+node_modules/
+*.log

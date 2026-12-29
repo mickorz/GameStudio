@@ -1,0 +1,11 @@
+services:
+  psd-asset-mcp:
+    build: .
+    image: psd-asset-mcp:latest
+    container_name: psd-asset-mcp
+    ports:
+      - "8808:8808"
+    volumes:
+      - ./assets:/data/assets
+      - ./out:/data/out
+    restart: unless-stopped
