@@ -12,7 +12,7 @@ RUN npm config set registry ${NPM_REGISTRY} \
  && KITION_NPM_REGISTRY=${NPM_REGISTRY} kition kit install photo
 
 WORKDIR /app
-COPY server/package.json server/server.mjs ./
+COPY package.json server.mjs ./
 RUN npm config set registry ${NPM_REGISTRY} && npm install --omit=dev --no-audit --no-fund
 
 # 素材与产物通过挂载提供: /data/assets(只读素材) /data/out(产物)

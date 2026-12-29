@@ -1,0 +1,33 @@
+{
+  "name": "psd-asset-mcp",
+  "version": "0.1.0",
+  "description": "PSD 素材库 MCP Server：HTTP MCP 服务，参数化修改 PSD 模板并导出 PNG（Kition 驱动）",
+  "type": "module",
+  "main": "server.mjs",
+  "bin": {
+    "psd-asset-mcp": "server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "psd",
+    "photoshop",
+    "asset",
+    "kition"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "express": "^4.21.0",
+    "zod": "^3.24.0"
+  }
+}
