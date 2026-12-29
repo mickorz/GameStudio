@@ -30,23 +30,51 @@ const { cmd, opts } = parseArgs(process.argv.slice(2));
 const WS = path.resolve(opts.workspace || process.env.PSD_ASSET_ROOT || DEFAULT_WS);
 const OUT = path.resolve(opts.out || process.env.PSD_ASSET_OUT || DEFAULT_OUT);
 
-// ---------- 裸 JSON-RPC stdio 客户端（单次会话） ----------
-// Kition 命令：优先环境变量，默认全局安装的 kition（npm install -g @kition/cli，版本需与 photo kit 匹配）
-// 未安装时回退 npx（每次运行可能联网检查版本，速度慢）
-// Kition CLI 入口：skill 自带 node_modules（npm install 安装），node 直跑无 shell 编码问题
-// 可用环境变量 KITION_CLI_JS 覆盖为其他 CLI 路径
-function resolveCliJs() {
-  if (process.env.KITION_CLI_JS) return process.env.KITION_CLI_JS;
-  const local = path.resolve(HERE, '../node_modules/@kition/cli/dist/cli.js');
-  if (existsSync(local)) return local;
-  console.error('[失败] 未找到 Kition CLI。请在 skill 目录执行: npm install --registry=https://registry.npmmirror.com');
-  process.exit(1);
+// ---------- 环境准备：本地 → 全局（探测/自动安装）→ npx 回退 → 失败退出 ----------
+const TARGET_CLI = '@kition/cli@0.2.2026122801';
+const VERSION_PREFIX = '0.2.2026';
+const LOCAL_CLI_JS = path.resolve(HERE, '../node_modules/@kition/cli/dist/cli.js');
+const NPM_REGISTRY = 'https://registry.npmmirror.com';
+const SHELL_WIN = process.platform === 'win32';
+let CLI_MODE = existsSync(LOCAL_CLI_JS) ? 'local' : null; // local | global | npx
+
+function runCmd(cmd, args, timeoutMs) {
+  return new Promise((resolve) => {
+    let out = '', done = false;
+    const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], shell: SHELL_WIN,
+      env: { ...process.env, KITION_NPM_REGISTRY: NPM_REGISTRY } });
+    p.stdout.on('data', (d) => { out += d.toString(); });
+    const timer = setTimeout(() => { if (!done) { done = true; p.kill(); resolve({ ok: false, out, timeout: true }); } }, timeoutMs);
+    p.on('close', (code) => { if (!done) { done = true; clearTimeout(timer); resolve({ ok: code === 0, out }); } });
+    p.on('error', () => { if (!done) { done = true; clearTimeout(timer); resolve({ ok: false, out }); } });
+  });
 }
-const CLI_JS = resolveCliJs();
-const proc = spawn(process.execPath, [CLI_JS, 'mcp', '--workspace', WS], {
-  stdio: ['pipe', 'pipe', 'pipe'],
-  env: { ...process.env, KITION_NPM_REGISTRY: 'https://registry.npmmirror.com' },
-});
+
+async function ensureEnvironment() {
+  if (CLI_MODE === 'local') { console.error('[环境] 使用 skill 自带 Kition CLI'); return; }
+  // 全局探测：kition --version 包含目标版本前缀即认为可用
+  const g = await runCmd('kition', ['--version'], 15000);
+  if (g.ok && g.out.includes(VERSION_PREFIX)) { CLI_MODE = 'global'; console.error('[环境] 使用全局 Kition CLI'); return; }
+  // 全局自动安装（最长 3 分钟）
+  console.error(`[环境] 未检测到 @kition/cli（${VERSION_PREFIX}），正在全局安装，最长等待 3 分钟...`);
+  const inst = await runCmd('npm', ['install', '-g', TARGET_CLI, '--registry', NPM_REGISTRY], 180000);
+  const g2 = await runCmd('kition', ['--version'], 15000);
+  if (inst.ok && g2.ok && g2.out.includes(VERSION_PREFIX)) { CLI_MODE = 'global'; console.error('[环境] 全局安装完成'); return; }
+  console.error(inst.timeout ? '[环境] 全局安装超时（3 分钟），回退 npx 模式...' : '[环境] 全局安装失败，回退 npx 模式...');
+  CLI_MODE = 'npx';
+}
+
+function spawnKition() {
+  if (CLI_MODE === 'local') return spawn(process.execPath, [LOCAL_CLI_JS, 'mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, KITION_NPM_REGISTRY: NPM_REGISTRY } });
+  if (CLI_MODE === 'global') return spawn('kition', ['mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], shell: SHELL_WIN });
+  return spawn('npx', ['-y', TARGET_CLI, 'mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], shell: SHELL_WIN, env: { ...process.env, KITION_NPM_REGISTRY: NPM_REGISTRY } });
+}
+
+// ---------- 裸 JSON-RPC stdio 客户端（单次会话） ----------
+await ensureEnvironment();
+const proc = spawnKition();
+// npx 模式首次可能需下载，初始化握手最长等待 60 秒，失败视为环境启动失败
+const INIT_TIMEOUT_MS = 60000;
 let buf = '';
 const pending = new Map();
 let nextId = 1;
@@ -83,7 +111,10 @@ function parseJson(text) {
 function die(msg) { console.error('[失败]', msg); proc.kill(); process.exit(1); }
 
 async function init() {
-  await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'psd-asset-skill', version: '0.1.0' } });
+  const handshake = rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'psd-asset-skill', version: '0.1.0' } });
+  const timer = setTimeout(() => { console.error('[失败] 环境启动失败：Kition MCP 初始化超时（60 秒无响应）'); proc.kill(); process.exit(1); }, 60000);
+  await handshake;
+  clearTimeout(timer);
   proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
 }
 
@@ -98,7 +129,7 @@ async function findTextLayers(psdPath) {
   const out = [];
   for (const t of textIds) {
     // 独立 inspect 展开 children 取文字内容（避开常驻实例的缓存视图问题）
-    const probe = spawn(process.execPath, [CLI_JS, 'mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], env: proc.env });
+    const probe = spawnKition();
     const one = makeOneShot(probe);
     const ins = await one('photo_inspect', { path: psdPath, target: t.id });
     probe.kill();
@@ -149,7 +180,7 @@ function fixColors(obj) {
   return obj;
 }
 async function readEffects(psdPath, layerId) {
-  const probe = spawn(process.execPath, [CLI_JS, 'mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], env: proc.env });
+  const probe = spawnKition();
   const one = makeOneShot(probe);
   const ins = await one('photo_inspect', { path: psdPath, target: layerId });
   probe.kill();
@@ -260,8 +291,8 @@ async function cmdList() {
   await (async function walk(dir, base) {
     for (const e of await readdir(dir, { withFileTypes: true })) {
       const rel = base ? `${base}/${e.name}` : e.name;
-      if (e.isDirectory()) await walk(path.join(dir, e.name), rel);
-      else if (/\.(psd|psb)$/i.test(e.name)) rows.push(`assets/${rel}`);
+      if (e.isDirectory()) { if (e.name === 'out' || e.name === 'node_modules') continue; await walk(path.join(dir, e.name), rel); }
+      else if (/\.(psd|psb)$/i.test(e.name)) rows.push(rel);
     }
   })(WS, '');
   for (const r of rows) console.log(r);

@@ -78,6 +78,20 @@ node .pi/skills/psd-asset-skill/scripts/psd-asset.mjs edit "assets/按钮/选择
 
 每次 edit 生成带时间戳+随机后缀的新副本，**原始素材永不覆盖**；并发调用安全（副本唯一命名 + 引擎单会话天然串行）。
 
+## 环境自动安装链（无需手动准备）
+
+脚本启动时自动按序检查 Kition CLI，全部自动处理：
+
+```text
+1. skill 内 node_modules 已有 → 直接用（本地化，秒级启动）
+2. 全局 kition --version 匹配 0.2.2026 → 直接用
+3. 都没有 → npm install -g @kition/cli@0.2.2026122801（最长等 3 分钟）
+4. 安装超时/失败 → 回退 npx 模式（固定版本）
+5. npx 也不可用 → 报「环境启动失败」并退出
+```
+
+首次 npx/全局安装需联网（npmmirror 源，约 47KB）；photo kit 引擎首次使用时由 kition 自动安装到 ~/.kition。
+
 ## 已验证能力与限制
 
 - 已验证：文字（中文）、文字颜色、主体换色（渐变保留）、效果颜色、画布尺寸
