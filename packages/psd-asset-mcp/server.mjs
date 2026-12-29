@@ -19,6 +19,15 @@ const ASSETS_DIR = path.join(ROOT, 'assets');
 const OUT_DIR = path.join(ROOT, 'out');
 const PORT = Number(process.env.PORT || 8808);
 
+// ---------- 写操作互斥队列 ----------
+// Kition 引擎单进程内有文档状态缓存，并发事务会交错污染；写操作（副本另存→修改→导出）必须事务级串行
+let writeChain = Promise.resolve();
+function serializedWrite(fn) {
+  const p = writeChain.then(fn);
+  writeChain = p.catch(() => {});
+  return p;
+}
+
 // ---------- Kition stdio client（常驻，惰性连接） ----------
 let kition = null;
 async function kitionCall(name, args) {
@@ -139,7 +148,7 @@ async function readEffects(psdPath, layerId) {
 // ---------- 公共：编辑并导出（原始 PSD 只读，副本另存 out/） ----------
 async function editAndRender(psdPath, properties) {
   const base = path.basename(psdPath, path.extname(psdPath));
-  const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const stamp = `${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}_${randomUUID().slice(0, 6)}`;
   const relPsd = `out/${base}_${stamp}.psd`;
   await mkdir(OUT_DIR, { recursive: true });
   await cp(path.join(ROOT, psdPath), path.join(ROOT, relPsd));
@@ -301,7 +310,7 @@ function createServer() {
       }).describe('要修改的属性'),
     },
   }, async ({ path: p, properties }) => {
-    const r = await editAndRender(p, properties);
+    const r = await serializedWrite(() => editAndRender(p, properties));
     return { content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] };
   });
 
@@ -322,7 +331,7 @@ function createServer() {
       }).describe('要修改的属性'),
     },
   }, async ({ path: p, properties }) => {
-    const r = await editAndRender(p, properties);
+    const r = await serializedWrite(() => editAndRender(p, properties));
     const data = await readFile(path.join(ROOT, r.pngPath));
     return { content: [
       { type: 'image', data: data.toString('base64'), mimeType: 'image/png' },
