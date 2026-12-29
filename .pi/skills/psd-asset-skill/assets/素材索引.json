@@ -1,0 +1,816 @@
+{
+  "schema": "fgui_asset_index_v1",
+  "name": "素材库索引",
+  "sourcePsd": "选择弹窗.psd",
+  "updatedAt": "2026-12-21",
+  "layouts": [
+    {
+      "id": "layout_select_popup",
+      "name": "选择弹窗",
+      "file": "选择弹窗.json",
+      "description": "选择弹窗的固定组装逻辑：背景尺寸、标题与按钮坐标、相对位置、间距，以及原始 5 个按钮槽位参考。",
+      "canvas": {
+        "width": 1626,
+        "height": 750
+      },
+      "components": [
+        "asset_select_popup_bg",
+        "asset_select_popup_title",
+        "asset_select_popup_btn_green",
+        "asset_select_popup_btn_orange"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset_select_popup_bg",
+      "name": "选择弹窗-背景框",
+      "prompt_desc": "背景框",
+      "file": "弹窗/选择弹窗_背景.png",
+      "sha256": "d69b9e91090af65e1d9b58d3a7b6cc95e0b520f84b49fa07608fc55e1af72ed9",
+      "category": "弹窗",
+      "component": "背景框",
+      "imageSize": {
+        "width": 1091,
+        "height": 219
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "shape": "横向圆角面板",
+        "color": "深青绿到墨绿的纵向渐变，顶部偏青、底部偏黑绿",
+        "decor": "边缘带大范围柔和外发光/阴影，中间有浅色斜向光纹",
+        "keywords": [
+          "深色",
+          "青绿",
+          "渐变",
+          "发光",
+          "横向弹窗",
+          "游戏UI"
+        ]
+      },
+      "suitableFor": [
+        "弹窗背景框",
+        "选项/确认弹窗背景",
+        "小型横向提示面板",
+        "弹窗底板"
+      ],
+      "relatedLayouts": [
+        "layout_select_popup"
+      ],
+      "relatedAssets": [
+        "asset_select_popup_title",
+        "asset_select_popup_btn_green",
+        "asset_select_popup_btn_orange"
+      ],
+      "tags": [
+        "弹窗",
+        "背景",
+        "选择弹窗",
+        "横向",
+        "青绿",
+        "渐变",
+        "发光"
+      ]
+    },
+    {
+      "id": "asset_select_popup_title",
+      "name": "选择弹窗-标题文字",
+      "prompt_desc": "标题字",
+      "file": "提示文字/选择弹窗_标题.png",
+      "sha256": "6f859b354550c201c721b5d995e59fd679c7ddef75eefcaf702d796b331632d3",
+      "category": "提示文字",
+      "component": "标题",
+      "text": "请选择打漂倍数",
+      "imageSize": {
+        "width": 265,
+        "height": 44
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "圆润粗体（FZZhunYuan-M02S）",
+        "color": "浅青白渐变填充，深色描边，带青色外发光",
+        "keywords": [
+          "标题文字",
+          "浅青",
+          "描边",
+          "发光",
+          "圆体",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "弹窗标题",
+        "选项/确认类弹窗标题",
+        "提示性弹窗标题"
+      ],
+      "relatedLayouts": [
+        "layout_select_popup"
+      ],
+      "relatedAssets": [
+        "asset_select_popup_bg",
+        "asset_select_popup_btn_green",
+        "asset_select_popup_btn_orange"
+      ],
+      "tags": [
+        "提示文字",
+        "标题",
+        "选择弹窗",
+        "请选择打漂倍数",
+        "描边",
+        "发光"
+      ],
+      "psd": {
+        "mcp_path": "assets/提示文字/选择弹窗_标题.psd",
+        "facts_path": "assets/选择弹窗.json",
+        "source_sha256": "10567412012447ebedbfc90c7f61db853c17a3cfda10e2e81660393ad856c2c1",
+        "semantic_tags": [
+          "提示文字",
+          "标题",
+          "选择弹窗",
+          "描边",
+          "发光"
+        ],
+        "editable_operations": [
+          "set_text",
+          "set_text_color",
+          "set_effect_color"
+        ]
+      }
+    },
+    {
+      "id": "asset_select_popup_btn_green",
+      "name": "选择弹窗-绿色按钮",
+      "prompt_desc": "绿色按钮",
+      "file": "按钮/选择弹窗_按钮_绿.png",
+      "sha256": "a8036d7441a1ff17f1e9099c34ae512c2ef2ce3c6d120efa86f8222bf5e6dab9",
+      "category": "按钮",
+      "component": "按钮",
+      "text": "不漂",
+      "imageSize": {
+        "width": 144,
+        "height": 55
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "shape": "圆角胶囊",
+        "color": "绿色高光渐变，顶部亮绿、底部深绿，底部带暗色投影",
+        "decor": "高光倒角/立体质感，白色文字带深绿描边",
+        "keywords": [
+          "绿色",
+          "胶囊按钮",
+          "选中/主要操作",
+          "立体",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "弹窗的默认/选中按钮",
+        "确认/主要操作按钮",
+        "选项按钮"
+      ],
+      "relatedLayouts": [
+        "layout_select_popup"
+      ],
+      "relatedAssets": [
+        "asset_select_popup_bg",
+        "asset_select_popup_title",
+        "asset_select_popup_btn_orange"
+      ],
+      "tags": [
+        "按钮",
+        "绿色",
+        "不漂",
+        "胶囊",
+        "选中",
+        "主要操作",
+        "选择弹窗"
+      ],
+      "psd": {
+        "mcp_path": "assets/按钮/选择弹窗_按钮_绿.psd",
+        "facts_path": "assets/选择弹窗.json",
+        "source_sha256": "11566b46b7dec9ff5055ee1a3a898f73e974a9f61350f3461362195d70560979",
+        "semantic_tags": [
+          "按钮",
+          "绿色",
+          "胶囊",
+          "选中",
+          "主要操作",
+          "选择弹窗"
+        ],
+        "editable_operations": [
+          "set_text",
+          "set_text_color",
+          "set_fill_color",
+          "set_effect_color"
+        ]
+      }
+    },
+    {
+      "id": "asset_select_popup_btn_orange",
+      "name": "选择弹窗-橙色按钮",
+      "prompt_desc": "橙色按钮",
+      "file": "按钮/选择弹窗_按钮_橙.png",
+      "sha256": "b0c207289ba68bc60e81a0c3c0ac7dc6a651857ff29ef4ae4f2dbec420725ef3",
+      "category": "按钮",
+      "component": "按钮",
+      "text": "漂10",
+      "imageSize": {
+        "width": 143,
+        "height": 55
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "shape": "圆角胶囊",
+        "color": "橙黄到橙色渐变，顶部偏亮黄、底部偏橙红，底部带暗色投影",
+        "decor": "高光倒角/立体质感，白色文字带深橙描边",
+        "keywords": [
+          "橙色",
+          "胶囊按钮",
+          "普通选项",
+          "立体",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "弹窗的普通选项按钮",
+        "多选项按钮",
+        "次要/普通操作按钮"
+      ],
+      "relatedLayouts": [
+        "layout_select_popup"
+      ],
+      "relatedAssets": [
+        "asset_select_popup_bg",
+        "asset_select_popup_title",
+        "asset_select_popup_btn_green"
+      ],
+      "tags": [
+        "按钮",
+        "橙色",
+        "漂10",
+        "胶囊",
+        "选项",
+        "选择弹窗"
+      ],
+      "psd": {
+        "mcp_path": "assets/按钮/选择弹窗_按钮_橙.psd",
+        "facts_path": "assets/选择弹窗.json",
+        "source_sha256": "94dd8ab33df95bd9b27c4451c76d905f5e5a776f6e162de0173663b057079504",
+        "semantic_tags": [
+          "按钮",
+          "橙色",
+          "胶囊",
+          "选项",
+          "选择弹窗"
+        ],
+        "editable_operations": [
+          "set_text",
+          "set_text_color",
+          "set_fill_color",
+          "set_effect_color"
+        ]
+      }
+    },
+    {
+      "id": "asset_text_bupiao_gold",
+      "name": "艺术字-不漂（金色）",
+      "prompt_desc": "金色艺术字",
+      "file": "提示文字/局内文字提示1.png",
+      "sha256": "51b28cdab4402923989b520a291974cc48f07112806ee3a8d13c086ee49d9826",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "不漂",
+      "imageSize": {
+        "width": 126,
+        "height": 75
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "粗体艺术字，笔画圆润饱满",
+        "color": "金黄到浅黄渐变填充，棕橙色粗描边，带轻微立体阴影",
+        "keywords": [
+          "金色",
+          "黄字",
+          "粗描边",
+          "立体",
+          "大号艺术字",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "金色选项文字",
+        "选中/高亮状态文案",
+        "弹窗或面板中的强调标题字"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_select_popup_btn_green"
+      ],
+      "tags": [
+        "提示文字",
+        "艺术字",
+        "不漂",
+        "金色",
+        "描边",
+        "高亮",
+        "局内文字提示"
+      ]
+    },
+    {
+      "id": "asset_text_hu21_gold",
+      "name": "艺术字-胡21次（金色）",
+      "prompt_desc": "金色计数艺术字",
+      "file": "提示文字/文字-结算界面-正面.png",
+      "sha256": "f237145d256a7a80b9edf4cf0b9f834dce7d2e0394de66e031fc1d4b07535a37",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "胡21次",
+      "imageSize": {
+        "width": 92,
+        "height": 33
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "小号粗体艺术字",
+        "color": "浅黄到金黄渐变填充，深棕橙色粗描边，带暖色外发光",
+        "keywords": [
+          "金色",
+          "小号文字",
+          "粗描边",
+          "发光",
+          "计数标签",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "对局结算中的次数高亮提示",
+        "统计/计数标签（暖色强调）",
+        "金色系小型提示文字"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_text_beiqianggang_blue"
+      ],
+      "tags": [
+        "提示文字",
+        "艺术字",
+        "胡21次",
+        "金色",
+        "描边",
+        "发光",
+        "计数",
+        "对局结算",
+        "正向"
+      ]
+    },
+    {
+      "id": "asset_text_call_transfer_blue",
+      "name": "艺术字-呼叫转移（蓝色）",
+      "prompt_desc": "蓝色艺术字",
+      "file": "提示文字/局内文字提示2.png",
+      "sha256": "73c432c46638ccbe9bbac2b7dc9ec60e01ca4bc8ac73a8be8259b6593d05fb2e",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "呼叫转移",
+      "imageSize": {
+        "width": 225,
+        "height": 73
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "斜体粗黑艺术字，字形有动感",
+        "color": "浅蓝到亮蓝渐变填充，深蓝描边，带蓝色外发光和柔和阴影",
+        "keywords": [
+          "蓝色",
+          "斜体",
+          "大标题",
+          "粗描边",
+          "发光",
+          "技能名",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "功能/技能名称标题",
+        "功能入口横幅标题",
+        "蓝色系强调标题"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [],
+      "tags": [
+        "提示文字",
+        "艺术字",
+        "呼叫转移",
+        "蓝色",
+        "斜体",
+        "标题",
+        "技能",
+        "局内文字提示"
+      ]
+    },
+    {
+      "id": "asset_text_huang_blue",
+      "name": "艺术字-荒（蓝色）",
+      "prompt_desc": "蓝色单字艺术字",
+      "file": "提示文字/结算文字_输.png",
+      "sha256": "6713681636cb79d99ccf066170dab412ada0b56ffd41e45e4b23c42a44078a9f",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "荒",
+      "imageSize": {
+        "width": 135,
+        "height": 134
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "大号单字艺术字，笔画粗壮圆润",
+        "color": "青色到浅蓝渐变填充，蓝色外发光/投影，无深色描边",
+        "keywords": [
+          "蓝色",
+          "单字",
+          "大号",
+          "发光",
+          "状态字",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "状态/判定标签（如“荒”）",
+        "大号单字强调或印章式提示",
+        "蓝色系状态提示"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_text_huang_gold"
+      ],
+      "tags": [
+        "提示文字",
+        "艺术字",
+        "荒",
+        "蓝色",
+        "单字",
+        "发光",
+        "状态",
+        "结算文字",
+        "对局结算",
+        "负向",
+        "输"
+      ]
+    },
+    {
+      "id": "asset_text_huang_gold",
+      "name": "艺术字-荒（金色）",
+      "prompt_desc": "金色单字艺术字",
+      "file": "提示文字/结算文字_赢.png",
+      "sha256": "0a1bd0f4329c2c2e02793b70f01b3daa117da132ef490cff482ed61bb2e47f48",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "荒",
+      "imageSize": {
+        "width": 135,
+        "height": 134
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "大号单字艺术字，笔画粗壮圆润",
+        "color": "奶油黄到暖黄渐变填充，橙棕色外发光/投影，无深色描边",
+        "keywords": [
+          "金色",
+          "单字",
+          "大号",
+          "发光",
+          "状态字",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "状态/判定标签（如“荒”）的暖色版本",
+        "大号单字强调或印章式提示（金色）",
+        "金色系状态提示"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_text_huang_blue"
+      ],
+      "tags": [
+        "提示文字",
+        "艺术字",
+        "荒",
+        "金色",
+        "单字",
+        "发光",
+        "状态",
+        "结算文字",
+        "对局结算",
+        "正向",
+        "赢"
+      ]
+    },
+    {
+      "id": "asset_text_dati_yang2pig_gold",
+      "name": "大提示-养2猪（金色）",
+      "prompt_desc": "金色大提示字",
+      "file": "提示文字/大提示-正面.png",
+      "sha256": "1848393f806cf4971f36cfd0d7d7c53ff86be8600b899dc6d74b1ee60d58ccb0",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "养2猪",
+      "imageSize": {
+        "width": 457,
+        "height": 233
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "大号圆润粗体艺术字，笔画饱满",
+        "color": "乳白到亮金黄、橙黄纵向渐变填充",
+        "decor": "橙色内边加深红棕色粗外描边，带暗红立体叠层投影",
+        "keywords": [
+          "金色",
+          "黄色",
+          "大号艺术字",
+          "粗描边",
+          "立体",
+          "对局结算",
+          "正向",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "对局期间结算正向结果大提示",
+        "对局结算大号艺术字提示",
+        "正向结果强调文字",
+        "大号结果提示字"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_text_dati_buyang_blue"
+      ],
+      "tags": [
+        "提示文字",
+        "大提示",
+        "艺术字",
+        "养2猪",
+        "金色",
+        "描边",
+        "立体",
+        "对局结算",
+        "正向"
+      ]
+    },
+    {
+      "id": "asset_text_dati_buyang_blue",
+      "name": "大提示-不养（蓝色）",
+      "prompt_desc": "蓝色大提示字",
+      "file": "提示文字/大提示-负面.png",
+      "sha256": "d4cdca3c43cf37616f94401a4e89d58c8aca14a112bc938a25dc4db844be7de4",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "不养",
+      "imageSize": {
+        "width": 214,
+        "height": 138
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "大号圆润粗体艺术字，笔画饱满",
+        "color": "白色到浅蓝紫、淡紫蓝纵向渐变填充",
+        "decor": "深蓝粗描边，带蓝色柔和外发光",
+        "keywords": [
+          "蓝色",
+          "蓝紫",
+          "大号艺术字",
+          "粗描边",
+          "发光",
+          "对局结算",
+          "负向",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "对局期间结算负向结果大提示",
+        "对局结算大号艺术字提示",
+        "负向结果强调文字",
+        "大号结果提示字"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_text_dati_yang2pig_gold"
+      ],
+      "tags": [
+        "提示文字",
+        "大提示",
+        "艺术字",
+        "不养",
+        "蓝色",
+        "描边",
+        "发光",
+        "对局结算",
+        "负向"
+      ]
+    },
+    {
+      "id": "asset_text_bugangpai_table",
+      "name": "文字-补杠牌（浅黄描边）",
+      "prompt_desc": "浅黄小号文字",
+      "file": "提示文字/文字-牌桌.png",
+      "sha256": "71a619069bccf9e3a6bd6340e46fbb37090ce2ef621e205419cf68bee9f623d6",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "补杠牌",
+      "imageSize": {
+        "width": 63,
+        "height": 25
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "小号粗体字，笔画紧凑",
+        "color": "浅黄/米白到淡黄渐变填充",
+        "decor": "深青色（蓝绿）粗描边，边缘轻微柔光",
+        "keywords": [
+          "小号文字",
+          "浅黄",
+          "青色描边",
+          "粗描边",
+          "局内提示",
+          "小号提示字",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "局内操作提示文字",
+        "对局内小号提示",
+        "状态提示小字",
+        "小号描边文字"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [],
+      "tags": [
+        "提示文字",
+        "艺术字",
+        "局内提示",
+        "补杠牌",
+        "青色描边",
+        "小号文字"
+      ]
+    },
+    {
+      "id": "asset_text_beiqianggang_blue",
+      "name": "文字-被抢杠（蓝色）",
+      "prompt_desc": "蓝色小号文字",
+      "file": "提示文字/文字-结算界面-负面.png",
+      "sha256": "d4d5102d0a59020163bf0a5f91526b867712c35824237ac336e52fe1ee2e7950",
+      "category": "提示文字",
+      "component": "艺术字",
+      "text": "被抢杠",
+      "imageSize": {
+        "width": 85,
+        "height": 32
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "font": "小号粗体字，笔画饱满",
+        "color": "白色到浅青色纵向渐变填充",
+        "decor": "亮蓝色粗描边",
+        "keywords": [
+          "小号文字",
+          "蓝色",
+          "浅青",
+          "粗描边",
+          "结果提示",
+          "负向",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "负向结果小字",
+        "对局结算提示文字",
+        "负向/失分提示文字",
+        "结算面板状态小字"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_text_hu21_gold"
+      ],
+      "tags": [
+        "提示文字",
+        "艺术字",
+        "被抢杠",
+        "蓝色",
+        "描边",
+        "负向",
+        "结果提示"
+      ]
+    },
+    {
+      "id": "asset_tag_avatar_yang1pig_orange",
+      "name": "头像标签-养1猪（橙色）",
+      "prompt_desc": "橙色标签",
+      "file": "标签/头像标签-正面.png",
+      "sha256": "f8edcc5c451c681c3f4ffff91be6840f0d35e67f123c23a881022475a753b6cf",
+      "category": "标签",
+      "component": "头像标签",
+      "text": "养1猪",
+      "imageSize": {
+        "width": 63,
+        "height": 31
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "shape": "圆角矩形小标签（胶囊底+烘焙文字一体）",
+        "font": "小号粗体字",
+        "color": "橙红到橙黄渐变底，金色描边/高光边框，白色文字带暖色描边",
+        "decor": "边缘高光描边，轻微柔边阴影",
+        "keywords": [
+          "橙色",
+          "圆角标签",
+          "胶囊",
+          "头像角标",
+          "状态标签",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "头像旁标识标签",
+        "头像旁状态角标",
+        "橙色头像角标",
+        "多档头像标签"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_tag_avatar_buyang_purple"
+      ],
+      "tags": [
+        "标签",
+        "头像标签",
+        "头像角标",
+        "养1猪",
+        "橙色",
+        "状态标签"
+      ]
+    },
+    {
+      "id": "asset_tag_avatar_buyang_purple",
+      "name": "头像标签-不养（蓝紫色）",
+      "prompt_desc": "蓝紫色标签",
+      "file": "标签/头像标签-负面.png",
+      "sha256": "d53cdc4c479d1d3ee244be3af4aeb9cd189e741077b078c31b05a2db5fca9db9",
+      "category": "标签",
+      "component": "头像标签",
+      "text": "不养",
+      "imageSize": {
+        "width": 63,
+        "height": 31
+      },
+      "format": "PNG",
+      "hasAlpha": true,
+      "style": {
+        "shape": "圆角矩形小标签（胶囊底+烘焙文字一体）",
+        "font": "小号粗体字",
+        "color": "蓝紫到浅蓝紫渐变底，浅白/淡蓝描边边框，白色文字带蓝色描边",
+        "decor": "边缘高光描边，柔边过渡",
+        "keywords": [
+          "蓝紫",
+          "紫色",
+          "圆角标签",
+          "胶囊",
+          "头像角标",
+          "状态标签",
+          "已烘焙文字"
+        ]
+      },
+      "suitableFor": [
+        "头像旁标识标签",
+        "头像旁状态角标",
+        "蓝紫色头像角标",
+        "多档头像标签"
+      ],
+      "relatedLayouts": [],
+      "relatedAssets": [
+        "asset_tag_avatar_yang1pig_orange"
+      ],
+      "tags": [
+        "标签",
+        "头像标签",
+        "头像角标",
+        "不养",
+        "蓝紫",
+        "紫色",
+        "状态标签"
+      ]
+    }
+  ]
+}

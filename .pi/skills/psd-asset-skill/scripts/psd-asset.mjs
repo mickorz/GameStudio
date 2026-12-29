@@ -1,0 +1,292 @@
+#!/usr/bin/env node
+// psd-asset-skill：本地零依赖调用 Kition photo kit 操作 PSD 素材库
+// 子命令：list / inspect / edit；产物写入 out 目录，原始素材只读（服务端同款副本另存逻辑）
+// 依赖：仅 Node 20+ 与 npx（Kition CLI 由 npx 拉取，photo kit 首次使用自动安装）
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { cp, mkdir, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+// 完全自包含：素材库与产物都在 skill 目录内（assets/ 由素材库复制而来，可独立更新）
+const SKILL_ROOT = path.resolve(HERE, '..');
+const DEFAULT_WS = SKILL_ROOT; // workspace = skill 根，path 约定 assets/... 与 out/...（与 MCP 版一致）
+const DEFAULT_OUT = path.join(SKILL_ROOT, 'out');
+
+// ---------- 参数解析 ----------
+function parseArgs(argv) {
+  const cmd = argv[0];
+  const opts = { _: [] };
+  for (let i = 1; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) opts[a.slice(2)] = argv[i + 1] ?? '';
+    else opts._.push(a);
+  }
+  return { cmd, opts };
+}
+const { cmd, opts } = parseArgs(process.argv.slice(2));
+const WS = path.resolve(opts.workspace || process.env.PSD_ASSET_ROOT || DEFAULT_WS);
+const OUT = path.resolve(opts.out || process.env.PSD_ASSET_OUT || DEFAULT_OUT);
+
+// ---------- 裸 JSON-RPC stdio 客户端（单次会话） ----------
+// Kition 命令：优先环境变量，默认全局安装的 kition（npm install -g @kition/cli，版本需与 photo kit 匹配）
+// 未安装时回退 npx（每次运行可能联网检查版本，速度慢）
+// Kition CLI 入口：skill 自带 node_modules（npm install 安装），node 直跑无 shell 编码问题
+// 可用环境变量 KITION_CLI_JS 覆盖为其他 CLI 路径
+function resolveCliJs() {
+  if (process.env.KITION_CLI_JS) return process.env.KITION_CLI_JS;
+  const local = path.resolve(HERE, '../node_modules/@kition/cli/dist/cli.js');
+  if (existsSync(local)) return local;
+  console.error('[失败] 未找到 Kition CLI。请在 skill 目录执行: npm install --registry=https://registry.npmmirror.com');
+  process.exit(1);
+}
+const CLI_JS = resolveCliJs();
+const proc = spawn(process.execPath, [CLI_JS, 'mcp', '--workspace', WS], {
+  stdio: ['pipe', 'pipe', 'pipe'],
+  env: { ...process.env, KITION_NPM_REGISTRY: 'https://registry.npmmirror.com' },
+});
+let buf = '';
+const pending = new Map();
+let nextId = 1;
+proc.stdout.on('data', (d) => {
+  buf += d.toString();
+  let i;
+  while ((i = buf.indexOf('\n')) >= 0) {
+    const l = buf.slice(0, i).trim();
+    buf = buf.slice(i + 1);
+    if (!l) continue;
+    try {
+      const m = JSON.parse(l);
+      if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    } catch {}
+  }
+});
+proc.stderr.on('data', (d) => process.env.PSD_ASSET_DEBUG && console.error('[kition]', d.toString().trim().slice(0, 200)));
+proc.on('close', (code) => { if (pending.size) { console.error('[失败] kition 进程提前退出 code=' + code + '，还有 ' + pending.size + ' 个未响应请求'); process.exit(1); } });
+function rpc(method, params) {
+  const id = nextId++;
+  return new Promise((resolve) => {
+    pending.set(id, resolve);
+    proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+  });
+}
+async function call(name, args) {
+  const r = await rpc('tools/call', { name, arguments: args });
+  return { isError: !!r.result?.isError, text: (r.result?.content || []).filter(c => c.type === 'text').map(c => c.text).join('') };
+}
+function parseJson(text) {
+  const m = text.match(/\{[\s\S]*\}/);
+  return m ? JSON.parse(m[0]) : null;
+}
+function die(msg) { console.error('[失败]', msg); proc.kill(); process.exit(1); }
+
+async function init() {
+  await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'psd-asset-skill', version: '0.1.0' } });
+  proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+}
+
+// ---------- 业务：图层与效果 ----------
+async function findTextLayers(psdPath) {
+  const doc = parseJson((await call('photo_query', { path: psdPath })).text);
+  const refs = (doc?.objects?.[0]?.fields?.layers || []).map(l => l.object);
+  if (!refs.length) return [];
+  const q = await call('photo_query', { path: psdPath, objects: refs, fields: ['name', 'kind'] });
+  const d = parseJson(q.text);
+  const textIds = (d?.objects || []).map(o => ({ id: o.id ?? o.object, ...o.fields })).filter(l => l.kind === 'text');
+  const out = [];
+  for (const t of textIds) {
+    // 独立 inspect 展开 children 取文字内容（避开常驻实例的缓存视图问题）
+    const probe = spawn(process.execPath, [CLI_JS, 'mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], env: proc.env });
+    const one = makeOneShot(probe);
+    const ins = await one('photo_inspect', { path: psdPath, target: t.id });
+    probe.kill();
+    if (ins.isError) continue;
+    const dd = parseJson(ins.text);
+    let content = null;
+    (function walk(n) { if (n.text && n.text.text !== undefined && !content) content = n.text; (n.children || []).forEach(walk); })(dd?.details?.layers?.[0] || {});
+    out.push({ id: t.id, name: t.name, text: content?.text, font: content?.fontFamily, size: content?.fontSize });
+  }
+  return out;
+}
+function makeOneShot(probe) {
+  let b = ''; const p = new Map(); let n = 1;
+  probe.stdout.on('data', (d) => {
+    b += d.toString();
+    let i;
+    while ((i = b.indexOf('\n')) >= 0) {
+      const l = b.slice(0, i).trim(); b = b.slice(i + 1);
+      if (!l) continue;
+      try { const m = JSON.parse(l); if (m.id && p.has(m.id)) { p.get(m.id)(m); p.delete(m.id); } } catch {}
+    }
+  });
+  const rpc1 = (method, params) => {
+    const id = n++;
+    return new Promise(r => { p.set(id, r); probe.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); });
+  };
+  return async (name, args) => {
+    await rpc1('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'once', version: '0' } });
+    probe.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+    const r = await rpc1('tools/call', { name, arguments: args });
+    return { isError: !!r.result?.isError, text: (r.result?.content || []).filter(c => c.type === 'text').map(c => c.text).join('') };
+  };
+}
+function fixColors(obj) {
+  if (Array.isArray(obj)) return obj.map(fixColors);
+  if (obj && typeof obj === 'object') {
+    if (Array.isArray(obj.rgbFloat)) {
+      const hex = '#' + obj.rgbFloat.slice(0, 3).map(v => Math.round(v * 255).toString(16).padStart(2, '0').toUpperCase()).join('');
+      const out = { ...obj };
+      delete out.rgbFloat;
+      out.rgb = hex;
+      return fixColors(out);
+    }
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) out[k] = fixColors(v);
+    return out;
+  }
+  return obj;
+}
+async function readEffects(psdPath, layerId) {
+  const probe = spawn(process.execPath, [CLI_JS, 'mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], env: proc.env });
+  const one = makeOneShot(probe);
+  const ins = await one('photo_inspect', { path: psdPath, target: layerId });
+  probe.kill();
+  if (ins.isError) throw new Error(`读取图层失败: ${ins.text.slice(0, 200)}`);
+  const d = parseJson(ins.text);
+  let node = null;
+  (function walk(n) { if (n.id === layerId && !node) node = n; (n.children || []).forEach(walk); })(d?.details?.layers?.[0] || {});
+  return fixColors(node?.effects || []);
+}
+async function listShapeRaster(psdPath) {
+  const doc = parseJson((await call('photo_inspect', { path: psdPath })).text);
+  const top = doc?.details?.layers?.[0];
+  if (!top) return [];
+  const rows = [];
+  (function walk(n) {
+    if (['shape', 'raster'].includes(n.kind)) {
+      rows.push({ id: n.id, name: n.name, kind: n.kind, area: Math.round(n.frame?.width || 0) * Math.round(n.frame?.height || 0) });
+    }
+    (n.children || []).forEach(walk);
+  })(top);
+  return rows;
+}
+
+// ---------- 业务：编辑并导出 ----------
+async function editAndRender(psdPath, p) {
+  const base = path.basename(psdPath, path.extname(psdPath));
+  const stamp = `${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}_${randomUUID().slice(0, 6)}`;
+  const relPsd = `out/${base}_${stamp}.psd`;
+  mkdir(OUT, { recursive: true });
+  await cp(path.join(WS, psdPath), path.join(OUT, `${base}_${stamp}.psd`));
+
+  const steps = [];
+  let textColorLayer = null;
+  if (p.text != null || p['text-color'] != null) {
+    let layerId = p['layer-id'];
+    if (!layerId) {
+      const texts = await findTextLayers(psdPath);
+      if (!texts.length) die(`未找到文字图层: ${psdPath}`);
+      layerId = texts[0].id;
+      if (p.text != null) console.error(`[自动] 文字层: ${layerId} (${texts[0].name}) 原文: ${texts[0].text} 字体: ${texts[0].font}`);
+    }
+    if (p.text != null) steps.push({ command: 'text.edit', params: { id: layerId, text: p.text } });
+    if (p['text-color'] != null) { textColorLayer = layerId; steps.push({ command: 'text.setStyle', params: { id: layerId, color: { rgb: p['text-color'] } } }); }
+  }
+  if (p['fill-color'] != null || p['effect-color'] != null) {
+    let layerId = p['style-layer-id'];
+    let effects;
+    if (!layerId) {
+      const candidates = (await listShapeRaster(psdPath)).sort((a, b) => b.area - a.area);
+      if (p['fill-color'] != null) {
+        const t = candidates[0];
+        if (!t) die(`未找到可换色图层: ${psdPath}`);
+        layerId = t.id;
+        effects = await readEffects(psdPath, layerId);
+        console.error(`[自动] 主体层: ${layerId} (${t.name})`);
+        const overlay = effects.find(e => e.kind === 'colorOverlay');
+        if (overlay) overlay.color = { rgb: p['fill-color'] };
+        else effects.push({ kind: 'colorOverlay', blend: 'normal', color: { rgb: p['fill-color'] }, opacity: 1, hidden: false });
+        steps.push({ command: 'layer.setStyle', params: { id: layerId, effects } });
+      }
+      if (p['effect-color'] != null) {
+        const kind = p['effect-kind'] ?? 'dropShadow';
+        let hit = null, effs = null;
+        for (const c of candidates) {
+          const list = await readEffects(psdPath, c.id);
+          const f = list.find(e => e.kind === kind);
+          if (f) { hit = c.id; effs = list; f.color = { rgb: p['effect-color'] }; break; }
+        }
+        if (!hit) die(`没有图层拥有 ${kind} 效果`);
+        console.error(`[自动] 效果层: ${hit}`);
+        steps.push({ command: 'layer.setStyle', params: { id: hit, effects: effs } });
+      }
+    } else {
+      effects = await readEffects(psdPath, layerId);
+      if (p['fill-color'] != null) {
+        const overlay = effects.find(e => e.kind === 'colorOverlay');
+        if (overlay) overlay.color = { rgb: p['fill-color'] };
+        else effects.push({ kind: 'colorOverlay', blend: 'normal', color: { rgb: p['fill-color'] }, opacity: 1, hidden: false });
+      }
+      if (p['effect-color'] != null) {
+        const kind = p['effect-kind'] ?? 'dropShadow';
+        const eff = effects.find(e => e.kind === kind);
+        if (!eff) die(`图层 ${layerId} 无 ${kind} 效果，现有: ${effects.map(e => e.kind).join(',')}`);
+        eff.color = { rgb: p['effect-color'] };
+      }
+      steps.push({ command: 'layer.setStyle', params: { id: layerId, effects } });
+    }
+  }
+  if (p.width != null || p.height != null) {
+    const doc = parseJson((await call('photo_query', { path: psdPath, fields: ['width', 'height'] })).text);
+    const f = doc?.objects?.[0]?.fields || {};
+    steps.push({ command: 'image.imageSize', params: { width: p.width ?? f.width, height: p.height ?? f.height } });
+  }
+  if (!steps.length) die('未提供修改参数：--text / --text-color / --fill-color / --effect-color / --width / --height');
+
+  const run = await call('photo_run', { path: relPsd, steps, save: true });
+  if (run.isError) die(`编辑失败: ${run.text.slice(0, 300)}`);
+  const relPng = `out/${base}_${stamp}.png`;
+  const ex = await call('photo_export', { path: relPsd, format: 'png', to: relPng });
+  if (ex.isError) die(`导出失败: ${ex.text.slice(0, 300)}`);
+  const info = parseJson(ex.text);
+  console.log(JSON.stringify({ psd: path.join(OUT, `${base}_${stamp}.psd`), png: path.join(OUT, `${base}_${stamp}.png`), bytes: info?.bytes ?? null }, null, 2));
+}
+
+// ---------- 子命令 ----------
+async function cmdList() {
+  const rows = [];
+  await (async function walk(dir, base) {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      const rel = base ? `${base}/${e.name}` : e.name;
+      if (e.isDirectory()) await walk(path.join(dir, e.name), rel);
+      else if (/\.(psd|psb)$/i.test(e.name)) rows.push(`assets/${rel}`);
+    }
+  })(WS, '');
+  for (const r of rows) console.log(r);
+}
+async function cmdInspect(psdPath) {
+  const texts = await findTextLayers(psdPath);
+  const doc = parseJson((await call('photo_inspect', { path: psdPath })).text);
+  console.log(JSON.stringify({
+    path: psdPath,
+    width: doc?.details?.width, height: doc?.details?.height,
+    textLayers: texts,
+  }, null, 2));
+}
+
+await init();
+if (cmd === 'list') await cmdList();
+else if (cmd === 'inspect') {
+  if (!opts._[0]) die('用法: psd-asset.mjs inspect <assets/相对路径>');
+  await cmdInspect(opts._[0]);
+} else if (cmd === 'edit') {
+  if (!opts._[0]) die('用法: psd-asset.mjs edit <assets/相对路径> --text 文字 [--text-color #hex] [--fill-color #hex] [--effect-color #hex] [--effect-kind dropShadow] [--layer-id layer:N] [--style-layer-id layer:N] [--width N] [--height N]');
+  await editAndRender(opts._[0], opts);
+} else {
+  console.error('子命令: list | inspect <path> | edit <path> [options]');
+  console.error('选项: --workspace <目录> --out <目录> --text --text-color --fill-color --effect-color --effect-kind --layer-id --style-layer-id --width --height');
+}
+proc.kill();
+process.exit(0);
