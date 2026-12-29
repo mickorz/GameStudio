@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { cp, mkdir, readdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,13 +30,26 @@ const { cmd, opts } = parseArgs(process.argv.slice(2));
 const WS = path.resolve(opts.workspace || process.env.PSD_ASSET_ROOT || DEFAULT_WS);
 const OUT = path.resolve(opts.out || process.env.PSD_ASSET_OUT || DEFAULT_OUT);
 
+// 引擎 workspace = 素材库与产物目录的公共父目录（支持两者分离部署；所有引擎调用路径相对它）
+function commonParent(a, b) {
+  const ra = path.resolve(a).split(/[\\/]/), rb = path.resolve(b).split(/[\\/]/);
+  let i = 0;
+  while (i < ra.length && i < rb.length && ra[i].toLowerCase() === rb[i].toLowerCase()) i++;
+  return ra.slice(0, i).join('/') || '/';
+}
+const ENGINE_ROOT = commonParent(WS, OUT);
+function toEngine(baseDir, rel) {
+  return path.relative(ENGINE_ROOT, path.resolve(baseDir, rel)).split(path.sep).join('/');
+}
+
 // ---------- 环境准备：本地 → 全局（探测/自动安装）→ npx 回退 → 失败退出 ----------
 const TARGET_CLI = '@kition/cli@0.2.2026122801';
 const VERSION_PREFIX = '0.2.2026';
 const LOCAL_CLI_JS = path.resolve(HERE, '../node_modules/@kition/cli/dist/cli.js');
 const NPM_REGISTRY = 'https://registry.npmmirror.com';
 const SHELL_WIN = process.platform === 'win32';
-let CLI_MODE = existsSync(LOCAL_CLI_JS) ? 'local' : null; // local | global | npx
+let CLI_MODE = existsSync(LOCAL_CLI_JS) ? 'local' : null; // local | globalJs | global | npx
+let GLOBAL_CLI_JS = null;
 
 function runCmd(cmd, args, timeoutMs) {
   return new Promise((resolve) => {
@@ -54,7 +67,24 @@ async function ensureEnvironment() {
   if (CLI_MODE === 'local') { console.error('[环境] 使用 skill 自带 Kition CLI'); return; }
   // 全局探测：kition --version 包含目标版本前缀即认为可用
   const g = await runCmd('kition', ['--version'], 15000);
-  if (g.ok && g.out.includes(VERSION_PREFIX)) { CLI_MODE = 'global'; console.error('[环境] 使用全局 Kition CLI'); return; }
+  if (g.ok && g.out.includes(VERSION_PREFIX)) {
+    // 解析 kition.cmd 背后的真实 cli.js：批处理中转会截断大 JSON stdin，必须 node 直跑
+    const w = await runCmd('where', ['kition'], 10000);
+    for (const line of w.out.split('\n')) {
+      const cmdFile = line.trim();
+      if (!cmdFile || !cmdFile.toLowerCase().endsWith('.cmd')) continue;
+      try {
+        const content = readFileSync(cmdFile, 'utf8');
+        const m = content.match(/%dp0%[\\/]+node_modules[\\/]+@kition[\\/]cli[\\/]dist[\\/]cli\.js/i);
+        if (m) {
+          const js = path.resolve(path.dirname(cmdFile), m[0].replace(/%dp0%[\\/]+/i, ''));
+          if (existsSync(js)) { GLOBAL_CLI_JS = js; break; }
+        }
+      } catch {}
+    }
+    if (GLOBAL_CLI_JS) { CLI_MODE = 'globalJs'; console.error('[环境] 使用全局 Kition CLI（node 直跑）'); return; }
+    CLI_MODE = 'global'; console.error('[环境] 使用全局 Kition CLI（shell 模式，大任务可能不稳定）'); return;
+  }
   // 全局自动安装（最长 3 分钟）
   console.error(`[环境] 未检测到 @kition/cli（${VERSION_PREFIX}），正在全局安装，最长等待 3 分钟...`);
   const inst = await runCmd('npm', ['install', '-g', TARGET_CLI, '--registry', NPM_REGISTRY], 180000);
@@ -65,9 +95,10 @@ async function ensureEnvironment() {
 }
 
 function spawnKition() {
-  if (CLI_MODE === 'local') return spawn(process.execPath, [LOCAL_CLI_JS, 'mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, KITION_NPM_REGISTRY: NPM_REGISTRY } });
-  if (CLI_MODE === 'global') return spawn('kition', ['mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], shell: SHELL_WIN });
-  return spawn('npx', ['-y', TARGET_CLI, 'mcp', '--workspace', WS], { stdio: ['pipe', 'pipe', 'pipe'], shell: SHELL_WIN, env: { ...process.env, KITION_NPM_REGISTRY: NPM_REGISTRY } });
+  if (CLI_MODE === 'local') return spawn(process.execPath, [LOCAL_CLI_JS, 'mcp', '--workspace', ENGINE_ROOT], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, KITION_NPM_REGISTRY: NPM_REGISTRY } });
+  if (CLI_MODE === 'globalJs') return spawn(process.execPath, [GLOBAL_CLI_JS, 'mcp', '--workspace', ENGINE_ROOT], { stdio: ['pipe', 'pipe', 'pipe'] });
+  if (CLI_MODE === 'global') return spawn('kition', ['mcp', '--workspace', ENGINE_ROOT], { stdio: ['pipe', 'pipe', 'pipe'], shell: SHELL_WIN });
+  return spawn('npx', ['-y', TARGET_CLI, 'mcp', '--workspace', ENGINE_ROOT], { stdio: ['pipe', 'pipe', 'pipe'], shell: SHELL_WIN, env: { ...process.env, KITION_NPM_REGISTRY: NPM_REGISTRY } });
 }
 
 // ---------- 裸 JSON-RPC stdio 客户端（单次会话） ----------
@@ -119,11 +150,13 @@ async function init() {
 }
 
 // ---------- 业务：图层与效果 ----------
-async function findTextLayers(psdPath) {
-  const doc = parseJson((await call('photo_query', { path: psdPath })).text);
+async function findTextLayers(psdPath, eng) {
+  eng = eng ?? toEngine(WS, psdPath);
+  const doc = parseJson((await call('photo_query', { path: eng })).text);
   const refs = (doc?.objects?.[0]?.fields?.layers || []).map(l => l.object);
-  if (!refs.length) return [];
-  const q = await call('photo_query', { path: psdPath, objects: refs, fields: ['name', 'kind'] });
+  if (!refs.length) { console.error(`[探测] refs 为空 (eng=${eng})`); return []; }
+  const q = await call('photo_query', { path: eng, objects: refs, fields: ['name', 'kind'] });
+  if (q.isError) { console.error(`[探测] 二次 query 失败: ${q.text.slice(0, 200).replace(/\n/g, ' ')}`); return []; }
   const d = parseJson(q.text);
   const textIds = (d?.objects || []).map(o => ({ id: o.id ?? o.object, ...o.fields })).filter(l => l.kind === 'text');
   const out = [];
@@ -131,12 +164,13 @@ async function findTextLayers(psdPath) {
     // 独立 inspect 展开 children 取文字内容（避开常驻实例的缓存视图问题）
     const probe = spawnKition();
     const one = makeOneShot(probe);
-    const ins = await one('photo_inspect', { path: psdPath, target: t.id });
+    const ins = await one('photo_inspect', { path: eng, target: t.id });
     probe.kill();
-    if (ins.isError) continue;
+    if (ins.isError) { console.error(`[探测失败] ${t.id}: ${ins.text.slice(0, 200).replace(/\n/g, ' ')}`); continue; }
     const dd = parseJson(ins.text);
     let content = null;
     (function walk(n) { if (n.text && n.text.text !== undefined && !content) content = n.text; (n.children || []).forEach(walk); })(dd?.details?.layers?.[0] || {});
+    console.error(`[探测] ${t.id} content=${JSON.stringify(content)}`);
     out.push({ id: t.id, name: t.name, text: content?.text, font: content?.fontFamily, size: content?.fontSize });
   }
   return out;
@@ -163,6 +197,15 @@ function makeOneShot(probe) {
     return { isError: !!r.result?.isError, text: (r.result?.content || []).filter(c => c.type === 'text').map(c => c.text).join('') };
   };
 }
+// 素材路径智能解析：兼容带/不带 assets/ 前缀两种入参（按文件存在性判定），返回相对 workspace 的实际路径
+function resolveAssetRel(psdPath) {
+  const clean = String(psdPath).replace(/\\/g, '/').replace(/^assets\//, '');
+  if (existsSync(path.join(WS, clean))) return clean;
+  const withPrefix = 'assets/' + clean;
+  if (existsSync(path.join(WS, withPrefix))) return withPrefix;
+  return clean;
+}
+
 function fixColors(obj) {
   if (Array.isArray(obj)) return obj.map(fixColors);
   if (obj && typeof obj === 'object') {
@@ -179,10 +222,11 @@ function fixColors(obj) {
   }
   return obj;
 }
-async function readEffects(psdPath, layerId) {
+async function readEffects(psdPath, layerId, eng) {
+  eng = eng ?? toEngine(WS, psdPath);
   const probe = spawnKition();
   const one = makeOneShot(probe);
-  const ins = await one('photo_inspect', { path: psdPath, target: layerId });
+  const ins = await one('photo_inspect', { path: eng, target: layerId });
   probe.kill();
   if (ins.isError) throw new Error(`读取图层失败: ${ins.text.slice(0, 200)}`);
   const d = parseJson(ins.text);
@@ -190,8 +234,9 @@ async function readEffects(psdPath, layerId) {
   (function walk(n) { if (n.id === layerId && !node) node = n; (n.children || []).forEach(walk); })(d?.details?.layers?.[0] || {});
   return fixColors(node?.effects || []);
 }
-async function listShapeRaster(psdPath) {
-  const doc = parseJson((await call('photo_inspect', { path: psdPath })).text);
+async function listShapeRaster(psdPath, eng) {
+  eng = eng ?? toEngine(WS, psdPath);
+  const doc = parseJson((await call('photo_inspect', { path: eng })).text);
   const top = doc?.details?.layers?.[0];
   if (!top) return [];
   const rows = [];
@@ -205,13 +250,15 @@ async function listShapeRaster(psdPath) {
 }
 
 // ---------- 业务：编辑并导出 ----------
-async function editAndRender(psdPath, p) {
+async function editAndRender(psdPathRaw, p) {
+  const psdPath = resolveAssetRel(psdPathRaw);
   const base = path.basename(psdPath, path.extname(psdPath));
   const stamp = `${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}_${randomUUID().slice(0, 6)}`;
   const relPsd = `out/${base}_${stamp}.psd`;
   mkdir(OUT, { recursive: true });
   await cp(path.join(WS, psdPath), path.join(OUT, `${base}_${stamp}.psd`));
 
+  const engSrc = toEngine(WS, psdPath);
   const steps = [];
   let textColorLayer = null;
   if (p.text != null || p['text-color'] != null) {
@@ -270,19 +317,22 @@ async function editAndRender(psdPath, p) {
     }
   }
   if (p.width != null || p.height != null) {
-    const doc = parseJson((await call('photo_query', { path: psdPath, fields: ['width', 'height'] })).text);
+    const doc = parseJson((await call('photo_query', { path: engSrc, fields: ['width', 'height'] })).text);
     const f = doc?.objects?.[0]?.fields || {};
     steps.push({ command: 'image.imageSize', params: { width: p.width ?? f.width, height: p.height ?? f.height } });
   }
   if (!steps.length) die('未提供修改参数：--text / --text-color / --fill-color / --effect-color / --width / --height');
 
-  const run = await call('photo_run', { path: relPsd, steps, save: true });
+  // 产物 eng 路径：OUT 相对引擎根的目录 + 文件名（relPsd 已含 out/ 前缀，勿再叠加）
+  const OUT_ENG = path.relative(ENGINE_ROOT, OUT).split(path.sep).join('/');
+  const engPsd = `${OUT_ENG}/${base}_${stamp}.psd`;
+  const run = await call('photo_run', { path: engPsd, steps, save: true });
   if (run.isError) die(`编辑失败: ${run.text.slice(0, 300)}`);
   const relPng = `out/${base}_${stamp}.png`;
-  const ex = await call('photo_export', { path: relPsd, format: 'png', to: relPng });
+  const ex = await call('photo_export', { path: engPsd, format: 'png', to: `${OUT_ENG}/${base}_${stamp}.png` });
   if (ex.isError) die(`导出失败: ${ex.text.slice(0, 300)}`);
   const info = parseJson(ex.text);
-  console.log(JSON.stringify({ psd: path.join(OUT, `${base}_${stamp}.psd`), png: path.join(OUT, `${base}_${stamp}.png`), bytes: info?.bytes ?? null }, null, 2));
+  console.log(JSON.stringify({ psd: path.join(OUT, `${base}_${stamp}.psd`), png: path.join(OUT, `${base}_${stamp}.png`), bytes: info?.bytes ?? null }));
 }
 
 // ---------- 子命令 ----------
@@ -297,13 +347,22 @@ async function cmdList() {
   })(WS, '');
   for (const r of rows) console.log(r);
 }
-async function cmdInspect(psdPath) {
-  const texts = await findTextLayers(psdPath);
-  const doc = parseJson((await call('photo_inspect', { path: psdPath })).text);
+async function cmdInspect(psdPathRaw) {
+  const psdPath = resolveAssetRel(psdPathRaw);
+  const eng = toEngine(WS, psdPath);
+  const texts = await findTextLayers(psdPath, eng);
+  const doc = parseJson((await call('photo_inspect', { path: eng })).text);
+  const layers = [];
+  (function walk(n, depth) {
+    layers.push({ id: n.id, kind: n.kind, name: n.name, depth,
+      frame: n.frame ? { x: n.frame.x, y: n.frame.y, width: n.frame.width, height: n.frame.height } : null,
+      text: n.text ? { text: n.text.text, font: n.text.fontFamily, size: n.text.fontSize } : undefined });
+    (n.children || []).forEach(c => walk(c, depth + 1));
+  })(doc?.details?.layers?.[0] || {}, 0);
   console.log(JSON.stringify({
     path: psdPath,
     width: doc?.details?.width, height: doc?.details?.height,
-    textLayers: texts,
+    layers, textLayers: texts,
   }, null, 2));
 }
 
