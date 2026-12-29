@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "psd-asset": {
+      "url": "http://192.168.10.82:8808/mcp",
+      "description": "PSD 素材库 MCP：列出/检查/编辑 PSD 模板并导出 PNG（Docker 本机部署，Kition 驱动）"
+    }
+  }
+}
