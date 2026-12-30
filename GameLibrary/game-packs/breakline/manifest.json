@@ -1,0 +1,69 @@
+{
+  "id": "breakline",
+  "name": "飞越陆家嘴",
+  "nameEn": "Breakline",
+  "version": "1.0.0",
+  "status": "template-lite",
+  "genres": [
+    "driving",
+    "swing",
+    "arcade"
+  ],
+  "tags": [
+    "three.js",
+    "rope-swing",
+    "city-landmarks",
+    "skill-trial"
+  ],
+  "platform": "web-h5",
+  "engine": "three.js 0.180.0",
+  "source": {
+    "repo": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games",
+    "commit": "43ba3ced132c4445f33cb7caf34d8b85e615b26c",
+    "path": "games/breakline",
+    "author": "Jack Z"
+  },
+  "license": {
+    "code": "MIT (Copyright (c) 2026 Jack Z)",
+    "thirdParty": [
+      "three 0.180.0 (MIT)",
+      "esbuild 0.28.2 (MIT, devDependency)"
+    ],
+    "assets": "程序化场景 + 3 张 webp 贴图（assets/asphalt_02.webp、concrete_wall_007.webp、dusk.webp）+ 原创 SVG logo；贴图来源未在上游仓库内署名，发布前需核实授权（命名风格近似 ambientCG/CC0，但未验证）"
+  },
+  "build": {
+    "runtime": "Node.js 24",
+    "install": "npm install",
+    "build": "npm run build",
+    "artifact": "dist/index.html",
+    "verified": {
+      "date": "2026-12-30",
+      "result": "OK",
+      "artifactBytes": 2065412
+    }
+  },
+  "templateDir": "template",
+  "preview": {
+    "cover": "preview/cover.webp",
+    "screenshots": [
+      "preview/screenshots/01.jpg",
+      "preview/screenshots/02.jpg",
+      "preview/screenshots/03.jpg"
+    ]
+  },
+  "controls": [
+    "按住/空格 挂索摆荡",
+    "回升时松手抛飞",
+    "A/D 转向",
+    "S 俯冲",
+    "M 地图"
+  ],
+  "entrypoints": [
+    "template/src/game.js",
+    "template/src/core/flight.js",
+    "template/src/world/world.js",
+    "template/src/core/trials.js"
+  ],
+  "tunables": "requirements/CONFIG_SPEC.md",
+  "aiDoc": "ai/AGENTS.md"
+}

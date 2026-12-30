@@ -1,0 +1,46 @@
+{
+  "id": "run-in-2046",
+  "name": "跑酷2046",
+  "nameEn": "Run in 2046",
+  "version": "1.0.0",
+  "status": "template-lite",
+  "genres": ["parkour", "runner", "arcade"],
+  "tags": ["three.js", "endless-runner", "high-altitude", "tap-to-move"],
+  "platform": "web-h5",
+  "engine": "three.js 0.187.0",
+  "source": {
+    "repo": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games",
+    "commit": "43ba3ced132c4445f33cb7caf34d8b85e615b26c",
+    "path": "games/run-in-2046",
+    "author": "Jack Z"
+  },
+  "license": {
+    "code": "MIT (Copyright (c) 2026 Jack Z)",
+    "thirdParty": ["three 0.187.0 (MIT)", "esbuild 0.28.2 (MIT, devDependency)"],
+    "assets": "无第三方素材；仅原创代码 + three.js 许可"
+  },
+  "build": {
+    "runtime": "Node.js 24",
+    "install": "npm install",
+    "build": "npm run build",
+    "artifact": "dist/index.html",
+    "verified": {
+      "date": "2026-12-30",
+      "result": "OK",
+      "artifactBytes": 1586722
+    }
+  },
+  "templateDir": "template",
+  "preview": {
+    "cover": "preview/cover.webp",
+    "screenshots": [
+      "preview/screenshots/01.jpg",
+      "preview/screenshots/02.jpg",
+      "preview/screenshots/03.jpg"
+    ]
+  },
+  "controls": ["左右滑动/AD 换道", "上/空格 跳跃", "下 滑铲", "在弧墙或滑索末端上滑触发脱离特技"],
+  "entrypoints": ["template/main.js", "template/core/course.js", "template/shell.html"],
+  "tunables": "requirements/CONFIG_SPEC.md",
+  "aiDoc": "ai/AGENTS.md"
+}

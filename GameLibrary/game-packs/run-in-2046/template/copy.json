@@ -1,0 +1,270 @@
+{
+  "sound": [
+    "声音",
+    "Sound"
+  ],
+  "pause": [
+    "暂停",
+    "Pause"
+  ],
+  "rank": [
+    "排行榜",
+    "Ranks"
+  ],
+  "guide": [
+    "操作与积分",
+    "Guide"
+  ],
+  "again": [
+    "重新跑",
+    "Restart"
+  ],
+  "pts": [
+    "分",
+    "pts"
+  ],
+  "port": [
+    "云港外环",
+    "Skyport"
+  ],
+  "dock": [
+    "悬空船坞",
+    "Dry Dock"
+  ],
+  "sky": [
+    "天际缆线",
+    "Skywire"
+  ],
+  "hub": [
+    "轨道枢纽",
+    "Orbital"
+  ],
+  "wall": [
+    "弧墙疾跑",
+    "Wall run"
+  ],
+  "tunnel": [
+    "下层通道",
+    "Tunnel"
+  ],
+  "bridge": [
+    "上层栈桥",
+    "Bridge"
+  ],
+  "bar": [
+    "飞杠翻身",
+    "Swing"
+  ],
+  "spring": [
+    "弹射空翻",
+    "Vault"
+  ],
+  "zip": [
+    "滑索穿楼",
+    "Zipline"
+  ],
+  "gates": [
+    "双重闸门",
+    "Gates"
+  ],
+  "queue": [
+    "已准备下滑",
+    "Slide queued"
+  ],
+  "trick": [
+    "脱离特技  +50",
+    "Kickoff +50"
+  ],
+  "perfect": [
+    "精准  +25 分",
+    "Perfect +25"
+  ],
+  "lap": [
+    "第 {n} 圈",
+    "Lap {n}"
+  ],
+  "gap": [
+    "坠入楼间",
+    "Missed the jump"
+  ],
+  "gapTip": [
+    "看到橙色断口时上滑，跨过缺口。",
+    "Swipe up before the orange edge to jump the gap."
+  ],
+  "split": [
+    "错过岔路",
+    "Missed the fork"
+  ],
+  "splitTip": [
+    "左右滑动选一条桥，中线会断开。",
+    "Swipe left or right. The middle lane ends here."
+  ],
+  "up": [
+    "撞上矮墙",
+    "Hit a barrier"
+  ],
+  "upTip": [
+    "上滑起跳，越过橙色矮墙。",
+    "Swipe up to jump the orange barrier."
+  ],
+  "down": [
+    "撞上横梁",
+    "Hit a beam"
+  ],
+  "downTip": [
+    "下滑从紫红色横梁下方滑过。",
+    "Swipe down to slide under the pink beam."
+  ],
+  "launch": [
+    "错过起跳板",
+    "Missed the ramp"
+  ],
+  "launchTip": [
+    "在蓝色跳板前上滑，启动腾跃。",
+    "Swipe up just before the blue ramp."
+  ],
+  "block": [
+    "撞上货箱",
+    "Hit a crate"
+  ],
+  "blockTip": [
+    "带叉的货箱太高，向空道侧滑。",
+    "Dodge crates marked with an X by switching lanes."
+  ],
+  "empty": [
+    "完成一次有操作的跑酷后，成绩会显示在这里。",
+    "Make a move and finish a run to record a score."
+  ],
+  "current": [
+    "本局",
+    "This run"
+  ],
+  "top": [
+    "个人前 10 局  ·  同分并列，先达成在前",
+    "Top 10 runs · Ties share a rank, earliest first"
+  ],
+  "temp": [
+    "存储不可用，成绩暂存本页",
+    "Storage unavailable. Scores last until reload."
+  ],
+  "best": [
+    "最高",
+    "Best"
+  ],
+  "record": [
+    "新纪录",
+    "Record"
+  ],
+  "ranking": [
+    "无尽积分榜",
+    "Endless scores"
+  ],
+  "paused": [
+    "已暂停",
+    "Paused"
+  ],
+  "help1": [
+    "左右滑动选路，上滑起跳，下滑过梁。",
+    "Swipe to steer, up to jump, down to slide."
+  ],
+  "help2": [
+    "橙色断口要跳，带叉的箱子要侧移。",
+    "Jump orange gaps. Dodge marked crates."
+  ],
+  "help3": [
+    "每米 1 分，核心 10 分，绿灯精准 25 分。",
+    "1 pt per metre, 10 per core, 25 per perfect."
+  ],
+  "help4": [
+    "贴墙或滑索末端上滑，特技 50 分。",
+    "Swipe up at a wall or zip exit for 50 points."
+  ],
+  "help5": [
+    "每圈 576 米，跑得越远速度越快。",
+    "Each 576 m lap gets faster."
+  ],
+  "cores": [
+    "核心",
+    "cores"
+  ],
+  "accurate": [
+    "精准",
+    "perfect"
+  ],
+  "stunts": [
+    "特技",
+    "tricks"
+  ],
+  "idle": [
+    "未操作，本局不入榜。",
+    "No moves. This run is unranked."
+  ],
+  "pace": [
+    "当前速度",
+    "Speed"
+  ],
+  "back": [
+    "返回",
+    "Back"
+  ],
+  "retry": [
+    "再跑一次",
+    "Run again"
+  ],
+  "resume": [
+    "继续跑酷",
+    "Resume"
+  ],
+  "first": [
+    "左右选路　上跳　下滑",
+    "Swipe to steer · Up to jump · Down to slide"
+  ],
+  "safe": [
+    "安全道",
+    "Clear"
+  ],
+  "dodge": [
+    "左右侧移",
+    "Dodge"
+  ],
+  "sidestep": [
+    "侧移",
+    "Move"
+  ],
+  "slide": [
+    "下滑",
+    "Slide"
+  ],
+  "leap": [
+    "腾跃",
+    "Leap"
+  ],
+  "cross": [
+    "跨越",
+    "Jump"
+  ],
+  "swing": [
+    "起跳抓杠",
+    "Swing"
+  ],
+  "boost": [
+    "起跳弹射",
+    "Vault"
+  ],
+  "jump": [
+    "跳跃",
+    "Jump"
+  ],
+  "kick": [
+    "脱离特技 +50",
+    "Kickoff +50"
+  ],
+  "goal": [
+    "距上一次更高分还差 {n} 分",
+    "{n} pts to the next local score"
+  ],
+  "run": [
+    "无尽跑酷",
+    "Endless run"
+  ]
+}

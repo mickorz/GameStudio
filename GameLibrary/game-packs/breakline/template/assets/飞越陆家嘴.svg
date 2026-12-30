@@ -1,0 +1,38 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 518 123" width="1036" height="246" role="img" aria-label="飞越陆家嘴">
+<defs>
+ <pattern id="race" patternUnits="userSpaceOnUse" width="12" height="12"><path fill="#ff0050" d="M0 0H6V6H0ZM6 6H12V12H6Z"/></pattern>
+ <pattern id="bar" patternUnits="userSpaceOnUse" width="8" height="12"><path d="M0 0H4V12H0Z"/></pattern>
+ <g id="emblem" stroke-linecap="square" stroke-linejoin="bevel" fill="none">
+  <g stroke="#d8ff00">
+   <path stroke-width="11" d="M5 9H39V28L45 50 57 64 68 68 72 58M66 14L47 30 69 44"/>
+   <path stroke-width="6" d="M3 53L25 40M15 63L29 54"/>
+   <g transform="translate(82,0)" stroke-width="7.7">
+    <path d="M4 15H26M16 6V29M2 30H30M19 32V61M19 45H28M7 42L5 56 2 67M8 53L21 63 35 67H72"/>
+    <path d="M47 48L35 55V21H70M53 5L54 27 59 42 67 54 72 48M67 32L59 46 46 57M65 5L69 10"/>
+   </g>
+  </g>
+  <g stroke="#fffdf4">
+   <g transform="translate(164,0)" stroke-width="8.8">
+    <path d="M5 68V8H23L16 29 23 42V51L15 55M30 17H68M28 34H72M50 5V63M31 48V64H69V48"/>
+   </g>
+   <g transform="translate(247,0)" stroke-width="7.9">
+    <path d="M35 4L39 9M5 22V13H69V22M16 26H58M35 26L22 35 6 39M29 32L39 41 43 53 40 65 31 68M32 40L21 48 6 52M37 51L24 60 8 66M62 33L48 44 56 54 70 64"/>
+   </g>
+   <g transform="translate(330,0)" stroke-width="6.6">
+    <path d="M4 16H17V57H4ZM25 12V25M36 4V23M37 12H45M23 26L45 23M54 4V23H71V18M55 14L69 7M35 31L24 41M34 33H59L51 42M29 67L32 43H69V68H62M34 54H66M32 63H66M49 45V66"/>
+   </g>
+  </g>
+ </g>
+</defs>
+<g transform="translate(41 5) skewX(-14)">
+ <path fill="#ff0050" d="M0 12H460V49L426 94H0L-16 73V33Z"/>
+ <path fill="#08070b" d="M-10 0H441L458 19V69L437 89H-5L-20 74V10Z"/>
+ <path fill="url(#race)" d="M-28 46H12V84H-28ZM412 0H475V40H412Z"/>
+ <path fill="#d8ff00" d="M-23 17H-4L-10 21H-29ZM-27 26H18L12 30H-33ZM427 43H458L435 81H404Z"/>
+ <path fill="#09080a" d="M436 50H443L428 74H421ZM424 50H431L416 74H409Z"/>
+ <use href="#emblem" transform="translate(5 7)"/>
+ <path fill="#c7bbff" d="M37 90H400L388 111H24Z"/>
+ <path fill="url(#bar)" d="M288 93H383V108H288Z"/>
+ <text x="49" y="106" letter-spacing="3" font-family="Arial,sans-serif" font-weight="900" font-size="14">LUJIAZUI  /  SHANGHAI</text>
+ <path fill="#ff0050" d="M410 91H452V97H410ZM405 101H437V107H405Z"/>
+</g></svg>
