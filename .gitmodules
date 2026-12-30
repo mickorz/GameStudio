@@ -39,3 +39,7 @@
 	path = thirdparties/Patchy
 	url = https://github.com/SethRobinson/Patchy.git
 	branch = main
+[submodule "thirdparties/Jack-Z-TapTap-Play-Games"]
+	path = thirdparties/Jack-Z-TapTap-Play-Games
+	url = https://github.com/JackZH26/Jack-Z-TapTap-Play-Games.git
+	branch = main
