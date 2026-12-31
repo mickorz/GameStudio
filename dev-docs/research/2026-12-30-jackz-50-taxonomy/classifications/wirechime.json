@@ -1,0 +1,37 @@
+{
+  "gameId": "wirechime",
+  "title": "雨巷弦灯",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/wirechime",
+  "primary": {
+    "categoryId": "spatial-puzzle",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「重力布线」；核心循环判定基于玩法描述（副标题「重力布线」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "physics",
+      "reason": "布线受重力影响"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "spatial-puzzle",
+      "mechanics": [
+        "一笔画"
+      ],
+      "evidence": "README 玩法描述可见：一笔画"
+    }
+  ],
+  "themes": [
+    "雨巷/弦灯"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「重力布线」。副标题「重力布线」"
+}

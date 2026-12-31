@@ -1,0 +1,39 @@
+{
+  "gameId": "eclipse-scar",
+  "title": "蚀痕",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/eclipse-scar",
+  "primary": {
+    "categoryId": "action",
+    "confidence": "high",
+    "evidence": "上游 README 副标题「擦身反击」；核心循环判定基于玩法描述（副标题「擦身反击」；有装备与技能树）"
+  },
+  "secondary": [
+    {
+      "categoryId": "character-growth",
+      "reason": "装备/技能成长"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "action",
+      "mechanics": [
+        "精准格挡",
+        "极限闪避",
+        "反击"
+      ],
+      "evidence": "README 玩法描述可见：精准格挡 / 极限闪避 / 反击"
+    }
+  ],
+  "themes": [
+    "暗黑奇幻"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「擦身反击」。副标题「擦身反击」；有装备与技能树"
+}

@@ -1,0 +1,37 @@
+{
+  "gameId": "cindy-fishing",
+  "title": "猫爪有鱼",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/cindy-fishing",
+  "primary": {
+    "categoryId": "farming-life",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「张力钓鱼」；核心循环判定基于玩法描述（核心为钓鱼（张力控制），清单中钓鱼属种田生活）"
+  },
+  "secondary": [
+    {
+      "categoryId": "casual-puzzle",
+      "reason": "钓鱼中的张力/时机判定"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "farming-life",
+      "mechanics": [
+        "钓鱼"
+      ],
+      "evidence": "README 玩法描述可见：钓鱼"
+    }
+  ],
+  "themes": [
+    "猫咪/钓鱼"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「张力钓鱼」。核心为钓鱼（张力控制），清单中钓鱼属种田生活"
+}

@@ -1,0 +1,38 @@
+{
+  "gameId": "breakline",
+  "title": "飞越陆家嘴",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/breakline",
+  "primary": {
+    "categoryId": "parkour",
+    "confidence": "high",
+    "evidence": "上游 README 副标题「绳索摆荡」；核心循环判定基于玩法描述（核心循环为挂索摆荡与抛飞移动）"
+  },
+  "secondary": [
+    {
+      "categoryId": "racing",
+      "reason": "按飞行距离/计时评星"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "parkour",
+      "mechanics": [
+        "钩索摆荡",
+        "踩点加速"
+      ],
+      "evidence": "README 玩法描述可见：钩索摆荡 / 踩点加速"
+    }
+  ],
+  "themes": [
+    "上海陆家嘴城市地标"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「绳索摆荡」。核心循环为挂索摆荡与抛飞移动"
+}

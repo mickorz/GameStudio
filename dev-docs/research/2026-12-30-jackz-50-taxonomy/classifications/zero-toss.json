@@ -1,0 +1,37 @@
+{
+  "gameId": "zero-toss",
+  "title": "欢乐躲避球",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/zero-toss",
+  "primary": {
+    "categoryId": "sports",
+    "confidence": "low",
+    "evidence": "上游 README 副标题「团队躲避球」；核心循环判定基于玩法描述（副标题「团队躲避球」；清单无躲避球，归入体育为近似）"
+  },
+  "secondary": [
+    {
+      "categoryId": "multiplayer-competitive",
+      "reason": "团队对抗"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "sports",
+      "mechanics": [
+        "篮球"
+      ],
+      "evidence": "README 玩法描述可见：篮球"
+    }
+  ],
+  "themes": [
+    "躲避球/团队"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「团队躲避球」。副标题「团队躲避球」；清单无躲避球，归入体育为近似"
+}

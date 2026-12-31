@@ -1,0 +1,31 @@
+{
+  "gameId": "rinse-it-clean",
+  "title": "不冲干净不舒服",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/rinse-it-clean",
+  "primary": {
+    "categoryId": "casual-puzzle",
+    "confidence": "low",
+    "evidence": "上游 README 副标题「清洗模拟」；核心循环判定基于玩法描述（清洗模拟；清单未覆盖清洗，归入拆装为近似）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "casual-puzzle",
+      "mechanics": [
+        "拆装"
+      ],
+      "evidence": "README 玩法描述可见：拆装"
+    }
+  ],
+  "themes": [
+    "清洗/解压"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「清洗模拟」。清洗模拟；清单未覆盖清洗，归入拆装为近似"
+}

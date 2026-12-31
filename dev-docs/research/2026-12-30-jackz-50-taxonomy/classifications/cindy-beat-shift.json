@@ -1,0 +1,32 @@
+{
+  "gameId": "cindy-beat-shift",
+  "title": "Cindy 的夏天",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/cindy-beat-shift",
+  "primary": {
+    "categoryId": "rhythm",
+    "confidence": "high",
+    "evidence": "上游 README 副标题「四轨音游」；核心循环判定基于玩法描述（副标题「四轨音游」明确）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "rhythm",
+      "mechanics": [
+        "节奏点击",
+        "双手交替"
+      ],
+      "evidence": "README 玩法描述可见：节奏点击 / 双手交替"
+    }
+  ],
+  "themes": [
+    "夏日/音乐"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「四轨音游」。副标题「四轨音游」明确"
+}

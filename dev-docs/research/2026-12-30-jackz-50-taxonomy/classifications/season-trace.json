@@ -1,0 +1,38 @@
+{
+  "gameId": "season-trace",
+  "title": "四季狙击",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/season-trace",
+  "primary": {
+    "categoryId": "shooter",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「观察狙击」；核心循环判定基于玩法描述（副标题「观察狙击」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "stealth",
+      "reason": "观察与隐蔽狙击"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "shooter",
+      "mechanics": [
+        "狙击",
+        "预判射击"
+      ],
+      "evidence": "README 玩法描述可见：狙击 / 预判射击"
+    }
+  ],
+  "themes": [
+    "四季/狙击"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「观察狙击」。副标题「观察狙击」"
+}

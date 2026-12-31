@@ -1,0 +1,32 @@
+{
+  "gameId": "prismrook",
+  "title": "星匣对影",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/prismrook",
+  "primary": {
+    "categoryId": "spatial-puzzle",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「空间投影」；核心循环判定基于玩法描述（副标题「空间投影」）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "spatial-puzzle",
+      "mechanics": [
+        "视觉错位",
+        "拼图"
+      ],
+      "evidence": "README 玩法描述可见：视觉错位 / 拼图"
+    }
+  ],
+  "themes": [
+    "星匣/投影"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「空间投影」。副标题「空间投影」"
+}

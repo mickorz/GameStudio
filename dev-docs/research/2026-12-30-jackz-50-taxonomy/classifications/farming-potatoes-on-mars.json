@@ -1,0 +1,39 @@
+{
+  "gameId": "farming-potatoes-on-mars",
+  "title": "我在火星种土豆",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/farming-potatoes-on-mars",
+  "primary": {
+    "categoryId": "survival-building",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「火星求生」；核心循环判定基于玩法描述（副标题「火星求生」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "farming-life",
+      "reason": "种植与生存资源"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "survival-building",
+      "mechanics": [
+        "饥饿管理",
+        "温度管理",
+        "水源净化"
+      ],
+      "evidence": "README 玩法描述可见：饥饿管理 / 温度管理 / 水源净化"
+    }
+  ],
+  "themes": [
+    "火星/太空"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「火星求生」。副标题「火星求生」"
+}

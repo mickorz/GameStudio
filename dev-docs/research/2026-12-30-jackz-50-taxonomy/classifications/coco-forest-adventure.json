@@ -1,0 +1,39 @@
+{
+  "gameId": "coco-forest-adventure",
+  "title": "可可的森林冒险",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/coco-forest-adventure",
+  "primary": {
+    "categoryId": "survival-building",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「营火生存」；核心循环判定基于玩法描述（副标题「营火生存」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "exploration",
+      "reason": "森林探索与资源收集"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "survival-building",
+      "mechanics": [
+        "砍树挖矿",
+        "基地建造",
+        "饥饿管理"
+      ],
+      "evidence": "README 玩法描述可见：砍树挖矿 / 基地建造 / 饥饿管理"
+    }
+  ],
+  "themes": [
+    "森林/动物"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「营火生存」。副标题「营火生存」"
+}

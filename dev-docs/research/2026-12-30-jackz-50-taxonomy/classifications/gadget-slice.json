@@ -1,0 +1,38 @@
+{
+  "gameId": "gadget-slice",
+  "title": "毁灭吧！电子君！",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/gadget-slice",
+  "primary": {
+    "categoryId": "action",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「连斩拆解」；核心循环判定基于玩法描述（副标题「连斩拆解」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "musou",
+      "reason": "连续斩击与拆解"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "action",
+      "mechanics": [
+        "连招",
+        "部位破坏"
+      ],
+      "evidence": "README 玩法描述可见：连招 / 部位破坏"
+    }
+  ],
+  "themes": [
+    "电器/破坏"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「连斩拆解」。副标题「连斩拆解」"
+}

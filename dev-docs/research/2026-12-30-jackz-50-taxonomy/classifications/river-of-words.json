@@ -1,0 +1,32 @@
+{
+  "gameId": "river-of-words",
+  "title": "孺子可教",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/river-of-words",
+  "primary": {
+    "categoryId": "logic-puzzle",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「汉字解谜」；核心循环判定基于玩法描述（副标题「汉字解谜」）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "logic-puzzle",
+      "mechanics": [
+        "拆字",
+        "接龙"
+      ],
+      "evidence": "README 玩法描述可见：拆字 / 接龙"
+    }
+  ],
+  "themes": [
+    "汉字/文字"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「汉字解谜」。副标题「汉字解谜」"
+}

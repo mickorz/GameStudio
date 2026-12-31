@@ -1,0 +1,31 @@
+{
+  "gameId": "pelican-pedal",
+  "title": "飞骑鹈鹕",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/pelican-pedal",
+  "primary": {
+    "categoryId": "platformer",
+    "confidence": "low",
+    "evidence": "上游 README 副标题「单键飞行」；核心循环判定基于玩法描述（单键飞行；归入跑酷为近似（清单无飞行大类））"
+  },
+  "mechanics": [
+    {
+      "categoryId": "platformer",
+      "mechanics": [
+        "滑翔"
+      ],
+      "evidence": "README 玩法描述可见：滑翔"
+    }
+  ],
+  "themes": [
+    "鹈鹕/飞行"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「单键飞行」。单键飞行；归入跑酷为近似（清单无飞行大类）"
+}

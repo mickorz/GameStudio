@@ -1,0 +1,38 @@
+{
+  "gameId": "kitten-on-the-overpass",
+  "title": "小奶猫下高架",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/kitten-on-the-overpass",
+  "primary": {
+    "categoryId": "parkour",
+    "confidence": "high",
+    "evidence": "上游 README 副标题「车流穿行」；核心循环判定基于玩法描述（副标题「车流穿行」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "racing",
+      "reason": "车流中穿行"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "parkour",
+      "mechanics": [
+        "左右换道",
+        "逃亡"
+      ],
+      "evidence": "README 玩法描述可见：左右换道 / 逃亡"
+    }
+  ],
+  "themes": [
+    "小猫/城市高架"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「车流穿行」。副标题「车流穿行」"
+}

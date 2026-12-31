@@ -1,0 +1,32 @@
+{
+  "gameId": "onecoinstreet",
+  "title": "心动时刻",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/onecoinstreet",
+  "primary": {
+    "categoryId": "physics",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「弹射连击」；核心循环判定基于玩法描述（副标题「弹射连击」）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "physics",
+      "mechanics": [
+        "弹射",
+        "惯性控制"
+      ],
+      "evidence": "README 玩法描述可见：弹射 / 惯性控制"
+    }
+  ],
+  "themes": [
+    "街机/心动"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「弹射连击」。副标题「弹射连击」"
+}

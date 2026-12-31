@@ -1,0 +1,32 @@
+{
+  "gameId": "clockwing",
+  "title": "齿轮飞渡",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/clockwing",
+  "primary": {
+    "categoryId": "platformer",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「齿轮跳跃」；核心循环判定基于玩法描述（副标题「齿轮跳跃」，平台跳跃）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "platformer",
+      "mechanics": [
+        "二段跳",
+        "移动平台"
+      ],
+      "evidence": "README 玩法描述可见：二段跳 / 移动平台"
+    }
+  ],
+  "themes": [
+    "齿轮机械"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「齿轮跳跃」。副标题「齿轮跳跃」，平台跳跃"
+}

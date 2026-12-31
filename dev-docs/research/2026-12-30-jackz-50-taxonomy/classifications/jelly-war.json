@@ -1,0 +1,38 @@
+{
+  "gameId": "jelly-war",
+  "title": "蛋仔向前冲",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/jelly-war",
+  "primary": {
+    "categoryId": "auto-chess",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「合成布阵」；核心循环判定基于玩法描述（副标题「合成布阵」，合成+站位）"
+  },
+  "secondary": [
+    {
+      "categoryId": "musou",
+      "reason": "合成布阵 + 战斗"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "auto-chess",
+      "mechanics": [
+        "合成升星",
+        "阵容站位"
+      ],
+      "evidence": "README 玩法描述可见：合成升星 / 阵容站位"
+    }
+  ],
+  "themes": [
+    "蛋仔/卡通"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「合成布阵」。副标题「合成布阵」，合成+站位"
+}

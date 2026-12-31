@@ -1,0 +1,38 @@
+{
+  "gameId": "spaceport42",
+  "title": "四十二号太空港",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/spaceport42",
+  "primary": {
+    "categoryId": "city-automation",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「太空货运」；核心循环判定基于玩法描述（副标题「太空货运」，调度/物流核心）"
+  },
+  "secondary": [
+    {
+      "categoryId": "management",
+      "reason": "货运调度与仓储"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "city-automation",
+      "mechanics": [
+        "交通调度",
+        "仓储物流"
+      ],
+      "evidence": "README 玩法描述可见：交通调度 / 仓储物流"
+    }
+  ],
+  "themes": [
+    "太空港/货运"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「太空货运」。副标题「太空货运」，调度/物流核心"
+}

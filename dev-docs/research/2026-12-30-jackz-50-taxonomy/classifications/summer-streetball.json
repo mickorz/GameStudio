@@ -1,0 +1,31 @@
+{
+  "gameId": "summer-streetball",
+  "title": "夏日街篮",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/summer-streetball",
+  "primary": {
+    "categoryId": "sports",
+    "confidence": "high",
+    "evidence": "上游 README 副标题「三人篮球」；核心循环判定基于玩法描述（副标题「三人篮球」）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "sports",
+      "mechanics": [
+        "篮球"
+      ],
+      "evidence": "README 玩法描述可见：篮球"
+    }
+  ],
+  "themes": [
+    "夏日/街球"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「三人篮球」。副标题「三人篮球」"
+}

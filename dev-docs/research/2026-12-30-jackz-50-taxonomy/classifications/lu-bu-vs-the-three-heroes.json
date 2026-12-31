@@ -1,0 +1,38 @@
+{
+  "gameId": "lu-bu-vs-the-three-heroes",
+  "title": "吕布战三英",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/lu-bu-vs-the-three-heroes",
+  "primary": {
+    "categoryId": "fighting",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「马上格斗」；核心循环判定基于玩法描述（副标题「马上格斗」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "action",
+      "reason": "马上战斗与连招"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "fighting",
+      "mechanics": [
+        "投技",
+        "架势切换"
+      ],
+      "evidence": "README 玩法描述可见：投技 / 架势切换"
+    }
+  ],
+  "themes": [
+    "三国/吕布"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「马上格斗」。副标题「马上格斗」"
+}

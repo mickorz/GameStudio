@@ -1,0 +1,607 @@
+{
+  "mode": "multiple",
+  "root": "thirdparties/Jack-Z-TapTap-Play-Games",
+  "count": 50,
+  "games": [
+    {
+      "gameId": "amberpass",
+      "title": "琥珀关",
+      "subtitle": "观察与推理 · 观察辨错",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/amberpass",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/amberpass/README.md",
+        "excerpt": "1. 从上到下核对触角、胸针和每侧翅膀的斑点数。\r\n2. 全对向右划放行，有一处不同就左划退回，也可点印钮或按左右键。\r\n3. 验完十八张票，错三次下班。连对和快判有加分，后六张限时更短。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`shift.js`](./shift.js) 可以看到验票规则与轮次。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "breakline",
+      "title": "飞越陆家嘴",
+      "subtitle": "驾驶与穿行 · 绳索摆荡",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/breakline",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/breakline/README.md",
+        "excerpt": "1. 按住挂索，回升时松手抛飞，再按换索。\r\n2. 左右拖动转向，俯冲可以快速下降。\r\n3. 着陆结束计时，地图可选地标和每周飞行挑战。\r\n4. 鼠标或空格挂索，AD 转向，S 俯冲，M 地图。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/game.js`](./src/game.js) 是程序入口。\r\n- [`src/flight.js`](./src/flight.js) 可以看到挂索、摆荡与抛飞。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`THREE-LICENSE.txt`](./THREE-LICENSE.txt)",
+        "screenshots": 3,
+        "framework": "three.js 0.180.0"
+      }
+    },
+    {
+      "gameId": "cape-express",
+      "title": "海上列车",
+      "subtitle": "节奏与反应 · 道岔节奏",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/cape-express",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/cape-express/README.md",
+        "excerpt": "1. 车头进入绿色轨段时，按箭头左右滑动。\r\n2. 滑早或滑反会脱轨，太晚会撞上障碍。\r\n3. 每圈变换节奏，预告铃能看下一岔方向。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`route.mjs`](./route.mjs) 可以看到轨道分段与道岔方向。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "chongqing-night-ride",
+      "title": "重庆夜骑",
+      "subtitle": "驾驶与穿行 · 城市速降",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/chongqing-night-ride",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/chongqing-night-ride/README.md",
+        "excerpt": "1. 点画面出发，左右拖动转向，下滑刹车。\r\n2. 到双黄线附近上滑，腾空飞过矮栏。\r\n3. 青色高墙必须绕行，每次碰撞罚时 1.5 秒。\r\n4. 键盘 A、D 转向，S 刹车，空格起跳。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`course.js`](./course.js) 可以看到山城环线的赛道定义。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "cindy-beat-shift",
+      "title": "Cindy 的夏天",
+      "subtitle": "节奏与反应 · 四轨音游",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/cindy-beat-shift",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/cindy-beat-shift/README.md",
+        "excerpt": "1. 箭头底边触线时点同一列，长条按住到尾。\r\n2. 双箭头同时点，击中星标抓拍造型。\r\n3. 暂停可调速或选曲，电脑按 D F J K。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`rules.js`](./rules.js) 可以看到四轨谱面与命中判定。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "cindy-fishing",
+      "title": "猫爪有鱼",
+      "subtitle": "球场与竞技 · 张力钓鱼",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/cindy-fishing",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/cindy-fishing/README.md",
+        "excerpt": "1. 点一下抛竿，漂尖沉下时按住，电脑可用空格。\r\n2. 碰到斜纹就松手，指针回绿再收线。\r\n3. 在钓场选择三竿航线，在鱼册里追踪还没钓到的鱼。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`input.js`](./input.js) 可以看到从抛竿、咬钩到收线的输入处理。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "clockwing",
+      "title": "齿轮飞渡",
+      "subtitle": "节奏与反应 · 齿轮跳跃",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/clockwing",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/clockwing/README.md",
+        "excerpt": "1. 萤火虫转进青弧时点任意处，电脑也可按空格。\r\n2. 踩中金线得双分，连续三次补一颗心。\r\n3. 错过可以等下一圈，乱点扣心，飞过十八轮获胜。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`timing.js`](./timing.js) 可以看到起跳时机和落点计算。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "cloudpost",
+      "title": "云轨快递",
+      "subtitle": "驾驶与穿行 · 滑翔竞速",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/cloudpost",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/cloudpost/README.md",
+        "excerpt": "1. 左右拖动横移，电脑用 A、D 控制方向。\r\n2. 越过轨道厚边展开纸翼，空中仍可调整。\r\n3. 顺向落回下层滑面，抢先抵达邮局。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`physics.js`](./physics.js) 可以看到云轨滑行与离轨滑翔。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "coco-forest-adventure",
+      "title": "可可的森林冒险",
+      "subtitle": "故事与远行 · 营火生存",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/coco-forest-adventure",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/coco-forest-adventure/README.md",
+        "excerpt": "1. 点果树三次收木材，劈柴后给营火添柴。\r\n2. 点目标靠近钟或灯，再按动作确认。\r\n3. 黑潮时靠近火光，用伞赶走捣乱鬼。\r\n\r\n## 从哪里读代码\r\n\r\n- [`lantern/game/main.js`](./lantern/game/main.js) 是程序入口。\r\n- [`lantern/game/sim.js`](./lantern/game/sim.js) 可以看到营火、体力与森林探索的状态变化。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`lantern/game/ui/OFL.txt`](./lantern/game/ui/OFL.txt) · [`vendor/THREE-LICENSE`](./vendor/THREE-LICENSE) · [`vendor/woolgathering/LICENSE`](./vendor/woolgathering/LICENSE)",
+        "screenshots": 3,
+        "framework": "three.js 0.187.0"
+      }
+    },
+    {
+      "gameId": "eclipse-scar",
+      "title": "蚀痕",
+      "subtitle": "战斗与成长 · 擦身反击",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/eclipse-scar",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/eclipse-scar/README.md",
+        "excerpt": "1. 拖动或按方向键移动，靠近敌人会自动攻击。攒三影后松手回爆。\r\n2. 双影时在红印末拍松手剑返。按闪现或 Shift 躲避。\r\n3. 点击换武与武器技，或按数字 1 至 4 换武，E 出招。\r\n4. 击败每室末波首领，走入墙上的传送门。集齐四印进入黑日铸狱。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/game/combat.js`](./src/game/combat.js) 可以看到战斗中的动作、伤害与反馈。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSES.md`](./LICENSES.md)",
+        "screenshots": 3,
+        "framework": "three.js 0.180.0"
+      }
+    },
+    {
+      "gameId": "empty-cab",
+      "title": "空车",
+      "subtitle": "故事与远行 · 悬疑驾驶",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/empty-cab",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/empty-cab/README.md",
+        "excerpt": "1. 打表，点后视镜看乘客。按住油门或刹车，左右转向。\r\n2. 岔路选道，桥头决定靠边接电话还是开公频。\r\n3. 选择要签的证词，从小票回到此前的决定。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`game.js`](./game.js#L5854) 可以看到从小票回到先前决定的逻辑。\r\n- [`driveTick`](./game.js#L7744) 负责推进驾驶过程。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "farming-potatoes-on-mars",
+      "title": "我在火星种土豆",
+      "subtitle": "故事与远行 · 火星求生",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/farming-potatoes-on-mars",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/farming-potatoes-on-mars/README.md",
+        "excerpt": "1. 点火后左右修正，风暴中抢救补给。\r\n2. 搜探测器修电台，种土豆并回收废水。\r\n3. 第六日前接通飞船，争取三票后引导降落。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`game.js`](./game.js#L1809) 可以看到火箭起飞时的偏航、修正与失败判定。\r\n- [`art/orbit.js`](./art/orbit.js) 包含场景渲染与模型加载代码。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "firstorbit",
+      "title": "321！点火！",
+      "subtitle": "装配与模拟 · 火箭装配",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/firstorbit",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/firstorbit/README.md",
+        "excerpt": "1. 挑选部件，拖动旋转，对准接口后安装并锁紧。\r\n2. 五处锁紧后点火，等分离窗口亮起再按分离。\r\n3. 数字键选部件，方向键换型，回车安装，空格点火或分离。\r\n4. 失败后保留装配，换一件再试，通关后挑战更低成本。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`ascent.js`](./ascent.js) 可以看到火箭升空的各个阶段。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "frostpair",
+      "title": "雪狐双径",
+      "subtitle": "观察与推理 · 双角色推演",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/frostpair",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/frostpair/README.md",
+        "excerpt": "1. 滑动或点方向键，两只狐狸上下同步，左右反向。\r\n2. 树和边缘会挡住一只，避开红色裂冰。\r\n3. 同时站上同色灯台即过关，可撤步、选关。\r\n4. 最短路且不用提示或撤步得三星，电脑用方向键。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`logic.js`](./logic.js) 可以看到双狐的同步移动与阻挡规则。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "gadget-reborn",
+      "title": "重生吧！电子君！",
+      "subtitle": "装配与模拟 · 电器装配",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/gadget-reborn",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/gadget-reborn/README.md",
+        "excerpt": "1. 拖动零件，或选好零件再点安装处。\r\n2. 观察槽口，先装内部再盖上外壳。\r\n3. 不限时，尝试步数越少星级越高。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`assembly.js`](./assembly.js) 可以看到零件安装和装配进度。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "gadget-slice",
+      "title": "毁灭吧！电子君！",
+      "subtitle": "装配与模拟 · 连斩拆解",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/gadget-slice",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/gadget-slice/README.md",
+        "excerpt": "1. 划过飞起的电器，一划多台有加分。\r\n2. 切过亮点后换向补刀，躲开黑色炸弹。\r\n3. 三颗心挑战高分，避开炸弹，在拆机柜试切。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`slice.mjs`](./slice.mjs) 可以看到滑动切割的几何处理。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "gentle-max",
+      "title": "温柔的麦克斯",
+      "subtitle": "驾驶与穿行 · 计时拉力",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/gentle-max",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/gentle-max/README.md",
+        "excerpt": "1. 点按或横拖转向，拾蓝罐后点氮气或按空格冲刺（最多存3罐）。\r\n2. 限时过闸得一星，达成技巧得二星，零碰撞达时限冲三星。\r\n3. 六段集满八星夺杯。打开执照可以更换车漆，也能选择单段竞速。\r\n4. 接力从下段评星，奖杯按剩余完整赛段计算。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`race.js`](./race.js) 可以看到赛段计时和驾驶状态。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "giltspur",
+      "title": "金脉小火车",
+      "subtitle": "观察与推理 · 一笔铺轨",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/giltspur",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/giltspur/README.md",
+        "excerpt": "1. 点相邻矿柱、连续拖动或按方向键，逐格铺轨。\r\n2. 每格只走一次，采完金矿再进旗门。断路可撤销。\r\n3. 亲手铺满且不用提示和撤销得三星。\r\n4. 每步计 100 分，撤销扣 12 分，提示扣 50 分。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`line.js`](./line.js) 可以看到铺轨路径与通关规则。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "halo-herd",
+      "title": "萌龙大作战",
+      "subtitle": "球场与竞技 · 追逐吞食",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/halo-herd",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/halo-herd/README.md",
+        "excerpt": "1. 拖摇杆追绿圈、躲红圈，吃果实长大。\r\n2. 左键冲刺会掉果，右键分裂向前扑。\r\n3. 分身八秒后松杆聚拢，五分钟比总质量。\r\n4. 电脑端用 WASD 移动，空格冲刺，E 分裂。同一浏览器的多个标签页可通过 SharedWorker 加入同一局，浏览器需支持该功能。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`motion.js`](./motion.js) 可以看到幼龙在移动时的身体姿态。\r\n- [`shared.js`](./shared.js) 在同源标签页之间共享房间。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "jelly-war",
+      "title": "蛋仔向前冲",
+      "subtitle": "战斗与成长 · 合成布阵",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/jelly-war",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/jelly-war/README.md",
+        "excerpt": "1. 点击底部的 Spin 转动转盘，领取奖励后自动迎战下一波。\r\n2. 招募或训练事件从三个选项中选一个。\r\n3. 三只同名同星伙伴合成升星，最高三星。\r\n4. 把近战拖到前排，把远程放进后排三格。可以回营地补员。\r\n\r\n## 从哪里读代码\r\n\r\n- [`app.js`](./app.js) 是程序入口。\r\n- [`combat.js`](./combat.js) 可以看到蛋仔队伍的战斗结算。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "kilncurve",
+      "title": "一刀成器",
+      "subtitle": "装配与模拟 · 陶艺修坯",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/kilncurve",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/kilncurve/README.md",
+        "excerpt": "1. 按住陶坯沿任一侧青线慢削，贴合变金，见红立即松手。\r\n2. 修满进度自动上釉，点击接着做下一件，共八件。\r\n3. 无损可集印，底部起刀、一次不松、12 秒内各加一印。\r\n4. 键盘用 WASD 移刀，按住空格切削，回车继续。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`clay.js`](./clay.js) 可以看到陶器轮廓与成器评价。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "kitten-on-the-overpass",
+      "title": "小奶猫下高架",
+      "subtitle": "驾驶与穿行 · 车流穿行",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/kitten-on-the-overpass",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/kitten-on-the-overpass/README.md",
+        "excerpt": "1. 左右滑动，或用方向键和 A、D 横移。\r\n2. 轻滑一步到虚线，再滑一步换车道。\r\n3. 看橙色转向灯，等长车车尾通过再横移。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/route.js`](./src/route.js) 可以看到高架道路和车流状态。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`assets/credits.json`](./assets/credits.json) · [`assets/fflate-LICENSE.txt`](./assets/fflate-LICENSE.txt) · [`assets/OFL.txt`](./assets/OFL.txt) · [`assets/three-LICENSE.txt`](./assets/three-LICENSE.txt) · [`credits.txt`](./credits.txt) · [`LICENSES.md`](./LICENSES.md)",
+        "screenshots": 3,
+        "framework": "three.js 0.188.0"
+      }
+    },
+    {
+      "gameId": "lu-bu-vs-the-three-heroes",
+      "title": "吕布战三英",
+      "subtitle": "战斗与成长 · 马上格斗",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/lu-bu-vs-the-three-heroes",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/lu-bu-vs-the-three-heroes/README.md",
+        "excerpt": "1. 左手控马，按住出戟追击。\r\n2. 金闪时点格挡，再出戟反击。\r\n3. 冲锋避开怒喝，击破三将拼用时。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/sim.js`](./src/sim.js) 可以看到骑乘战斗的状态与判定。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`assets/OFL.txt`](./assets/OFL.txt) · [`THREE-LICENSE.txt`](./THREE-LICENSE.txt)",
+        "screenshots": 3,
+        "framework": "three.js 0.187.0"
+      }
+    },
+    {
+      "gameId": "lunabell",
+      "title": "月港缓降",
+      "subtitle": "节奏与反应 · 反推着陆",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/lunabell",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/lunabell/README.md",
+        "excerpt": "1. 点一下出发，按住减速，松开加速下降。\r\n2. 箭头变绿且双脚对准台面时落地。\r\n3. 省燃料、落得轻、靠中心能多得分，连过八港。\r\n4. 电脑按住空格或鼠标左键。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`flight.js`](./flight.js) 可以看到反推、燃料和着陆判定。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "mistpaw",
+      "title": "雾桥爪印",
+      "subtitle": "观察与推理 · 路径记忆",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/mistpaw",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/mistpaw/README.md",
+        "excerpt": "1. 看清全部金爪，再点最近一排的金爪起跳。\r\n2. 起跳后爪印消失，每次选左中右一列。\r\n3. 每局两次摇铃重照，省铃过桥有额外分。\r\n4. 电脑用 A S D 或方向左右和空格，B 摇铃。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`path.js`](./path.js) 可以看到桥上各排落点的生成。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "mobile-euro-truck",
+      "title": "我在手机玩欧卡",
+      "subtitle": "驾驶与穿行 · 卡车巡航",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/mobile-euro-truck",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/mobile-euro-truck/README.md",
+        "excerpt": "1. 看准空档左滑借道，超过整辆车后右滑并回。无碰撞才计入连续超车。\r\n2. 上推加速，下拉刹车，松手恢复巡航。\r\n3. 底栏换台、换天气。超车并回收集印章，暂停查看手账。\r\n4. 电脑用方向键驾驶，R 换台，W 切换天气。\r\n\r\n## 从哪里读代码\r\n\r\n- [`drive.js`](./drive.js) 是程序入口。\r\n- [`road.js`](./road.js) 可以看到公路和路边景物的渲染。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "night-taxi",
+      "title": "我在夜里开滴滴",
+      "subtitle": "故事与远行 · 夜班悬疑",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/night-taxi",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/night-taxi/README.md",
+        "excerpt": "1. 上推加速，下拉刹车，到站下拉一次靠边。\r\n2. 点镜子观察，留意乘客要求，点手机操作。\r\n3. 暂停可降低惊吓，夜班簿可回看及重跑。\r\n4. 方向键驾驶，M 看镜子，回车操作，空格暂停。\r\n\r\n## 从哪里读代码\r\n\r\n- [`ride.js`](./ride.js) 是程序入口。\r\n- [`orders.js`](./orders.js) 可以看到订单、乘客和故事分支。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "night-taxi-2",
+      "title": "我在夜里开滴滴 2",
+      "subtitle": "故事与远行 · 公路怪谈",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/night-taxi-2",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/night-taxi-2/README.md",
+        "excerpt": "1. 左滑借道超车，右滑并回避让。到站点手机靠边。\r\n2. 上推加速，轻拉慢行。白巾椅前下拉到底按住换物。\r\n3. 点镜子细看，暂停可切换轻缓模式，夜班簿可重跑。\r\n4. 方向键驾驶，S 慢行，M 看镜，回车操作，空格暂停。\r\n\r\n## 从哪里读代码\r\n\r\n- [`ride.js`](./ride.js) 是程序入口。\r\n- [`traffic.js`](./traffic.js) 可以看到夜路中迎面车辆的行为。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "onecoinstreet",
+      "title": "心动时刻",
+      "subtitle": "节奏与反应 · 弹射连击",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/onecoinstreet",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/onecoinstreet/README.md",
+        "excerpt": "1. 点机台发射，也可反向拉开后松手。\r\n2. 白圈变金时点屏幕，点另一台还能指定去向。\r\n3. 躲开红刺，掉到琴键时点一下救回。\r\n4. 集满心后收分或再打两拍翻倍，菜单可进经典街。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`physics.js`](./physics.js) 可以看到硬币弹射轨迹与碰撞。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "pearlpuff",
+      "title": "河豚喷泉",
+      "subtitle": "节奏与反应 · 水流接力",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/pearlpuff",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/pearlpuff/README.md",
+        "excerpt": "1. 点左中右任一列，水流把河豚托向那一列。键盘用 A S D。\r\n2. 追到珍珠得分，出现感叹号后越晚起跳，加分越高。碰红刺损一颗心。\r\n3. 每四珠下沉加速，留意最后四颗游动的珠子。集满十二颗获胜。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`tide.js`](./tide.js) 可以看到水流托举与下落。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "pelican-pedal",
+      "title": "飞骑鹈鹕",
+      "subtitle": "节奏与反应 · 单键飞行",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/pelican-pedal",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/pelican-pedal/README.md",
+        "excerpt": "1. 点一下屏幕，扇翅向上飞一段。\r\n2. 不点自然回落，长按只飞一次。\r\n3. 穿过海港障碍得分，碰撞即结束。\r\n4. 电脑单击鼠标或轻按空格也能飞。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`physics.js`](./physics.js) 可以看到扇翅、重力和障碍碰撞。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`music/GeneralUser-LICENSE.txt`](./music/GeneralUser-LICENSE.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "peters-parallel-worlds",
+      "title": "Peter的平行宇宙",
+      "subtitle": "故事与远行 · 互动叙事",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/peters-parallel-worlds",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/peters-parallel-worlds/README.md",
+        "excerpt": "1. 按住车票，拖入日蚀。\r\n2. 上划穿越百年，触碰水面俯冲。\r\n3. 深潜按住双环，追鱼拨星，合环时松手回家。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/journey.js`](./src/journey.js) 可以看到旅程各段的节奏与场景过渡。\r\n- 构建配置见 [`vite.config.js`](./vite.config.js) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`CREDITS.txt`](./CREDITS.txt) · [`public/CODEVEMBER-LICENSE`](./public/CODEVEMBER-LICENSE) · [`public/MESHOPT-LICENSE`](./public/MESHOPT-LICENSE) · [`public/THREE-LICENSE`](./public/THREE-LICENSE) · [`public/TOKYO-CREDITS.md`](./public/TOKYO-CREDITS.md) · [`public/TOKYO-LICENSE`](./public/TOKYO-LICENSE) · [`public/VRM-LICENSE`](./public/VRM-LICENSE)",
+        "screenshots": 3,
+        "framework": "three.js 0.187.0"
+      }
+    },
+    {
+      "gameId": "portersway",
+      "title": "行李天平",
+      "subtitle": "装配与模拟 · 杠杆平衡",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/portersway",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/portersway/README.md",
+        "excerpt": "1. 点按或左右拖动金轮，对准白针保持平衡。\r\n2. 金星预告新重心，落箱前移过去得连击。\r\n3. 提走箱子也会变重心，倾斜太久就会翻车。\r\n4. 稳住十八次装卸，电脑用左右键或鼠标。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`balance.js`](./balance.js) 可以看到行李重量和杠杆平衡。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "prismrelay",
+      "title": "棱光接力",
+      "subtitle": "观察与推理 · 光路交换",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/prismrelay",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/prismrelay/README.md",
+        "excerpt": "1. 点击双箭头交换两束光，再点交叉恢复直通。\r\n2. 让下方插槽全部亮起。最短解三星，接手或用提示得一星。\r\n3. 方向键选闸，空格切换，R 重试。\r\n4. 最短解得满分，多走一步扣 30 分，使用提示会扣分。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`logic.js`](./logic.js) 可以看到交换光束与判断连通。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "prismrook",
+      "title": "星匣对影",
+      "subtitle": "观察与推理 · 空间投影",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/prismrook",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/prismrook/README.md",
+        "excerpt": "1. 上下左右滑动，或点箭头、按方向键转九十度。\r\n2. 长按看前后层，重叠只占一孔，填满青孔且不留余星。\r\n3. 十二锁逐步收紧步数，最短解双分，求提示会扣奖励。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`locks.js`](./locks.js) 可以看到星锁关卡、步数与奖励。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "return-to-galaxy",
+      "title": "重返银河",
+      "subtitle": "战斗与成长 · 平台探索",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/return-to-galaxy",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/return-to-galaxy/README.md",
+        "excerpt": "1. 左侧摇杆移动，A 跳跃，B 射击。\r\n2. 用导弹破坏障碍，变成小球后可以穿过狭窄通道。\r\n3. 电脑端可用方向键移动，配合空格、J 和 K 操作。\r\n\r\n## 从哪里读代码\r\n\r\n- [`source/app.js`](./source/app.js) 是程序入口。\r\n- [`scripts/main.lua`](./scripts/main.lua) 可以看到Lua 游戏循环与关卡状态。\r\n- [`scripts/game/`](./scripts/game/) 存放角色、物理、战斗和关卡脚本。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`scripts/rendering/CreditsRenderer.lua`](./scripts/rendering/CreditsRenderer.lua) · [`THIRD-PARTY-NOTICES.txt`](./THIRD-PARTY-NOTICES.txt) · [`WASMOON-LICENSE.txt`](./WASMOON-LICENSE.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "ride-to-the-end",
+      "title": "骑到世界尽头",
+      "subtitle": "驾驶与穿行 · 公路漫游",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/ride-to-the-end",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/ride-to-the-end/README.md",
+        "excerpt": "1. 上滑加速，下滑减速或停车。\r\n2. 左右滑绕到动物身后，注意落在最后的幼崽。\r\n3. 安全骑行的公里数就是得分，暂停可翻看沿途手记。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/sky-timing.js`](./src/sky-timing.js) 可以看到沿途天色变化的节奏。\r\n- 构建配置见 [`vite.config.js`](./vite.config.js) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`THREE-LICENSE.txt`](./THREE-LICENSE.txt) · [`VRM-LICENSE.txt`](./VRM-LICENSE.txt)",
+        "screenshots": 3,
+        "framework": "three.js 0.187.0"
+      }
+    },
+    {
+      "gameId": "ridge-bmx",
+      "title": "山野狂飙",
+      "subtitle": "驾驶与穿行 · 越野摩托",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/ridge-bmx",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/ridge-bmx/README.md",
+        "excerpt": "1. 左右滑动切换车辙，上滑起跳，下滑贴地侧滑。\r\n2. 换道避车，跳过倒木、落石和断沟，侧滑过横梁。\r\n3. 每颗星星计 1 分，碰撞结束。电脑可用 WASD。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`trail.js`](./trail.js) 可以看到山道的路段和障碍安排。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`ASSETS.md`](./ASSETS.md) · [`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "rinse-it-clean",
+      "title": "不冲干净不舒服",
+      "subtitle": "装配与模拟 · 清洗模拟",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/rinse-it-clean",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/rinse-it-clean/README.md",
+        "excerpt": "1. 点泡沫或水枪换枪。按住摇杆喷射，推动瞄准。\r\n2. 松手停喷。拖空地绕车，点进度找残泥。\r\n3. 方向键瞄准，空格喷射，F 换枪，Q E 绕车，W S 调高度。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/spray.js`](./src/spray.js) 可以看到水枪、泡沫与冲洗效果。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`CREDITS.md`](./CREDITS.md) · [`public/notices.json`](./public/notices.json)",
+        "screenshots": 3,
+        "framework": "three.js 0.180.0"
+      }
+    },
+    {
+      "gameId": "river-of-words",
+      "title": "孺子可教",
+      "subtitle": "观察与推理 · 汉字解谜",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/river-of-words",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/river-of-words/README.md",
+        "excerpt": "1. 点朱印进关，过关后跟着金线，点亮下一关。\r\n2. 顺着字灯连句行舟，两岸的小故事可以选玩。\r\n3. 跟着金鲤绕路收集更多词，点夫子可重听。\r\n4. 用方向键挑灯，空格确认，P 键暂停。\r\n\r\n## 从哪里读代码\r\n\r\n- [`play.js`](./play.js) 是程序入口。\r\n- [`lesson.js`](./lesson.js) 可以看到字灯关卡的答题和进度。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`fonts/Ma-OFL.txt`](./fonts/Ma-OFL.txt) · [`fonts/Noto-OFL.txt`](./fonts/Noto-OFL.txt) · [`packs/three-license.txt`](./packs/three-license.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "run-in-2046",
+      "title": "跑酷2046",
+      "subtitle": "驾驶与穿行 · 高空跑酷",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/run-in-2046",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/run-in-2046/README.md",
+        "excerpt": "1. 打开即跑，左右滑动选路，向上跳跃，向下滑铲。\r\n2. 在弧墙或滑索末端上滑，争取脱离特技。\r\n3. 穿过枢纽进入更快的下一圈，撞障或坠落结算积分。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`course.js`](./course.js) 可以看到跑道推进、越障与计分事件。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`THREE-LICENSE.txt`](./THREE-LICENSE.txt)",
+        "screenshots": 3,
+        "framework": "three.js 0.187.0"
+      }
+    },
+    {
+      "gameId": "season-trace",
+      "title": "四季狙击",
+      "subtitle": "战斗与成长 · 观察狙击",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/season-trace",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/season-trace/README.md",
+        "excerpt": "1. 认准悬赏目标，点人物开镜，按开火。\r\n2. 双指变焦，滑动微调。爆头有额外赏金。\r\n3. 点左下枪名进入军械库，升级或装备消音器。\r\n4. Z 开关镜，空格开火，Q 换季，E 触发信号。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`cases.js`](./cases.js) 可以看到悬赏关卡与目标安排。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`vendor/THREE-LICENSE.txt`](./vendor/THREE-LICENSE.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "solo-hunt",
+      "title": "我独自打怪",
+      "subtitle": "战斗与成长 · 装备构筑",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/solo-hunt",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/solo-hunt/README.md",
+        "excerpt": "1. 拖动行走自动普攻，停下自动放技能。\r\n2. 擦亮一两盏灯收盾，串满三盏松手连爆。\r\n3. 过光门换景，收集同系装备，花炉灰刻印强化。\r\n4. 键盘可用 WASD 移动，空格暂停。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`combat.js`](./combat.js) 可以看到怪群战斗和伤害结算。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "spaceport42",
+      "title": "四十二号太空港",
+      "subtitle": "装配与模拟 · 太空货运",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/spaceport42",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/spaceport42/README.md",
+        "excerpt": "1. 点亮色必运件，再装货到最低吨位。灰卡按四成计价。\r\n2. 向翘起侧拖配重，制动减振，夹紧护货。点偏载预览中转重心。\r\n3. 最后五秒保持水平，按住接驳一秒。六班建成太空港。\r\n4. 键盘 A D 配重，S 回中，空格制动，F 夹紧，E 接驳。\r\n\r\n## 从哪里读代码\r\n\r\n- [`game.js`](./game.js) 是程序入口。\r\n- [`rules.js`](./rules.js) 可以看到配货与运输关卡的规则。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "storybook-rumble",
+      "title": "童话镇大乱斗",
+      "subtitle": "球场与竞技 · 八人混战",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/storybook-rumble",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/storybook-rumble/README.md",
+        "excerpt": "1. 左手摇杆移动，右手点按普攻。\r\n2. 按住普攻蓄力，拖动瞄准，松手出招。\r\n3. 大招充满后释放，活到最后夺冠。\r\n4. 点闪现向前跳 5 个身位，冷却 10 秒。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/sim.js`](./src/sim.js) 可以看到角色移动、攻击与对局模拟。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`src/vendor/LICENSE-Three.txt`](./src/vendor/LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "summer-streetball",
+      "title": "夏日街篮",
+      "subtitle": "球场与竞技 · 三人篮球",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/summer-streetball",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/summer-streetball/README.md",
+        "excerpt": "1. 左手移动，右手点突破，滑动传球指定队友。\r\n2. 按住投篮，绿区松手。轻点假投。\r\n3. 抢断后反向快攻，传球后自动控制接球队员。\r\n4. 全场90秒，先得15分或到时领先胜。暂停可切半场。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/match.js`](./src/match.js) 可以看到攻防切换、投篮与球权变化。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`vendor/LICENSE-Three.txt`](./vendor/LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "tideclaw",
+      "title": "双钳守潮",
+      "subtitle": "节奏与反应 · 双钳接物",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/tideclaw",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/tideclaw/README.md",
+        "excerpt": "1. 横拖蟹身或按左右键，让任意钳口对准金海星。\r\n2. 紫海胆要从两钳之间或外侧放走，刺中或漏星都掉一心。\r\n3. 撑过十六波，接得越准、连续越久越高分。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`tide.js`](./tide.js) 可以看到海星和海胆的下落波次。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "tiny-smash-king",
+      "title": "小小破坏王",
+      "subtitle": "战斗与成长 · 冲刺破坏",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/tiny-smash-king",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/tiny-smash-king/README.md",
+        "excerpt": "1. 滑动屏幕移动，停下自动砸。\r\n2. 按住冲刺键蓄力，松手冲刺。\r\n3. 破坏度相同，用时短的赢。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/physics.js`](./src/physics.js) 可以看到碰撞与破坏物体的物理计算。\r\n- 构建配置见 [`build.mjs`](./build.mjs) 和 [`package.json`](./package.json)。\r\n\r\n## 本地运行\r\n\r\n使用 Node.js 24、npm 和 Python 3。在当前游戏目录执行以下命令。\r\n\r\n```sh\r\nnpm install\r\nnpm run build\r\npython -m http.server 8000 --bind 127.0.0.1 --directory dist\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`THREE-LICENSE.txt`](./THREE-LICENSE.txt)",
+        "screenshots": 3,
+        "framework": "three.js 0.180.0"
+      }
+    },
+    {
+      "gameId": "wirechime",
+      "title": "雨巷弦灯",
+      "subtitle": "观察与推理 · 重力布线",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/wirechime",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/wirechime/README.md",
+        "excerpt": "1. 拖鸟到空位，或先点鸟再点空位。脚下圆点越多，压得越深。\r\n2. 箭头指示灯要升还是降，全部变成对勾即过关。\r\n3. 方向键选位置，空格确认，R 重试，H 提示。\r\n4. 最短步数每步100分，额外一步扣30，提示扣50。\r\n\r\n## 从哪里读代码\r\n\r\n- [`main.js`](./main.js) 是程序入口。\r\n- [`wire.js`](./wire.js) 可以看到鸟的重量如何影响弦灯高度。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`LICENSE-Three.txt`](./LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    },
+    {
+      "gameId": "zero-toss",
+      "title": "欢乐躲避球",
+      "subtitle": "球场与竞技 · 团队躲避球",
+      "dir": "thirdparties/Jack-Z-TapTap-Play-Games/games/zero-toss",
+      "evidence": {
+        "readmePath": "thirdparties/Jack-Z-TapTap-Play-Games/games/zero-toss/README.md",
+        "excerpt": "1. 横拖移动，快速横划闪身。\r\n2. 持球按稳后左右选角，松手投掷。\r\n3. 空手轻点接杀，持球点传给队友。\r\n4. 每局 50 秒，先赢两局获胜。\r\n\r\n## 从哪里读代码\r\n\r\n- [`src/main.js`](./src/main.js) 是程序入口。\r\n- [`src/match.js`](./src/match.js) 可以看到投球、闪避与接球的回合逻辑。\r\n- 网页入口是 [`index.html`](./index.html)。\r\n\r\n## 本地运行\r\n\r\n在当前游戏目录启动一个静态服务器。下面以 Python 3 为例。\r\n\r\n```sh\r\npython -m http.server 8000 --bind 127.0.0.1\r\n```\r\n\r\n在浏览器中打开 [本地游戏](http://127.0.0.1:8000/)。结束时在终端按 `Ctrl+C`。\r\n\r\n## 素材与依赖\r\n\r\n[`vendor/LICENSE-Three.txt`](./vendor/LICENSE-Three.txt)",
+        "screenshots": 3,
+        "framework": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "gameId": "tiny-smash-king",
+  "title": "小小破坏王",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/tiny-smash-king",
+  "primary": {
+    "categoryId": "action",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「冲刺破坏」；核心循环判定基于玩法描述（副标题「冲刺破坏」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "musou",
+      "reason": "冲刺与破坏"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "action",
+      "mechanics": [
+        "连招",
+        "部位破坏"
+      ],
+      "evidence": "README 玩法描述可见：连招 / 部位破坏"
+    }
+  ],
+  "themes": [
+    "破坏/小国王"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「冲刺破坏」。副标题「冲刺破坏」"
+}

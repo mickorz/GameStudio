@@ -1,0 +1,31 @@
+{
+  "gameId": "halo-herd",
+  "title": "萌龙大作战",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/halo-herd",
+  "primary": {
+    "categoryId": "multiplayer-competitive",
+    "confidence": "low",
+    "evidence": "上游 README 副标题「追逐吞食」；核心循环判定基于玩法描述（副标题「追逐吞食」，推测为多人追逐吞食；单/多人未确认）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "multiplayer-competitive",
+      "mechanics": [
+        "抢尾巴"
+      ],
+      "evidence": "README 玩法描述可见：抢尾巴"
+    }
+  ],
+  "themes": [
+    "萌龙"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「追逐吞食」。副标题「追逐吞食」，推测为多人追逐吞食；单/多人未确认"
+}

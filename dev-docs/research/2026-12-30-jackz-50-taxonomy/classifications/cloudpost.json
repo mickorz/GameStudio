@@ -1,0 +1,37 @@
+{
+  "gameId": "cloudpost",
+  "title": "云轨快递",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/cloudpost",
+  "primary": {
+    "categoryId": "platformer",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「滑翔竞速」；核心循环判定基于玩法描述（滑翔移动 + 竞速计时）"
+  },
+  "secondary": [
+    {
+      "categoryId": "racing",
+      "reason": "滑翔路线与竞速"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "platformer",
+      "mechanics": [
+        "滑翔"
+      ],
+      "evidence": "README 玩法描述可见：滑翔"
+    }
+  ],
+  "themes": [
+    "云轨/快递"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「滑翔竞速」。滑翔移动 + 竞速计时"
+}

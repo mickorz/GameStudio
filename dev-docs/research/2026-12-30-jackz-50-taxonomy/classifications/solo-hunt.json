@@ -1,0 +1,38 @@
+{
+  "gameId": "solo-hunt",
+  "title": "我独自打怪",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/solo-hunt",
+  "primary": {
+    "categoryId": "roguelike",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「装备构筑」；核心循环判定基于玩法描述（副标题「装备构筑」，肉鸽式成长）"
+  },
+  "secondary": [
+    {
+      "categoryId": "action",
+      "reason": "装备构筑 + 战斗"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "roguelike",
+      "mechanics": [
+        "随机奖励",
+        "遗物组合"
+      ],
+      "evidence": "README 玩法描述可见：随机奖励 / 遗物组合"
+    }
+  ],
+  "themes": [
+    "奇幻/独行"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「装备构筑」。副标题「装备构筑」，肉鸽式成长"
+}

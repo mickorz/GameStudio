@@ -1,0 +1,31 @@
+{
+  "gameId": "mistpaw",
+  "title": "雾桥爪印",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/mistpaw",
+  "primary": {
+    "categoryId": "casual-puzzle",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「路径记忆」；核心循环判定基于玩法描述（副标题「路径记忆」，记忆类玩法）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "casual-puzzle",
+      "mechanics": [
+        "记忆翻牌"
+      ],
+      "evidence": "README 玩法描述可见：记忆翻牌"
+    }
+  ],
+  "themes": [
+    "雾桥/爪印"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「路径记忆」。副标题「路径记忆」，记忆类玩法"
+}

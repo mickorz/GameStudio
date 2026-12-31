@@ -1,0 +1,31 @@
+{
+  "gameId": "gadget-reborn",
+  "title": "重生吧！电子君！",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/gadget-reborn",
+  "primary": {
+    "categoryId": "casual-puzzle",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「电器装配」；核心循环判定基于玩法描述（核心为拆装电器）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "casual-puzzle",
+      "mechanics": [
+        "拆装"
+      ],
+      "evidence": "README 玩法描述可见：拆装"
+    }
+  ],
+  "themes": [
+    "电器/修理"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「电器装配」。核心为拆装电器"
+}

@@ -1,0 +1,31 @@
+{
+  "gameId": "tideclaw",
+  "title": "双钳守潮",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/tideclaw",
+  "primary": {
+    "categoryId": "physics",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「双钳接物」；核心循环判定基于玩法描述（双钳接物＝落点/惯性控制）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "physics",
+      "mechanics": [
+        "惯性控制"
+      ],
+      "evidence": "README 玩法描述可见：惯性控制"
+    }
+  ],
+  "themes": [
+    "螃蟹/潮汐"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「双钳接物」。双钳接物＝落点/惯性控制"
+}

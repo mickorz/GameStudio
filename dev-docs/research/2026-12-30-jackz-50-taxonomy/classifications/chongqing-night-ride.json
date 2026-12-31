@@ -1,0 +1,32 @@
+{
+  "gameId": "chongqing-night-ride",
+  "title": "重庆夜骑",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/chongqing-night-ride",
+  "primary": {
+    "categoryId": "racing",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「城市速降」；核心循环判定基于玩法描述（城市速降骑行，按时间/路线推进）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "racing",
+      "mechanics": [
+        "计时赛",
+        "抄近道"
+      ],
+      "evidence": "README 玩法描述可见：计时赛 / 抄近道"
+    }
+  ],
+  "themes": [
+    "重庆城市夜景"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「城市速降」。城市速降骑行，按时间/路线推进"
+}

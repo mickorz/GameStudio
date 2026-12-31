@@ -1,0 +1,31 @@
+{
+  "gameId": "giltspur",
+  "title": "金脉小火车",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/giltspur",
+  "primary": {
+    "categoryId": "spatial-puzzle",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「一笔铺轨」；核心循环判定基于玩法描述（副标题「一笔铺轨」，一笔画铺轨）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "spatial-puzzle",
+      "mechanics": [
+        "一笔画"
+      ],
+      "evidence": "README 玩法描述可见：一笔画"
+    }
+  ],
+  "themes": [
+    "金矿/小火车"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「一笔铺轨」。副标题「一笔铺轨」，一笔画铺轨"
+}

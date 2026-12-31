@@ -1,0 +1,37 @@
+{
+  "gameId": "storybook-rumble",
+  "title": "童话镇大乱斗",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/storybook-rumble",
+  "primary": {
+    "categoryId": "multiplayer-competitive",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「八人混战」；核心循环判定基于玩法描述（副标题「八人混战」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "fighting",
+      "reason": "近战混战"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "multiplayer-competitive",
+      "mechanics": [
+        "团队资源争夺"
+      ],
+      "evidence": "README 玩法描述可见：团队资源争夺"
+    }
+  ],
+  "themes": [
+    "童话镇"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「八人混战」。副标题「八人混战」"
+}

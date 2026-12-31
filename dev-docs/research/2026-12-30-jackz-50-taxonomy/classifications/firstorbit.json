@@ -1,0 +1,32 @@
+{
+  "gameId": "firstorbit",
+  "title": "321！点火！",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/firstorbit",
+  "primary": {
+    "categoryId": "sandbox-creation",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「火箭装配」；核心循环判定基于玩法描述（核心是装配火箭并试射）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "sandbox-creation",
+      "mechanics": [
+        "载具拼装",
+        "自定义挑战"
+      ],
+      "evidence": "README 玩法描述可见：载具拼装 / 自定义挑战"
+    }
+  ],
+  "themes": [
+    "航天/火箭"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「火箭装配」。核心是装配火箭并试射"
+}

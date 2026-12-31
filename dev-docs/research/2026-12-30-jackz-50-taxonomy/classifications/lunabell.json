@@ -1,0 +1,32 @@
+{
+  "gameId": "lunabell",
+  "title": "月港缓降",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/lunabell",
+  "primary": {
+    "categoryId": "physics",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「反推着陆」；核心循环判定基于玩法描述（反推着陆＝推力与惯性控制）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "physics",
+      "mechanics": [
+        "惯性控制",
+        "平衡"
+      ],
+      "evidence": "README 玩法描述可见：惯性控制 / 平衡"
+    }
+  ],
+  "themes": [
+    "月港/飞行器"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「反推着陆」。反推着陆＝推力与惯性控制"
+}

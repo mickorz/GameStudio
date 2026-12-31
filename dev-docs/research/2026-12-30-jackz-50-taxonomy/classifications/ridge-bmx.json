@@ -1,0 +1,32 @@
+{
+  "gameId": "ridge-bmx",
+  "title": "山野狂飙",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/ridge-bmx",
+  "primary": {
+    "categoryId": "racing",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「越野摩托」；核心循环判定基于玩法描述（副标题「越野摩托」）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "racing",
+      "mechanics": [
+        "漂移",
+        "抄近道"
+      ],
+      "evidence": "README 玩法描述可见：漂移 / 抄近道"
+    }
+  ],
+  "themes": [
+    "山野/越野摩托"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「越野摩托」。副标题「越野摩托」"
+}

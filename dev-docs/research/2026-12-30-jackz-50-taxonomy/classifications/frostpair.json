@@ -1,0 +1,37 @@
+{
+  "gameId": "frostpair",
+  "title": "雪狐双径",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/frostpair",
+  "primary": {
+    "categoryId": "time-manipulation",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「双角色推演」；核心循环判定基于玩法描述（副标题「双角色推演」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "spatial-puzzle",
+      "reason": "双角色协同解谜"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "time-manipulation",
+      "mechanics": [
+        "分身协作"
+      ],
+      "evidence": "README 玩法描述可见：分身协作"
+    }
+  ],
+  "themes": [
+    "雪原/雪狐"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「双角色推演」。副标题「双角色推演」"
+}

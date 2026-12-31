@@ -1,0 +1,38 @@
+{
+  "gameId": "peters-parallel-worlds",
+  "title": "Peter的平行宇宙",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/peters-parallel-worlds",
+  "primary": {
+    "categoryId": "narrative-mystery",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「互动叙事」；核心循环判定基于玩法描述（副标题「互动叙事」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "time-manipulation",
+      "reason": "平行世界设定"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "narrative-mystery",
+      "mechanics": [
+        "分支对话",
+        "多视角"
+      ],
+      "evidence": "README 玩法描述可见：分支对话 / 多视角"
+    }
+  ],
+  "themes": [
+    "平行宇宙"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「互动叙事」。副标题「互动叙事」"
+}

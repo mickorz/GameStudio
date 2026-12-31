@@ -1,0 +1,39 @@
+{
+  "gameId": "run-in-2046",
+  "title": "跑酷2046",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/run-in-2046",
+  "primary": {
+    "categoryId": "parkour",
+    "confidence": "high",
+    "evidence": "上游 README 副标题「高空跑酷」；核心循环判定基于玩法描述（副标题「高空跑酷」，核心为换道/跳跃/滑铲）"
+  },
+  "secondary": [
+    {
+      "categoryId": "racing",
+      "reason": "按距离/特技计分"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "parkour",
+      "mechanics": [
+        "左右换道",
+        "滑铲",
+        "踩点加速"
+      ],
+      "evidence": "README 玩法描述可见：左右换道 / 滑铲 / 踩点加速"
+    }
+  ],
+  "themes": [
+    "2046/高空城市"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「高空跑酷」。副标题「高空跑酷」，核心为换道/跳跃/滑铲"
+}

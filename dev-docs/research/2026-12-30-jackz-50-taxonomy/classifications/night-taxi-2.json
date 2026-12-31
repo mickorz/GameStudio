@@ -1,0 +1,38 @@
+{
+  "gameId": "night-taxi-2",
+  "title": "我在夜里开滴滴 2",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/night-taxi-2",
+  "primary": {
+    "categoryId": "narrative-mystery",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「公路怪谈」；核心循环判定基于玩法描述（副标题「公路怪谈」）"
+  },
+  "secondary": [
+    {
+      "categoryId": "horror",
+      "reason": "公路怪谈氛围"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "narrative-mystery",
+      "mechanics": [
+        "碎片叙事",
+        "多视角"
+      ],
+      "evidence": "README 玩法描述可见：碎片叙事 / 多视角"
+    }
+  ],
+  "themes": [
+    "夜班/怪谈"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「公路怪谈」。副标题「公路怪谈」"
+}

@@ -1,0 +1,38 @@
+{
+  "gameId": "ride-to-the-end",
+  "title": "骑到世界尽头",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/ride-to-the-end",
+  "primary": {
+    "categoryId": "racing",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「公路漫游」；核心循环判定基于玩法描述（公路骑行漫游，含躲避与手记收集）"
+  },
+  "secondary": [
+    {
+      "categoryId": "exploration",
+      "reason": "公路漫游与沿途探索"
+    }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "racing",
+      "mechanics": [
+        "计时赛",
+        "抄近道"
+      ],
+      "evidence": "README 玩法描述可见：计时赛 / 抄近道"
+    }
+  ],
+  "themes": [
+    "公路/巨月"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「公路漫游」。公路骑行漫游，含躲避与手记收集"
+}

@@ -1,0 +1,31 @@
+{
+  "gameId": "cape-express",
+  "title": "海上列车",
+  "source": "https://github.com/JackZH26/Jack-Z-TapTap-Play-Games/tree/43ba3ce/games/cape-express",
+  "primary": {
+    "categoryId": "rhythm",
+    "confidence": "medium",
+    "evidence": "上游 README 副标题「道岔节奏」；核心循环判定基于玩法描述（副标题「道岔节奏」，按节奏扳道岔）"
+  },
+  "mechanics": [
+    {
+      "categoryId": "rhythm",
+      "mechanics": [
+        "节奏点击"
+      ],
+      "evidence": "README 玩法描述可见：节奏点击"
+    }
+  ],
+  "themes": [
+    "海上列车"
+  ],
+  "mode": [
+    "single-player"
+  ],
+  "classifier": {
+    "method": "ai",
+    "reviewed": false,
+    "date": "2026-12-30"
+  },
+  "notes": "上游副标题「道岔节奏」。副标题「道岔节奏」，按节奏扳道岔"
+}
