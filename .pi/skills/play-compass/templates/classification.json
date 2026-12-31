@@ -1,0 +1,24 @@
+{
+  "gameId": "example-game",
+  "title": "示例游戏",
+  "source": "",
+  "primary": {
+    "categoryId": "parkour",
+    "confidence": "medium",
+    "evidence": "填写核心循环证据（实机/README/源码）"
+  },
+  "secondary": [
+    { "categoryId": "racing", "reason": "填写次类影响玩法的理由（不需要则删除本项）" }
+  ],
+  "mechanics": [
+    {
+      "categoryId": "parkour",
+      "mechanics": ["钩索摆荡"],
+      "evidence": "填写该机制存在的证据"
+    }
+  ],
+  "themes": ["主题标签"],
+  "mode": ["single-player"],
+  "classifier": { "method": "ai", "reviewed": false, "date": "YYYY-MM-DD" },
+  "notes": ""
+}
